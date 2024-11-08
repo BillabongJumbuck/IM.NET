@@ -1,0 +1,49 @@
+﻿using IMServer.Models;
+using MongoDB.Driver;
+
+namespace IMServer.Database
+{
+    public class MongoDBContext
+    {
+        private static readonly MongoDBContext _instance = new MongoDBContext();
+        private readonly string _connectionString = "mongodb://NetUser:im_net_1105@47.94.135.9:27017/NET";
+        private readonly string _databaseName = "NET";
+        private readonly IMongoDatabase _database;
+
+        // 私有构造函数，防止外部实例化
+        private MongoDBContext()
+        {
+            try
+            {
+                var client = new MongoClient(_connectionString);
+                _database = client.GetDatabase(_databaseName);
+                // 同步等待集合创建完成
+                _database.CreateCollectionAsync("Users").GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Failed to initialize MongoDB connection", ex);
+            }
+        }
+
+        // 公共静态属性，用于获取唯一实例
+        public static MongoDBContext Instance
+        {
+            get { return _instance; }
+        }
+
+        public IMongoCollection<User> Users
+        {
+            get => _database.GetCollection<User>("Users");
+        }
+
+        public async Task CreateCollectionAsync<T>(string collectionName)
+        {
+            var collectionNames = await _database.ListCollectionNames().ToListAsync();
+            if (!collectionNames.Any(name => name == collectionName))
+            {
+                await _database.CreateCollectionAsync(collectionName);
+            }
+        }
+    }
+}

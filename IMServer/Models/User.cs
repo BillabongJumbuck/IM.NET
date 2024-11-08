@@ -11,7 +11,7 @@ namespace IMServer.Models
         public ObjectId Id { get; set; }
 
         [BsonElement("userId")]
-        public string UserId { get; set; } = null!;
+        public string UserId { get; set; }
 
         public string UserName { get; set; } = null!;
 
@@ -53,7 +53,5 @@ namespace IMServer.Models
         {
             return Password == ComputeSha256Hash(password);
         }
-        
-        
     }
 }

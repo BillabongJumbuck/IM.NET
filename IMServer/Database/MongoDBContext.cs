@@ -36,14 +36,5 @@ namespace IMServer.Database
         {
             get => _database.GetCollection<User>("Users");
         }
-
-        public async Task CreateCollectionAsync<T>(string collectionName)
-        {
-            var collectionNames = await _database.ListCollectionNames().ToListAsync();
-            if (!collectionNames.Any(name => name == collectionName))
-            {
-                await _database.CreateCollectionAsync(collectionName);
-            }
-        }
     }
 }

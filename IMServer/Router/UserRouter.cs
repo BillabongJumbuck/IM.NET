@@ -47,11 +47,6 @@ public static class UserEndpoints
                 });
             }
         });
-        
-        group.MapGet("/details/{id}", async (context) =>
-        {
-            await context.Response.WriteAsync($"User Details {context.Request.RouteValues["id"]}");
-        });
 
         // TODO: 登录的实现
         group.MapPost("/login", async (context) =>

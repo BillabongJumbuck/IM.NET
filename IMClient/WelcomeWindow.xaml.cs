@@ -1,16 +1,9 @@
-﻿using System.IO;
+﻿using System.Windows.Controls;
+using System.IO;
 using System.Net.Http;
-using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using Microsoft.Win32;
-using Path = System.Windows.Shapes.Path;
 
 namespace IMClient
 {
@@ -30,11 +23,6 @@ namespace IMClient
             LoginWindow registerWindow = new LoginWindow();
             registerWindow.Show();
             this.Close();
-        }
-
-        private void RegisterButton_Click(object sender, RoutedEventArgs e)
-        {
-
         }
         
         private void SelectAvatar(object sender, EventArgs e)

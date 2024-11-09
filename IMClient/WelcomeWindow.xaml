@@ -5,35 +5,57 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:IMClient"
         mc:Ignorable="d"
-        Title="myIM" Height="400" Width="400">
-    <Window.Background>
-        <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
-            <GradientStop Color="#FF00F7FF"/>
-            <GradientStop Color="White" Offset="1"/>
-        </LinearGradientBrush>
-    </Window.Background>
-    
-    <StackPanel VerticalAlignment="Center" Margin="40">
-        <TextBlock Text="Welcome!" 
-                 FontSize="36" 
-                 FontFamily="Consolas"
-                 HorizontalAlignment="Center"
-                 Margin="0,0,0,40"/>
-        
-        <Button Content="注册" 
-                Height="45" 
-                Margin="0,10"
-                Width="150"
-                BorderThickness="0"
-                Background="White"
-                BorderBrush="Gray"
-                Click="RedirectToRegister"/>
-        
-        <Button Content="登录" 
-                Height="45" 
-                Width="150"
-                Margin="0,10"
-                Background="White"
-                BorderBrush="Gray"/>
-    </StackPanel>
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Title="myIM" Height="500" Width="800">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*"/>
+            <ColumnDefinition Width="1.5*"/>
+            <ColumnDefinition Width="0"/>
+        </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" CornerRadius="10,0,0,10">
+            <Border.Clip>
+                <RectangleGeometry Rect="0,0,320,500"/>
+            </Border.Clip>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2f9fac" Offset="0.5"/>
+                    <GradientStop Color="#30a8a2" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid>
+                <Ellipse  Fill="#45a8b6" Width="400" Height="400" VerticalAlignment="Bottom" Margin="50,0,0,-200" Opacity="0.6"/>
+                <Polygon Points="140,0 226,0 0,420 0,260" Fill="#45a8b6"/>
+                <TextBlock Text="Welcome!" FontSize="45" Foreground="White" HorizontalAlignment="Center" Margin="0,110,0,100" />
+                <Button x:Name="LoginButton" Click="LoginButton_Click" Content="登录" Height="55" Width="150" HorizontalAlignment="Center" Style="{StaticResource WelcomeButton}" Margin="0,380,0,50" />
+            </Grid>
+            
+        </Border>
+
+
+        <Border Grid.Column="1" Background="White" CornerRadius="0,10,10,0" >
+            <Grid>
+                <TextBlock  Text="邮箱" Margin="60,50,50,400" FontSize="16" Foreground="Gray"/>
+                <TextBox  x:Name="emailTextBox" Margin="60,80,80,390"  FontSize="16" TextChanged="emailTextBox_TextChanged" VerticalContentAlignment="Center"/>
+                
+                <TextBlock  Text="密码" Margin="60,150,50,300" FontSize="16" Foreground="Gray"/>
+                <PasswordBox  x:Name="passwordBox" Margin="60,180,80,290"  FontSize="16" PasswordChanged="passwordBox_PasswordChanged" VerticalContentAlignment="Center"/>
+                
+                <TextBlock  Text="验证码" Margin="60,250,50,200" FontSize="16" Foreground="Gray"/>
+                <TextBox  x:Name="verifyCodeTextBox" Margin="60,280,80,190"  FontSize="16"  TextChanged="verifyCodeTextBox_TextChanged" VerticalContentAlignment="Center"/>
+
+                <Button x:Name="RegisterButton" Click="RegisterButton_Click" Style="{StaticResource WelcomeButton}" Height="55" Width="150" Content="注册" Margin="165,380,165,50" HorizontalAlignment="Center"/>
+            </Grid>
+  
+        </Border>
+        <Grid>
+            <Frame x:Name="MainFrame" NavigationUIVisibility="Hidden" />
+        </Grid>
+    </Grid>
+  
 </Window>

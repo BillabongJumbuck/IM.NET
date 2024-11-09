@@ -21,12 +21,32 @@ namespace IMClient
             InitializeComponent();
         }
 
-        private void RedirectToRegister(object sender, RoutedEventArgs e)
+
+        private void emailTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            var registerWindow = new RegisterWindow();
-            // 关闭本窗口，显示注册窗口
+
+        }
+
+        private void passwordBox_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void verifyCodeTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
+        }
+
+        private void LoginButton_Click(object sender, RoutedEventArgs e)
+        {
+            LoginWindow registerWindow = new LoginWindow();
             registerWindow.Show();
-            Close();
+            this.Close();
+        }
+
+        private void RegisterButton_Click(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

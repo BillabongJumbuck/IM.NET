@@ -38,11 +38,11 @@ Background="Transparent"
 
         <Border Grid.Column="1" Background="White" CornerRadius="0,10,10,0" >
             <Grid>
-                <TextBlock  Text="邮箱" Margin="60,70,50,400" FontSize="16" Foreground="Gray"/>
-                <TextBox  x:Name="emailTextBox" Margin="60,100,80,370"  FontSize="16" TextChanged="emailTextBox_TextChanged"  VerticalContentAlignment="Center"/>
+                <TextBlock  Text="用户ID" Margin="60,70,50,400" FontSize="16" Foreground="Gray"/>
+                <TextBox  x:Name="LoginUserIDBox" Margin="60,100,80,370"  FontSize="16" VerticalContentAlignment="Center"/>
 
                 <TextBlock  Text="密码" Margin="60,170,50,280" FontSize="16" Foreground="Gray"/>
-                <PasswordBox  x:Name="passwordBox" Margin="60,200,80,270"  FontSize="16" PasswordChanged="passwordBox_PasswordChanged"  VerticalContentAlignment="Center"/>
+                <PasswordBox  x:Name="LoginPasswordBox" Margin="60,200,80,270"  FontSize="16" VerticalContentAlignment="Center"/>
 
                 <Button x:Name="LoginButton" Style="{StaticResource WelcomeButton}" Click="LoginButton_Click"  Height="55" Width="150" Content="登录" Margin="165,380,165,50" HorizontalAlignment="Center"/>
             </Grid>

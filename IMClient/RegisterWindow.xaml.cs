@@ -10,10 +10,10 @@ namespace IMClient
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class WelcomeWindow: Window
+    public partial class RegisterWindow: Window
     {
         public  string _avatarPath = String.Empty;
-        public WelcomeWindow()
+        public RegisterWindow()
         {
             InitializeComponent();
         }
@@ -62,8 +62,8 @@ namespace IMClient
     private async void RegisterRequest(object sender, EventArgs e)
     {
         // 获取输入框的值
-        string username = UserNameBox.Text;
-        string password = PasswordBox.Password;
+        string UserName = UserNameBox.Text;
+        string Password = PasswordBox.Password;
         // 如果_avatarPath不为空，打开文件流
         if (!String.IsNullOrEmpty(_avatarPath))
         {
@@ -81,8 +81,8 @@ namespace IMClient
             using (var formData = new MultipartFormDataContent())
             {
                 // 添加用户名和密码
-                formData.Add(new StringContent(username), "username");
-                formData.Add(new StringContent(password), "password");
+                formData.Add(new StringContent(UserName), "Username");
+                formData.Add(new StringContent(Password), "Password");
 
                 // 如果选择了头像，添加头像文件
                 if (!String.IsNullOrEmpty(_avatarPath))
@@ -90,15 +90,17 @@ namespace IMClient
                     var avatarBytes = File.ReadAllBytes(_avatarPath);
                     var avatarContent = new ByteArrayContent(avatarBytes);
                     avatarContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
-                    formData.Add(avatarContent, "avatar", Path.GetFileName(_avatarPath));
+                    formData.Add(avatarContent, "Avatar", Path.GetFileName(_avatarPath));
                 }
 
                 // 发送请求
-                var response = await httpClient.PostAsync("http://localhost:8080/register", formData);
+                var response = await httpClient.PostAsync("http://localhost:8080/user/register", formData);
                 
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("注册成功！");
+                    // MessageBox.Show 显示响应体JSON
+                    var json = await response.Content.ReadAsStringAsync();
+                    MessageBox.Show(json.ToString());
                     // 可以在这里添加注册成功后的导航逻辑
                 }
                 else

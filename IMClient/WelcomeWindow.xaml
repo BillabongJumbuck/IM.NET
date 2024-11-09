@@ -50,7 +50,7 @@
                 </Button>
                 
                 <TextBlock  Text="用户名" Margin="60,150,50,300" FontSize="16" Foreground="Gray"/>
-                <PasswordBox  x:Name="UserNameBox" Margin="60,180,80,290"  FontSize="16" VerticalContentAlignment="Center"/>
+                <TextBox  x:Name="UserNameBox" Margin="60,180,80,290"  FontSize="16" VerticalContentAlignment="Center"/>
                 
                 <TextBlock  Text="密码" Margin="60,250,50,200" FontSize="16" Foreground="Gray"/>
                 <PasswordBox  x:Name="PasswordBox" Margin="60,280,80,190"  FontSize="16"  VerticalContentAlignment="Center"/>

@@ -2,8 +2,39 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:IMClient"
-             StartupUri="WelcomeWindow.xaml">
+             StartupUri="RegisterWindow.xaml">
     <Application.Resources>
-         
+
+        <Style x:Key="WelcomeButton" TargetType="Button">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border  
+                            CornerRadius="10" 
+                            BorderThickness="1" 
+                            BorderBrush="Gray" 
+                            Background="{TemplateBinding Background}"
+                            Height="{TemplateBinding Height}" 
+                            Width="{TemplateBinding Width}">
+                            <TextBlock 
+                                Text="{TemplateBinding Content}" 
+                                Foreground="{TemplateBinding Foreground}"
+                                HorizontalAlignment="Center" 
+                                VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#bee6fd"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+
     </Application.Resources>
 </Application>

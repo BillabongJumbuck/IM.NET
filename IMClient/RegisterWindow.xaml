@@ -1,12 +1,71 @@
 ﻿<Window x:Class="IMClient.RegisterWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:IMClient"
         mc:Ignorable="d"
-        Title="RegisterWindow" Height="450" Width="800">
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Title="myIM" Height="500" Width="800">
+
     <Grid>
-        <TextBlock> 注册窗口</TextBlock>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*"/>
+            <ColumnDefinition Width="1.5*"/>
+            <ColumnDefinition Width="0"/>
+        </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" CornerRadius="10,0,0,10">
+            <Border.Clip>
+                <RectangleGeometry Rect="0,0,320,500"/>
+            </Border.Clip>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2f9fac" Offset="0.5"/>
+                    <GradientStop Color="#30a8a2" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid>
+                <Ellipse  Fill="#45a8b6" Width="400" Height="400" VerticalAlignment="Bottom" Margin="50,0,0,-200" Opacity="0.6"/>
+                <Polygon Points="140,0 226,0 0,420 0,260" Fill="#45a8b6"/>
+                <TextBlock Text="Welcome!" FontSize="45" Foreground="White" HorizontalAlignment="Center" Margin="0,110,0,100" />
+                <Button x:Name="LoginButton" Click="LoginButton_Click" Content="登录" Height="55" Width="150" HorizontalAlignment="Center" Style="{StaticResource WelcomeButton}" Margin="0,380,0,50" />
+            </Grid>
+            
+        </Border>
+
+
+        <Border Grid.Column="1" Background="White" CornerRadius="0,10,10,0" >
+            <Grid>
+                <TextBlock  Text="头像" Margin="60,50,50,400" FontSize="16" Foreground="Gray"/>
+                <Button Click="SelectAvatar" Width="80" Height="80" 
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="115,50,0,0">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Image x:Name="AvatarImage" 
+                                       Source="https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png"
+                                       Stretch="UniformToFill" Width="80" Height="80"/>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                
+                <TextBlock  Text="用户名" Margin="60,160,50,290" FontSize="16" Foreground="Gray"/>
+                <TextBox  x:Name="UserNameBox" Margin="60,190,80,280"  FontSize="16" VerticalContentAlignment="Center"/>
+                
+                <TextBlock  Text="密码" Margin="60,250,50,200" FontSize="16" Foreground="Gray"/>
+                <PasswordBox  x:Name="PasswordBox" Margin="60,280,80,190"  FontSize="16"  VerticalContentAlignment="Center"/>
+
+                <Button x:Name="RegisterButton" Click="RegisterRequest" Style="{StaticResource WelcomeButton}" Height="55" Width="150" Content="注册" Margin="165,380,165,50" HorizontalAlignment="Center"/>
+            </Grid>
+  
+        </Border>
+        <Grid>
+            <Frame x:Name="MainFrame" NavigationUIVisibility="Hidden" />
+        </Grid>
     </Grid>
+  
 </Window>

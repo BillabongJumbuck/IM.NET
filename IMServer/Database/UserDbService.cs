@@ -23,8 +23,8 @@ namespace IMServer.Database
 
                 // 创建索引
                 var indexOptions = new CreateIndexOptions { Unique = true };
-                var indexKeys = Builders<User>.IndexKeys.Ascending(x => x.UserId);
-                _usersCollection.Indexes.CreateOne(new CreateIndexModel<User>(indexKeys, indexOptions));
+                var indexKeys = Builders<User>.IndexKeys.Ascending(static x => x.UserId);
+                _ = _usersCollection.Indexes.CreateOne(new CreateIndexModel<User>(indexKeys, indexOptions));
                 
                 Console.WriteLine("UserDbService initialized successfully");
             }

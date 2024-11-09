@@ -11,13 +11,13 @@ namespace IMServer.Models
         public ObjectId Id { get; set; }
 
         [BsonElement("userId")]
-        public string UserId { get; set; }
+        public string UserId { get; set; } = null!;
 
         public string UserName { get; set; } = null!;
 
         public string Password { get; set; } = null!;
 
-        public string Avatar { get; set; } = "default.png";
+        public string Avatar { get; set; } = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png";
 
         
         // 添加一个方法生成10位全局唯一ID 
@@ -43,7 +43,7 @@ namespace IMServer.Models
                 StringBuilder builder = new StringBuilder();
                 for (int i = 0; i < hashBytes.Length; i++)
                 {
-                    builder.Append(hashBytes[i].ToString("x2"));
+                    _ = builder.Append(hashBytes[i].ToString("x2"));
                 }
                 return builder.ToString();
             }

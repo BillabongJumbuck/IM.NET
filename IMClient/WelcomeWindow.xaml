@@ -40,14 +40,14 @@
 
         <Border Grid.Column="1" Background="White" CornerRadius="0,10,10,0" >
             <Grid>
-                <TextBlock  Text="邮箱" Margin="60,50,50,400" FontSize="16" Foreground="Gray"/>
-                <TextBox  x:Name="emailTextBox" Margin="60,80,80,390"  FontSize="16" TextChanged="emailTextBox_TextChanged" VerticalContentAlignment="Center"/>
+                <TextBlock  Text="头像" Margin="60,50,50,400" FontSize="16" Foreground="Gray"/>
                 
-                <TextBlock  Text="密码" Margin="60,150,50,300" FontSize="16" Foreground="Gray"/>
-                <PasswordBox  x:Name="passwordBox" Margin="60,180,80,290"  FontSize="16" PasswordChanged="passwordBox_PasswordChanged" VerticalContentAlignment="Center"/>
                 
-                <TextBlock  Text="验证码" Margin="60,250,50,200" FontSize="16" Foreground="Gray"/>
-                <TextBox  x:Name="verifyCodeTextBox" Margin="60,280,80,190"  FontSize="16"  TextChanged="verifyCodeTextBox_TextChanged" VerticalContentAlignment="Center"/>
+                <TextBlock  Text="用户名" Margin="60,150,50,300" FontSize="16" Foreground="Gray"/>
+                <PasswordBox  x:Name="UserNameBox" Margin="60,180,80,290"  FontSize="16" VerticalContentAlignment="Center"/>
+                
+                <TextBlock  Text="密码" Margin="60,250,50,200" FontSize="16" Foreground="Gray"/>
+                <PasswordBox  x:Name="PasswordBox" Margin="60,280,80,190"  FontSize="16"  VerticalContentAlignment="Center"/>
 
                 <Button x:Name="RegisterButton" Click="RegisterButton_Click" Style="{StaticResource WelcomeButton}" Height="55" Width="150" Content="注册" Margin="165,380,165,50" HorizontalAlignment="Center"/>
             </Grid>

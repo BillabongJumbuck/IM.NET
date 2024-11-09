@@ -21,22 +21,6 @@ namespace IMClient
             InitializeComponent();
         }
 
-
-        private void emailTextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
-        }
-
-        private void passwordBox_PasswordChanged(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void verifyCodeTextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
-        }
-
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             LoginWindow registerWindow = new LoginWindow();

@@ -81,7 +81,7 @@ namespace IMClient
             using (var formData = new MultipartFormDataContent())
             {
                 // 添加用户名和密码
-                formData.Add(new StringContent(UserName), "Username");
+                formData.Add(new StringContent(UserName), "UserName");
                 formData.Add(new StringContent(Password), "Password");
 
                 // 如果选择了头像，添加头像文件

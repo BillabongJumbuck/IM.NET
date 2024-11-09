@@ -41,7 +41,13 @@
         <Border Grid.Column="1" Background="White" CornerRadius="0,10,10,0" >
             <Grid>
                 <TextBlock  Text="头像" Margin="60,50,50,400" FontSize="16" Foreground="Gray"/>
-                
+                <Button Width="80" Height="80" Margin="-160,-300,0,20">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button" >
+                            <Image x:Name="AvatarImage" Source="PublicResource/default.png" Stretch="UniformToFill" Width="80" Height="80"/>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
                 
                 <TextBlock  Text="用户名" Margin="60,150,50,300" FontSize="16" Foreground="Gray"/>
                 <PasswordBox  x:Name="UserNameBox" Margin="60,180,80,290"  FontSize="16" VerticalContentAlignment="Center"/>

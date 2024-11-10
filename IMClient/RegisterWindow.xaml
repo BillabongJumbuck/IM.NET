@@ -54,10 +54,26 @@
                 </Button>
                 
                 <TextBlock  Text="用户名" Margin="60,160,50,290" FontSize="16" Foreground="Gray"/>
-                <TextBox  x:Name="UserNameBox" Margin="60,190,80,280"  FontSize="16" VerticalContentAlignment="Center"/>
+                <TextBox x:Name="UserNameBox" 
+                         Margin="60,190,80,280"  
+                         FontSize="16" 
+                         VerticalContentAlignment="Center"/>
+                <TextBlock x:Name="UserNameError"
+                           Margin="60,220,80,260"
+                           Foreground="Red"
+                           FontSize="12"
+                           Visibility="Collapsed"/>
                 
                 <TextBlock  Text="密码" Margin="60,250,50,200" FontSize="16" Foreground="Gray"/>
-                <PasswordBox  x:Name="PasswordBox" Margin="60,280,80,190"  FontSize="16"  VerticalContentAlignment="Center"/>
+                <PasswordBox x:Name="PasswordBox" 
+                             Margin="60,280,80,190"  
+                             FontSize="16"  
+                             VerticalContentAlignment="Center"/>
+                <TextBlock x:Name="PasswordError"
+                           Margin="60,310,80,170"
+                           Foreground="Red"
+                           FontSize="12"
+                           Visibility="Collapsed"/>
 
                 <Button x:Name="RegisterButton" Click="RegisterRequest" Style="{StaticResource WelcomeButton}" Height="55" Width="150" Content="注册" Margin="165,380,165,50" HorizontalAlignment="Center"/>
             </Grid>

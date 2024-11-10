@@ -91,7 +91,6 @@ public static class UserEndpoints
             }
         });
 
-        // TODO: 登录的实现
         group.MapPost("/login", static async (context) =>
         {
             // 从请求体JSON中获取用户名和密码
@@ -159,7 +158,7 @@ public static class UserEndpoints
         return group;
     }
 
-    // OSS上传方法（以阿里云OSS为例）
+    // 阿里云oss上传
     private static async Task<string> UploadToOSS(IFormFile file)
     {
         try

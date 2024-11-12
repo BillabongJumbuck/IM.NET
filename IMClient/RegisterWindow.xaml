@@ -4,12 +4,20 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:IMClient"
+        xmlns:converters="clr-namespace:IMClient.Converters"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        xmlns:system="clr-namespace:System.Windows;assembly=PresentationFramework"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         Title="myIM" Height="500" Width="800">
+
+    <Window.Resources>
+        <converters:BooleanToBrushConverter x:Key="BooleanToBrushConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </Window.Resources>
 
     <Grid>
         <Grid.ColumnDefinitions>
@@ -40,42 +48,51 @@
 
         <Border Grid.Column="1" Background="White" CornerRadius="0,10,10,0" >
             <Grid>
-                <TextBlock  Text="头像" Margin="60,50,50,400" FontSize="16" Foreground="Gray"/>
-                <Button Click="SelectAvatar" Width="80" Height="80" 
-                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                <TextBlock Text="头像" Margin="60,50,50,400" FontSize="16" Foreground="Gray"/>
+                <Button Command="{Binding SelectAvatarCommand}" 
+                        Width="80" Height="80" 
+                        HorizontalAlignment="Left" 
+                        VerticalAlignment="Top"
                         Margin="115,50,0,0">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Image x:Name="AvatarImage" 
-                                       Source="https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png"
-                                       Stretch="UniformToFill" Width="80" Height="80"/>
+                            <Image Source="{Binding AvatarImage}"
+                                   Stretch="UniformToFill" 
+                                   Width="80" Height="80"/>
                         </ControlTemplate>
                     </Button.Template>
                 </Button>
                 
-                <TextBlock  Text="用户名" Margin="60,160,50,290" FontSize="16" Foreground="Gray"/>
-                <TextBox x:Name="UserNameBox" 
+                <TextBlock Text="用户名" Margin="60,160,50,290" FontSize="16" Foreground="Gray"/>
+                <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
                          Margin="60,190,80,280"  
                          FontSize="16" 
-                         VerticalContentAlignment="Center"/>
-                <TextBlock x:Name="UserNameError"
+                         VerticalContentAlignment="Center"
+                         BorderBrush="{Binding HasUserNameError, Converter={StaticResource BooleanToBrushConverter}}"/>
+                <TextBlock Text="{Binding UserNameError}"
                            Margin="60,220,80,260"
                            Foreground="Red"
                            FontSize="12"
-                           Visibility="Collapsed"/>
+                           Visibility="{Binding HasUserNameError, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 
-                <TextBlock  Text="密码" Margin="60,250,50,200" FontSize="16" Foreground="Gray"/>
-                <PasswordBox x:Name="PasswordBox" 
+                <TextBlock Text="密码" Margin="60,250,50,200" FontSize="16" Foreground="Gray"/>
+                <PasswordBox x:Name="PasswordBox"
                              Margin="60,280,80,190"  
                              FontSize="16"  
-                             VerticalContentAlignment="Center"/>
-                <TextBlock x:Name="PasswordError"
+                             VerticalContentAlignment="Center"
+                             BorderBrush="{Binding HasPasswordError, Converter={StaticResource BooleanToBrushConverter}}"/>
+                <TextBlock Text="{Binding PasswordError}"
                            Margin="60,310,80,170"
                            Foreground="Red"
                            FontSize="12"
-                           Visibility="Collapsed"/>
+                           Visibility="{Binding HasPasswordError, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-                <Button x:Name="RegisterButton" Click="RegisterRequest" Style="{StaticResource WelcomeButton}" Height="55" Width="150" Content="注册" Margin="165,380,165,50" HorizontalAlignment="Center"/>
+                <Button Command="{Binding RegisterCommand}" 
+                        Style="{StaticResource WelcomeButton}" 
+                        Height="55" Width="150" 
+                        Content="注册" 
+                        Margin="165,380,165,50" 
+                        HorizontalAlignment="Center"/>
             </Grid>
   
         </Border>

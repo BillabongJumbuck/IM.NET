@@ -66,8 +66,8 @@ public partial class LoginWindow : Window
 
     private void RegisterButton_Click(object sender, RoutedEventArgs e)
     {
-        RegisterWindow welcomeWindow = new RegisterWindow();
-        welcomeWindow.Show();
+        RegisterWindow registerWindow = new RegisterWindow();
+        registerWindow.Show();
         this.Close();
     }
 }

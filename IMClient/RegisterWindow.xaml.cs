@@ -61,9 +61,52 @@ namespace IMClient
 
     private async void RegisterRequest(object sender, EventArgs e)
     {
-        // 获取输入框的值
+        // 重置所有错误提示和边框颜色
+        UserNameBox.BorderBrush = new SolidColorBrush(Colors.Gray);
+        PasswordBox.BorderBrush = new SolidColorBrush(Colors.Gray);
+        UserNameError.Visibility = Visibility.Collapsed;
+        PasswordError.Visibility = Visibility.Collapsed;
+
+        bool hasError = false;
         string UserName = UserNameBox.Text;
         string Password = PasswordBox.Password;
+
+        // 检查输入框是否为空
+        if (string.IsNullOrEmpty(UserName))
+        {
+            UserNameBox.BorderBrush = new SolidColorBrush(Colors.Red);
+            UserNameError.Text = "(用户名不能为空)";
+            UserNameError.Visibility = Visibility.Visible;
+            hasError = true;
+        }
+
+        if (string.IsNullOrEmpty(Password))
+        {
+            PasswordBox.BorderBrush = new SolidColorBrush(Colors.Red);
+            PasswordError.Text = "(密码不能为空)";
+            PasswordError.Visibility = Visibility.Visible;
+            hasError = true;
+        }
+        else if (Password.Length < 6 || Password.Length > 20)
+        {
+            PasswordBox.BorderBrush = new SolidColorBrush(Colors.Red);
+            PasswordError.Text = "(密码长度必须在6-20个字符之间)";
+            PasswordError.Visibility = Visibility.Visible;
+            hasError = true;
+        }
+        else if (!System.Text.RegularExpressions.Regex.IsMatch(Password, @"^[a-zA-Z0-9_]+$"))
+        {
+            PasswordBox.BorderBrush = new SolidColorBrush(Colors.Red);
+            PasswordError.Text = "(密码只能包含字母、数字和下划线)";
+            PasswordError.Visibility = Visibility.Visible;
+            hasError = true;
+        }
+
+        if (hasError)
+        {
+            return;
+        }
+
         // 如果_avatarPath不为空，打开文件流
         if (!String.IsNullOrEmpty(_avatarPath))
         {

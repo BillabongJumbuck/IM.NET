@@ -1,5 +1,7 @@
-﻿using System.Net.Http;
+﻿using IMClient.ViewModels;
+using System.Net.Http;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace IMClient;
@@ -9,59 +11,17 @@ public partial class LoginWindow : Window
     public LoginWindow()
     {
         InitializeComponent();
-    }
 
-    private void LoginButton_Click(object sender, RoutedEventArgs e)
-    {
-        // 重置所有错误提示和边框颜色
-        LoginUserIDBox.BorderBrush = new SolidColorBrush(Colors.Gray);
-        LoginPasswordBox.BorderBrush = new SolidColorBrush(Colors.Gray);
-        UserIdError.Visibility = Visibility.Collapsed;
-        PasswordError.Visibility = Visibility.Collapsed;
+        DataContext=new LoginViewModel();
 
-        bool hasError = false;
-        string UserId = LoginUserIDBox.Text;
-        string Password = LoginPasswordBox.Password;
-
-        // 检查输入框是否为空
-        if (string.IsNullOrEmpty(UserId))
+        // 由于 PasswordBox 的特殊性，需要手动处理密码绑定
+        LoginPasswordBox.PasswordChanged += (s, e) =>
         {
-            LoginUserIDBox.BorderBrush = new SolidColorBrush(Colors.Red);
-            UserIdError.Text = "(用户ID不能为空)";
-            UserIdError.Visibility = Visibility.Visible;
-            hasError = true;
-        }
-
-        if (string.IsNullOrEmpty(Password))
-        {
-            LoginPasswordBox.BorderBrush = new SolidColorBrush(Colors.Red);
-            PasswordError.Text = "(密码不能为空)";
-            PasswordError.Visibility = Visibility.Visible;
-            hasError = true;
-        }
-
-        if (hasError)
-        {
-            return;
-        }
-
-        // 发送登录请求
-        HttpClient client = new HttpClient();
-        try
-        {
-            var content = new StringContent("{\"UserId\":\"" + UserId + "\",\"Password\":\"" + Password + "\"}");
-            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
-            var response = client.PostAsync("http://localhost:8080/user/login", content).Result;
-            if (response.IsSuccessStatusCode)
+            if (DataContext is LoginViewModel vm)
             {
-                var json = response.Content.ReadAsStringAsync().Result;
-                MessageBox.Show(json);
+                vm.Password = LoginPasswordBox.Password;
             }
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(ex.Message);
-        }
+        };
     }
 
     private void RegisterButton_Click(object sender, RoutedEventArgs e)

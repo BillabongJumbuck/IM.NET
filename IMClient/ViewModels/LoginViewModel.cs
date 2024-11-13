@@ -54,21 +54,23 @@ namespace IMClient.ViewModels
             }
 
             // 发送登录请求
-            HttpClient client = new HttpClient();
-            try
+            using (HttpClient client = new HttpClient())
             {
-                var content = new StringContent("{\"UserId\":\"" + loginUserId + "\",\"Password\":\"" + Password + "\"}");
-                content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
-                var response = client.PostAsync("http://localhost:8080/user/login", content).Result;
-                if (response.IsSuccessStatusCode)
+                try
                 {
-                    var json = response.Content.ReadAsStringAsync().Result;
-                    MessageBox.Show(json);
+                    var content = new StringContent("{\"UserId\":\"" + LoginUserId + "\",\"Password\":\"" + Password + "\"}");
+                    content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+                    var response = await client.PostAsync("http://localhost:8080/user/login", content);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+                        MessageBox.Show(json);
+                    }
                 }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message);
+                }
             }
         }
 

@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace IMClient;
+namespace IMClient.View;
 
 public partial class LoginWindow : Window
 {

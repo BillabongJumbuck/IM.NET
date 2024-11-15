@@ -6,7 +6,7 @@ using System.Windows.Media;
 using Microsoft.Win32;
 using IMClient.ViewModels;
 
-namespace IMClient
+namespace IMClient.View
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml

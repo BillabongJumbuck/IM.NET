@@ -7,9 +7,9 @@
         xmlns:local="clr-namespace:IMClient"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
-WindowStyle="None"
-AllowsTransparency="True"
-Background="Transparent"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
         Title="RegisterWindow" Height="500" Width="800">
 
     <Window.Resources>

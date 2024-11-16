@@ -18,7 +18,7 @@ namespace IMClient.ViewModels
         private Frame? mainFrame; // Frame 控件，用于页面导航
 
         [ObservableProperty]
-        public string userAvatarPath;
+        public string? userAvatarPath;
 
         [ObservableProperty]
         private ObservableCollection<Message> messages = new();
@@ -89,9 +89,9 @@ namespace IMClient.ViewModels
     }
     public class ChatMessage
     {
-        public string Sender { get; set; }   
-        public string Avatar { get; set; }   
-        public string Content { get; set; }  
+        public string? Sender { get; set; }   
+        public string? Avatar { get; set; }   
+        public string? Content { get; set; }  
         public DateTime Timestamp { get; set; } 
         public bool IsSentByUser { get; set; }  
     }

@@ -5,34 +5,30 @@ using System.Windows.Media.Imaging;
 using System.Windows;
 using System.Net.Http;
 using System.IO;
+using IMClient.Model;
+using IMClient.View;
+using System.Linq;
 
 namespace IMClient.ViewModels
 {
     public partial class RegisterViewModel : ObservableObject
     {
-        [ObservableProperty]
-        private string userName = string.Empty;
+        [ObservableProperty] private string userName = string.Empty;
 
-        [ObservableProperty]
-        private string password = string.Empty;
+        [ObservableProperty] private string password = string.Empty;
 
-        [ObservableProperty]
-        private string avatarPath = string.Empty;
+        [ObservableProperty] private string avatarPath = string.Empty;
 
-        [ObservableProperty]
-        private BitmapImage avatarImage = new BitmapImage(new Uri("https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png"));
+        [ObservableProperty] private BitmapImage avatarImage =
+            new BitmapImage(new Uri("https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png"));
 
-        [ObservableProperty]
-        private string? userNameError;
+        [ObservableProperty] private string? userNameError;
 
-        [ObservableProperty]
-        private string? passwordError;
+        [ObservableProperty] private string? passwordError;
 
-        [ObservableProperty]
-        private bool hasUserNameError;
+        [ObservableProperty] private bool hasUserNameError;
 
-        [ObservableProperty]
-        private bool hasPasswordError;
+        [ObservableProperty] private bool hasPasswordError;
 
         [RelayCommand]
         private void SelectAvatar()
@@ -55,38 +51,68 @@ namespace IMClient.ViewModels
         private async Task Register()
         {
             ResetErrors();
-            
+
             if (!ValidateInput())
                 return;
 
-            try 
+            try
             {
-                using (var httpClient = new HttpClient())
-                using (var formData = new MultipartFormDataContent())
+                using var httpClient = new HttpClient();
+                using var formData = new MultipartFormDataContent();
+                formData.Add(new StringContent(UserName), "UserName");
+                formData.Add(new StringContent(Password), "Password");
+
+                if (!string.IsNullOrEmpty(AvatarPath))
                 {
-                    formData.Add(new StringContent(UserName ?? string.Empty), "UserName");
-                    formData.Add(new StringContent(Password ?? string.Empty), "Password");
+                    var avatarBytes = await File.ReadAllBytesAsync(AvatarPath);
+                    var avatarContent = new ByteArrayContent(avatarBytes);
+                    avatarContent.Headers.ContentType =
+                        new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
+                    formData.Add(avatarContent, "Avatar", Path.GetFileName(AvatarPath));
+                }
 
-                    if (!string.IsNullOrEmpty(AvatarPath))
-                    {
-                        var avatarBytes = File.ReadAllBytes(AvatarPath);
-                        var avatarContent = new ByteArrayContent(avatarBytes);
-                        avatarContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
-                        formData.Add(avatarContent, "Avatar", Path.GetFileName(AvatarPath));
-                    }
+                var response = await httpClient.PostAsync("http://localhost:8080/user/auth/register", formData);
 
-                    var response = await httpClient.PostAsync("http://localhost:8080/user/auth/register", formData);
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+
+                    // 解析 JSON
+                    var jsonObject = Newtonsoft.Json.Linq.JObject.Parse(json);
                     
-                    if (response.IsSuccessStatusCode)
+                    string userId = jsonObject["data"]?["userId"]?.ToString() ?? String.Empty;
+                    string userName = jsonObject["data"]?["userName"]?.ToString() ?? String.Empty;
+                    string avatar = jsonObject["data"]?["avatar"]?.ToString() ?? String.Empty;
+                    string webSocketUrl = jsonObject["data"]?["webSocketUrl"]?.ToString() ?? String.Empty;
+                        
+                    User.UserAvatar = !string.IsNullOrEmpty(avatar) ? avatar : // 将 avatar 字段赋值
+                        "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png";
+
+                    User.UserId = userId;
+                    User.UserName = userName;
+                    User.WebSocketUrl = webSocketUrl;
+                    
+                    Application.Current.Dispatcher.Invoke(() =>
                     {
-                        var json = await response.Content.ReadAsStringAsync();
-                        MessageBox.Show(json);
-                        // TODO注册成功后的导航逻辑
-                    }
-                    else
-                    {
-                        MessageBox.Show($"注册失败：{response.StatusCode}");
-                    }
+                        ChatWindow chatWindow = new ChatWindow();
+                        chatWindow.Show();
+                        
+                        // 关闭所有RegisterWindow类型的窗口
+                        foreach (Window window in Application.Current.Windows.Cast<Window>().ToList())
+                        {
+                            if (window.GetType().Name == "RegisterWindow")
+                            {
+                                window.Close();
+                            }
+                        }
+                        
+                        // 设置新窗口为主窗口
+                        Application.Current.MainWindow = chatWindow;
+                    });
+                }
+                else
+                {
+                    MessageBox.Show($"注册失败：{response.StatusCode}");
                 }
             }
             catch (Exception ex)
@@ -136,4 +162,4 @@ namespace IMClient.ViewModels
             PasswordError = string.Empty;
         }
     }
-} 
+}

@@ -1,38 +1,25 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Media;
 using System.Windows;
-using System.Text.Json;
 using IMClient.Model;
 using IMClient.View;
 
 namespace IMClient.ViewModels
 {
-    public partial class LoginViewModel: ObservableObject
+    public partial class LoginViewModel : ObservableObject
     {
-        [ObservableProperty]
-        private string loginUserId = string.Empty;
+        [ObservableProperty] private string loginUserId = string.Empty;
 
-        [ObservableProperty]
-        private string password = string.Empty;
+        [ObservableProperty] private string password = string.Empty;
 
-        [ObservableProperty]
-        private string? userIdError;
+        [ObservableProperty] private string? userIdError;
 
-        [ObservableProperty]
-        private string? passwordError;
+        [ObservableProperty] private string? passwordError;
 
-        [ObservableProperty]
-        private bool hasUserIdError;
+        [ObservableProperty] private bool hasUserIdError;
 
-        [ObservableProperty]
-        private bool hasPasswordError;
+        [ObservableProperty] private bool hasPasswordError;
 
 
         [RelayCommand]
@@ -61,7 +48,8 @@ namespace IMClient.ViewModels
             {
                 try
                 {
-                    var content = new StringContent("{\"UserId\":\"" + LoginUserId + "\",\"Password\":\"" + Password + "\"}");
+                    var content =
+                        new StringContent("{\"UserId\":\"" + LoginUserId + "\",\"Password\":\"" + Password + "\"}");
                     content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
                     var response = await client.PostAsync("http://localhost:8080/user/auth/login", content);
                     if (response.IsSuccessStatusCode)
@@ -71,23 +59,37 @@ namespace IMClient.ViewModels
                         // 解析 JSON
                         var jsonObject = Newtonsoft.Json.Linq.JObject.Parse(json);
 
-                        string avatar = jsonObject["data"]?["avatar"]?.ToString();
+                        string userId = jsonObject["data"]?["userId"]?.ToString() ?? String.Empty;
+                        string userName = jsonObject["data"]?["userName"]?.ToString() ?? String.Empty;
+                        string avatar = jsonObject["data"]?["avatar"]?.ToString() ?? String.Empty;
+                        string webSocketUrl = jsonObject["data"]?["webSocketUrl"]?.ToString() ?? String.Empty;
 
-                        if (!string.IsNullOrEmpty(avatar))
-                        {
-                            User.UserAvatar = avatar; // 将 avatar 字段赋值
-                        }
+                        User.UserAvatar = !string.IsNullOrEmpty(avatar)
+                            ? avatar
+                            : // 将 avatar 字段赋值
+                            "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png";
+
+                        User.UserId = userId;
+                        User.UserName = userName;
+                        User.WebSocketUrl = webSocketUrl;
 
                         Application.Current.Dispatcher.Invoke(() =>
                         {
                             ChatWindow chatWindow = new ChatWindow();
                             chatWindow.Show();
 
-                            // 关闭当前窗口
-                            Application.Current.MainWindow?.Close();
-                        });
+                            // 关闭所有RegisterWindow类型的窗口
+                            foreach (Window window in Application.Current.Windows.Cast<Window>().ToList())
+                            {
+                                if (window.GetType().Name == "LoginWindow")
+                                {
+                                    window.Close();
+                                }
+                            }
 
-                        MessageBox.Show(json);
+                            // 设置新窗口为主窗口
+                            Application.Current.MainWindow = chatWindow;
+                        });
                     }
                 }
                 catch (Exception ex)

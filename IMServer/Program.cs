@@ -1,6 +1,6 @@
 using IMServer.Database;
 using IMServer.Router;
-using Microsoft.Extensions.Options;
+using IMServer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

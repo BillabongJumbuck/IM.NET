@@ -1,6 +1,5 @@
-﻿using IMServer.Database;
-using IMServer.Models;
-using Aliyun.OSS;
+﻿using IMServer.Models;
+using IMServer.Services;
 
 namespace IMServer.Router;
 
@@ -57,7 +56,7 @@ public static class UserEndpoints
                     }
 
                     // 上传到OSS并获取URL
-                    string avatarUrl = await UploadToOSS(avatarFile);
+                    string avatarUrl = await OssService.Instance.UploadFileAsync(avatarFile);
                     user.Avatar = avatarUrl;
                 }
 
@@ -156,31 +155,5 @@ public static class UserEndpoints
         });
 
         return group;
-    }
-
-    // 阿里云oss上传
-    private static async Task<string> UploadToOSS(IFormFile file)
-    {
-        try
-        {
-            var endpoint = "oss-cn-wuhan-lr.aliyuncs.com";
-            var accessKeyId = "LTAI5tDo4CcYW1MKX7cRDwoV";
-            var accessKeySecret = "u0CeT2JEJgmFzaIksfUCpBsjAyGEMk";
-            var bucketName = "im-net";
-
-            var ossClient = new OssClient(endpoint, accessKeyId, accessKeySecret);
-
-            using var stream = file.OpenReadStream();
-            // 生成文件名：avatars/年月日/GUID.扩展名
-            var fileName = $"avatars/{DateTime.Now:yyyyMMdd}/{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
-
-            _ = await Task.Run(() => ossClient.PutObject(bucketName, fileName, stream));
-
-            return $"https://{bucketName}.{endpoint}/{fileName}";
-        }
-        catch (Exception ex)
-        {
-            throw new Exception($"Failed to upload file to OSS: {ex.Message}");
-        }
     }
 }

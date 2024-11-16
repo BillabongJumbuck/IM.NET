@@ -1,8 +1,8 @@
 ﻿using IMServer.Models;
-using Microsoft.Extensions.Options;
 using MongoDB.Driver;
+using IMServer.Database;
 
-namespace IMServer.Database
+namespace IMServer.Services
 {
     public class UserDbService
     {

@@ -8,6 +8,9 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows;
+using System.Text.Json;
+using IMClient.Model;
+using IMClient.View;
 
 namespace IMClient.ViewModels
 {
@@ -64,6 +67,26 @@ namespace IMClient.ViewModels
                     if (response.IsSuccessStatusCode)
                     {
                         var json = await response.Content.ReadAsStringAsync();
+
+                        // 解析 JSON
+                        var jsonObject = Newtonsoft.Json.Linq.JObject.Parse(json);
+
+                        string avatar = jsonObject["data"]?["avatar"]?.ToString();
+
+                        if (!string.IsNullOrEmpty(avatar))
+                        {
+                            User.UserAvatar = avatar; // 将 avatar 字段赋值
+                        }
+
+                        Application.Current.Dispatcher.Invoke(() =>
+                        {
+                            ChatWindow chatWindow = new ChatWindow();
+                            chatWindow.Show();
+
+                            // 关闭当前窗口
+                            Application.Current.MainWindow?.Close();
+                        });
+
                         MessageBox.Show(json);
                     }
                 }

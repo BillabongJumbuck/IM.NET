@@ -58,5 +58,75 @@ namespace IMServer.Services
             // 使用用户名查询
             return await _usersCollection.Find(x => x.UserName == username).FirstOrDefaultAsync();
         }
+
+        // 添加好友
+        public async Task<bool> AddFriendAsync(string userId, string friendId)
+        {
+            if (_usersCollection == null)
+                throw new InvalidOperationException("Database not initialized");
+
+            var update = Builders<User>.Update.AddToSet(x => x.Friends, friendId);
+            var result = await _usersCollection.UpdateOneAsync(
+                x => x.UserId == userId,
+                update);
+            
+            return result.ModifiedCount > 0;
+        }
+
+        // 加入群组
+        public async Task<bool> JoinGroupAsync(string userId, string groupId)
+        {
+            if (_usersCollection == null)
+                throw new InvalidOperationException("Database not initialized");
+
+            var update = Builders<User>.Update.AddToSet(x => x.Groups, groupId);
+            var result = await _usersCollection.UpdateOneAsync(
+                x => x.UserId == userId,
+                update);
+            
+            return result.ModifiedCount > 0;
+        }
+
+        // 批量添加群组成员
+        public async Task<bool> AddUsersToGroupAsync(string groupId, string[] userIds)
+        {
+            if (_usersCollection == null)
+                throw new InvalidOperationException("Database not initialized");
+
+            var update = Builders<User>.Update.AddToSet(x => x.Groups, groupId);
+            var filter = Builders<User>.Filter.In(x => x.UserId, userIds);
+            
+            var result = await _usersCollection.UpdateManyAsync(filter, update);
+            return result.ModifiedCount > 0;
+        }
+
+        public async Task<IEnumerable<User>> GetUserFriendsAsync(string userId)
+        {
+            if (_usersCollection == null)
+                throw new InvalidOperationException("Database not initialized");
+
+            // 获取用户信息
+            var user = await GetUserByUserIdAsync(userId);
+            if (user?.Friends == null) return new List<User>();
+            
+            // 查询所有好友的用户信息
+            var filter = Builders<User>.Filter.In(x => x.UserId, user.Friends);
+            return await _usersCollection.Find(filter).ToListAsync();
+        }
+
+        public async Task<IEnumerable<Group>> GetUserGroupsAsync(string userId)
+        {
+            if (_usersCollection == null)
+                throw new InvalidOperationException("Database not initialized");
+
+            // 获取用户信息
+            var user = await GetUserByUserIdAsync(userId);
+            if (user?.Groups == null) return new List<Group>();
+            
+            // 需要从 GroupDbService 获取群组信息
+            var groupService = GroupDbService.Instance;
+            var groups = await groupService.GetGroupsByIdsAsync(user.Groups);
+            return groups;
+        }
     }
 }

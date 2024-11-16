@@ -19,7 +19,12 @@ namespace IMServer.Models
 
         public string Avatar { get; set; } = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png";
 
-        
+        [BsonElement("friends")]
+        public string[] Friends { get; set; } = Array.Empty<string>();
+
+        [BsonElement("groups")]
+        public string[] Groups { get; set; } = Array.Empty<string>();
+
         // 添加一个方法生成10位全局唯一ID 
         // TODO: 改进ID生成算法
         public void GenerateUniqueId()
@@ -52,6 +57,26 @@ namespace IMServer.Models
         public bool ValidatePassword(string password)
         {
             return Password == ComputeSha256Hash(password);
+        }
+
+        // 获取用户的好友ID列表
+        public string[] GetFriends()
+        {
+            return Friends ?? Array.Empty<string>();
+        }
+
+        // 获取用户所在的群组ID列表
+        public string[] GetGroups()
+        {
+            return Groups ?? Array.Empty<string>();
+        }
+
+        // 获取用户的所有联系人（好友和群组）ID列表
+        public string[] GetContacts()
+        {
+            var friends = Friends ?? Array.Empty<string>();
+            var groups = Groups ?? Array.Empty<string>();
+            return friends.Concat(groups).ToArray();
         }
     }
 }

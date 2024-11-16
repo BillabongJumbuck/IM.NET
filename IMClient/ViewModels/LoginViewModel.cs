@@ -39,7 +39,7 @@ namespace IMClient.ViewModels
             ResetErrors();
 
             // 检查输入框是否为空
-            if (string.IsNullOrEmpty(loginUserId))
+            if (string.IsNullOrEmpty(LoginUserId))
             {
                 HasUserIdError = true;
                 UserIdError = "(用户ID不能为空)";
@@ -60,7 +60,7 @@ namespace IMClient.ViewModels
                 {
                     var content = new StringContent("{\"UserId\":\"" + LoginUserId + "\",\"Password\":\"" + Password + "\"}");
                     content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
-                    var response = await client.PostAsync("http://localhost:8080/user/login", content);
+                    var response = await client.PostAsync("http://localhost:8080/user/auth/login", content);
                     if (response.IsSuccessStatusCode)
                     {
                         var json = await response.Content.ReadAsStringAsync();

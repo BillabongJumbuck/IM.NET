@@ -1,11 +1,11 @@
 ﻿using IMServer.Models;
 using IMServer.Services;
 
-namespace IMServer.Router;
+namespace IMServer.Endpoints;
 
-public static class UserEndpoints
+public static class UserEndpoint
 {
-    public static RouteGroupBuilder MapUserApi(this RouteGroupBuilder group)
+    public static RouteGroupBuilder MapUserAuthApi(this RouteGroupBuilder group)
     {
         group.MapPost("/register", static async (context) =>
         {
@@ -67,7 +67,7 @@ public static class UserEndpoints
                 // 保存到数据库
                 _ = await UserDbService.Instance.InsertUserAsync(user);
 
-                // 返回成功响应（不返回密码）
+                // 返回成功响应，包含建立WebSocket所需的信息
                 await context.Response.WriteAsJsonAsync(new
                 {
                     Code = "0000",
@@ -76,7 +76,8 @@ public static class UserEndpoints
                     {
                         user.UserId,
                         user.UserName,
-                        user.Avatar
+                        user.Avatar,
+                        WebSocketUrl = $"ws://{context.Request.Host}/ws?userId={user.UserId}" // 添加WebSocket连接URL
                     }
                 });
             }
@@ -90,26 +91,28 @@ public static class UserEndpoints
             }
         });
 
-        group.MapPost("/login", static async (context) =>
+        group.MapPost("/login", async (HttpContext context) =>
         {
-            // 从请求体JSON中获取用户名和密码
-            var user = await context.Request.ReadFromJsonAsync<User>();
-            if (user == null)
+            try 
             {
-                await context.Response.WriteAsJsonAsync(new
-                {
-                    Code = "1004",
-                    Message = "Invalid request body"
-                });
-                return;
-            }
-
-            try
-            {
-                // 从数据库中获取用户信息
-                var dbUser = await UserDbService.Instance.GetUserByUserIdAsync(user.UserId);
+                var loginUser = await context.Request.ReadFromJsonAsync<User>();
                 
-                if (dbUser == null)
+                if (loginUser == null || 
+                    string.IsNullOrEmpty(loginUser.UserId) || 
+                    string.IsNullOrEmpty(loginUser.Password))
+                {
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        Code = "1002",
+                        Message = "UserId and Password are required"
+                    });
+                    return;
+                }
+
+                // 从数据库中获取用户信息
+                var dbUser = await UserDbService.Instance.GetUserByUserIdAsync(loginUser.UserId);
+                
+                if (dbUser == null || !dbUser.ValidatePassword(loginUser.Password))
                 {
                     await context.Response.WriteAsJsonAsync(new
                     {
@@ -119,18 +122,6 @@ public static class UserEndpoints
                     return;
                 }
 
-                // 验证密码
-                if (!dbUser.ValidatePassword(user.Password))
-                {
-                    await context.Response.WriteAsJsonAsync(new
-                    {
-                        Code = "1005",
-                        Message = "Invalid username or password"
-                    });
-                    return;
-                }
-
-                // 返回成功响应（不返回密码）
                 await context.Response.WriteAsJsonAsync(new
                 {
                     Code = "0000",
@@ -139,18 +130,18 @@ public static class UserEndpoints
                     {
                         dbUser.UserId,
                         dbUser.UserName,
-                        dbUser.Avatar
+                        dbUser.Avatar,
+                        WebSocketUrl = $"ws://{context.Request.Host}/ws?userId={dbUser.UserId}"
                     }
                 });
             }
             catch (Exception ex)
             {
                 await context.Response.WriteAsJsonAsync(new
-                    {
-                        Code = "5000",
-                        Message = $"Server error: {ex.Message}"
-                    }
-                );
+                {
+                    Code = "5000",
+                    Message = $"Server error: {ex.Message}"
+                });
             }
         });
 

@@ -19,6 +19,7 @@ namespace IMServer.Database
                 _database = client.GetDatabase(_databaseName);
                 // 同步等待集合创建完成
                 _database.CreateCollectionAsync("Users").GetAwaiter().GetResult();
+                _database.CreateCollectionAsync("Groups").GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {
@@ -35,6 +36,11 @@ namespace IMServer.Database
         public IMongoCollection<User> Users
         {
             get => _database.GetCollection<User>("Users");
+        }
+
+        public IMongoCollection<Group> Groups
+        {
+            get => _database.GetCollection<Group>("Groups");
         }
     }
 }

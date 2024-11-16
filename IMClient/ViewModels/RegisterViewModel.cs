@@ -75,7 +75,7 @@ namespace IMClient.ViewModels
                         formData.Add(avatarContent, "Avatar", Path.GetFileName(AvatarPath));
                     }
 
-                    var response = await httpClient.PostAsync("http://localhost:8080/user/register", formData);
+                    var response = await httpClient.PostAsync("http://localhost:8080/user/auth/register", formData);
                     
                     if (response.IsSuccessStatusCode)
                     {

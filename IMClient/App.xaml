@@ -11,6 +11,7 @@
             <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
             <converters:AlignmentConverter x:Key="AlignmentConverter"/>
             <converters:MessageBackgroundConverter x:Key="MessageBackgroundConverter"/>
+            <converters:NumberToVisibilityConverter x:Key="NumberToVisibilityConverter"/>
 
             <Style x:Key="WelcomeButton" TargetType="Button">
                 <Setter Property="FontSize" Value="16"/>

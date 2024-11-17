@@ -25,10 +25,13 @@ namespace IMClient.ViewModels
 
         [ObservableProperty]
         private ObservableCollection<ChatMessage> chatHistory = new();
+
+        [ObservableProperty]
+        private ObservableCollection<FriendItem> friendsList = new();
+
         public ChatWindowViewModel()
         {
             userAvatarPath = User.UserAvatar;
-            MessageBox.Show(userAvatarPath);
 
             Messages.Add(new Message
             {
@@ -77,6 +80,25 @@ namespace IMClient.ViewModels
                 Timestamp = DateTime.Now.AddMinutes(-7),
                 IsSentByUser = true
             });
+
+            // 初始化好友列表
+            FriendsList.Add(new FriendItem
+            {
+                Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
+                Name = "张三",
+                LastMessage = "今天天气真不错",
+                LastMessageTime = "12:30",
+                UnreadCount = 2
+            });
+            FriendsList.Add(new FriendItem
+            {
+                Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
+                Name = "李四的群",
+                LastMessage = "[图片]",
+                LastMessageTime = "昨天",
+                UnreadCount = 0
+            });
+            // ... 可以继续添加更多好友
         }
     }
 
@@ -94,5 +116,15 @@ namespace IMClient.ViewModels
         public string? Content { get; set; }  
         public DateTime Timestamp { get; set; } 
         public bool IsSentByUser { get; set; }  
+    }
+
+    // 好友列表项模型
+    public class FriendItem
+    {
+        public string Avatar { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string LastMessage { get; set; } = string.Empty;
+        public string LastMessageTime { get; set; } = string.Empty;
+        public int UnreadCount { get; set; }
     }
 }

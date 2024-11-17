@@ -23,7 +23,7 @@ namespace IMClient.View
         public ChatWindow()
         {
             InitializeComponent();
-            DataContext = new ChatWindowViewModel();
+            DataContext = new ChatWindowViewModel(MainFrame);
         }
 
     }

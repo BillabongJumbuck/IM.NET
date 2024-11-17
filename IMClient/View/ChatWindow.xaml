@@ -47,176 +47,33 @@
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="55"/>
-            <ColumnDefinition Width="300"/>
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Column="0" 
-                    Background="#2E2E2E">
-            <!-- 用户头像 -->
-            <Button Style="{StaticResource MenuButtonStyle}"
-                    Margin="0,20,0,20">
-                <Border Width="40" Height="40" 
-                        CornerRadius="3">
-                    <Image Source="{Binding UserAvatarPath}" 
-                           Width="40" Height="40" 
-                           Stretch="UniformToFill"/>
+        <!-- 左侧菜单栏 -->
+        <StackPanel Grid.Column="0" Background="#2E2E2E">
+            <!-- 用户头像（不涉及更改）-->
+            <Button Style="{StaticResource MenuButtonStyle}" Margin="0,20,0,20">
+                <Border Width="40" Height="40" CornerRadius="3">
+                    <Image Source="{Binding UserAvatarPath}" Width="40" Height="40" Stretch="UniformToFill"/>
                 </Border>
             </Button>
 
             <!-- 聊天按钮 -->
-            <Button Style="{StaticResource MenuButtonStyle}"
-                    Command="{Binding NavigateToChatCommand}">
+            <Button Style="{StaticResource MenuButtonStyle}" Command="{Binding NavigateToChatCommand}">
                 <Path Data="M20,2H4C2.9,2 2,2.9 2,4V22L6,18H20C21.1,18 22,17.1 22,16V4C22,2.9 21.1,2 20,2M20,16H6L4,18V4H20V16Z"
-                      Fill="#8F8F8F"
-                      Width="25" Height="25"
-                      Stretch="Uniform"/>
+                      Fill="#8F8F8F" Width="25" Height="25" Stretch="Uniform"/>
             </Button>
 
             <!-- 联系人按钮 -->
-            <Button Style="{StaticResource MenuButtonStyle}"
-                    Command="{Binding NavigateToContactsCommand}">
+            <Button Style="{StaticResource MenuButtonStyle}" Command="{Binding NavigateToContactsCommand}">
                 <Path Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"
-                      Fill="#8F8F8F"
-                      Width="25" Height="25"
-                      Stretch="Uniform"/>
+                      Fill="#8F8F8F" Width="25" Height="25" Stretch="Uniform"/>
             </Button>
         </StackPanel>
-        
-        <Frame Grid.Column="1" Name="MainFrame" />
-        
-        <ScrollViewer Grid.Column="1">
-            <ListView ItemsSource="{Binding FriendsList}" 
-                      BorderThickness="0"
-                      Background="Transparent"
-                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
 
-                            <!-- 头像 -->
-                            <Border Width="40" Height="40" 
-                                    CornerRadius="3" 
-                                    Margin="10,0,10,0">
-                                <Image Source="{Binding Avatar}"
-                                     Stretch="UniformToFill"/>
-                            </Border>
-
-                            <!-- 名称和最后消息 -->
-                            <StackPanel Grid.Column="1" 
-                                      VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Name}" 
-                                         FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding LastMessage}" 
-                                         Foreground="Gray" 
-                                         TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-
-                            <!-- 时间和未读消息数 -->
-                            <StackPanel Grid.Column="2" 
-                                      Margin="10,0,10,0"
-                                      VerticalAlignment="Center">
-                                <TextBlock Text="{Binding LastMessageTime}" 
-                                         Foreground="Gray" 
-                                         FontSize="12"/>
-                                <Border Background="#FF2D2D" 
-                                        CornerRadius="10" 
-                                        Padding="6,2"
-                                        HorizontalAlignment="Right"
-                                        Visibility="{Binding UnreadCount, Converter={StaticResource NumberToVisibilityConverter}}">
-                                    <TextBlock Text="{Binding UnreadCount}" 
-                                             Foreground="White" 
-                                             FontSize="12"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        <Setter Property="Background" Value="#ebe8e7"/>
-                        <Setter Property="Height" Value="63"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ListViewItem">
-                                    <Border x:Name="Border" 
-                                            Background="{TemplateBinding Background}"
-                                            BorderThickness="0">
-                                        <ContentPresenter/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#dddad9"/>
-                                        </Trigger>
-                                        <Trigger Property="IsSelected" Value="True">
-                                            <Setter Property="Background" Value="#C5C4C5"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </ListView.ItemContainerStyle>
-            </ListView>
-        </ScrollViewer>
-
-        
-        <Grid Grid.Column="2" ShowGridLines="True">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="50"/><!--显示好友/群聊名称-->
-                <RowDefinition Height="12*"/><!--聊天记录-->
-                <RowDefinition Height="40"/><!--表情-->
-                <RowDefinition Height="5*"/><!--消息输入框-->
-                <RowDefinition Height="40"/><!--发送-->
-            </Grid.RowDefinitions>
-            <TextBlock Grid.Row="0"/>
-            <ScrollViewer Grid.Row="1">
-                <ItemsControl ItemsSource="{Binding ChatHistory}" Margin="10">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Margin="0,5" >
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <!-- 头像 -->
-                                    <ColumnDefinition Width="*" />
-                                    <!-- 消息内容 -->
-
-                                    <ColumnDefinition Width="auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <!-- 左侧：头像 -->
-                                <Image Source="{Binding Avatar}" Width="40" Height="40" Margin="5" 
-                       Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=False}" />
-
-                                <!-- 右侧：头像 -->
-                                <Image Source="{Binding Avatar}" Width="40" Height="40" Margin="5"
-                       Grid.Column="2" HorizontalAlignment="Right"
-                       Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=True}" />
-
-                                <!-- 消息内容 -->
-                                <Border Grid.Column="1" Background="{Binding IsSentByUser, Converter={StaticResource MessageBackgroundConverter}}" 
-                        Padding="10" CornerRadius="5" Margin="5" HorizontalAlignment="{Binding IsSentByUser, Converter={StaticResource AlignmentConverter}}">
-                                    <StackPanel>
-                                        <!-- 发送者名称 -->
-                                        <TextBlock Text="{Binding Sender}" FontWeight="Bold" FontSize="12" 
-                                   Foreground="Gray" Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=False}" />
-                                        <!-- 消息内容 -->
-                                        <TextBlock Text="{Binding Content}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-            </ScrollViewer>
-        </Grid>
+        <!-- 中间区域用于显示不同的页面 -->
+        <Frame x:Name="MainFrame" Grid.Column="1" NavigationUIVisibility="Hidden" Source="/View/ChatPage.xaml"/>
     </Grid>
 </Window>
 

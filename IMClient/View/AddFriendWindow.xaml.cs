@@ -30,5 +30,13 @@ namespace IMClient.View
         {
             this.Close();
         }
+
+        private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                this.DragMove(); // 拖动窗口
+            }
+        }
     }
 }

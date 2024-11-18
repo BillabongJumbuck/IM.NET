@@ -4,7 +4,10 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using IMClient.View;
 
 namespace IMClient.ViewModels
 {
@@ -12,6 +15,13 @@ namespace IMClient.ViewModels
     {
         [ObservableProperty]
         private ObservableCollection<Friend> friendsList = new();
+
+        [RelayCommand]
+        private void AddFriend()
+        {
+           AddFriendWindow addFriendWindow = new AddFriendWindow();
+           addFriendWindow.ShowDialog();
+        }
         public ContactsPageViewModel()
         {
             FriendsList.Add(new Friend
@@ -31,5 +41,7 @@ namespace IMClient.ViewModels
     {
         public string ? Name { get; set; } 
         public string ? Avatar { get; set; }  
+
+        public bool ? isFriend {  get; set; }
     }
 }

@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Media;
 using Microsoft.Win32;
 using IMClient.ViewModels;
+using System.Windows.Input;
 
 namespace IMClient.View
 {
@@ -33,6 +34,19 @@ namespace IMClient.View
         {
             LoginWindow loginWindow = new LoginWindow();
             loginWindow.Show();
+            this.Close();
+        }
+
+        private void Border_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                this.DragMove(); // 拖动窗口
+            }
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
             this.Close();
         }
     }

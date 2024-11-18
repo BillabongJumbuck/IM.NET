@@ -2,6 +2,7 @@
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace IMClient.View;
@@ -28,6 +29,19 @@ public partial class LoginWindow : Window
     {
         RegisterWindow registerWindow = new RegisterWindow();
         registerWindow.Show();
+        this.Close();
+    }
+
+    private void Border_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed)
+        {
+            this.DragMove(); // 拖动窗口
+        }
+    }
+
+    private void Button_Click(object sender, RoutedEventArgs e)
+    {
         this.Close();
     }
 }

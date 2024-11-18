@@ -14,58 +14,76 @@
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
-        <ScrollViewer Grid.Column="0">
-            <ListView ItemsSource="{Binding FriendsList}" 
-                            BorderThickness="0"
-                            Background="Transparent"
-                            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Margin="0,5,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <!--搜索-->
+            <StackPanel Orientation="Horizontal">
+                <TextBox Style="{StaticResource RoundedTextBoxStyle}" Text="{Binding SearchContent}" Height="30" Width="180" Margin="20,0,0,0" FontSize="15"/>
+                <Button Command="{Binding AddFriendCommand}" Height="30" Width="30" Margin="30,0,0,0" Background="Transparent">
+                    <Path Data="M12,12L12,8M12,12L12,16M12,12L16,12M12,12L8,12" 
+  Stroke="#8F8F8F" StrokeThickness="2" 
+  HorizontalAlignment="Center" VerticalAlignment="Center"
+  Width="25" Height="25" Stretch="Uniform" />
+                </Button>
+            </StackPanel>
+            
+            <ScrollViewer Grid.Row="1">
+                <ListView ItemsSource="{Binding FriendsList}" 
+                    BorderThickness="0"
+                    Background="Transparent"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                            <!-- 头像 -->
-                            <Border Width="40" Height="40" CornerRadius="3" Margin="10,0,10,0">
-                                <Image Source="{Binding Avatar}" Stretch="UniformToFill"/>
-                            </Border>
+                                <!-- 头像 -->
+                                <Border Width="40" Height="40" CornerRadius="3" Margin="10,0,10,0">
+                                    <Image Source="{Binding Avatar}" Stretch="UniformToFill"/>
+                                </Border>
 
-                            <!-- 名称-->
-                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"/>
+                                <!-- 名称-->
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"/>
 
-                        </Grid>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        <Setter Property="Background" Value="#ebe8e7"/>
-                        <Setter Property="Height" Value="63"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ListViewItem">
-                                    <Border x:Name="Border" 
-                                            Background="{TemplateBinding Background}"
-                                            BorderThickness="0">
-                                        <ContentPresenter/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#dddad9"/>
-                                        </Trigger>
-                                        <Trigger Property="IsSelected" Value="True">
-                                            <Setter Property="Background" Value="#C5C4C5"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </ListView.ItemContainerStyle>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Background" Value="#ebe8e7"/>
+                            <Setter Property="Height" Value="63"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListViewItem">
+                                        <Border x:Name="Border" 
+                                    Background="{TemplateBinding Background}"
+                                    BorderThickness="0">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#dddad9"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="#C5C4C5"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListView.ItemContainerStyle>
 
-            </ListView>
-        </ScrollViewer>
+                </ListView>
+            </ScrollViewer>
+        </Grid>
+        
     </Grid>
 </Page>

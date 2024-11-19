@@ -21,7 +21,7 @@ namespace IMClient.View
         public MessagePage()
         {
             InitializeComponent();
-            DataContext = new MessagePageViewModel();
+            DataContext = new ChatPage();
         }
     }
 }

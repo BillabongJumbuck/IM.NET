@@ -16,7 +16,7 @@ public static class UserQueryEndpoint
                 var request = await context.Request.ReadFromJsonAsync<User>();
                 if (request?.UserId == null)
                 {
-                    return Results.BadRequest(new
+                    return Results.Json(new
                     {
                         Code = "1101",  // 查询相关错误从1100开始
                         Message = "用户ID不能为空"
@@ -27,7 +27,7 @@ public static class UserQueryEndpoint
                 var user = await UserDbService.Instance.GetUserByUserIdAsync(request.UserId);
                 if (user == null)
                 {
-                    return Results.NotFound(new
+                    return Results.Json(new
                     {
                         Code = "1102",
                         Message = "用户不存在"
@@ -38,7 +38,7 @@ public static class UserQueryEndpoint
                 var friends = await UserDbService.Instance.GetUserFriendsAsync(request.UserId);
                 var groups = await UserDbService.Instance.GetUserGroupsAsync(request.UserId);
 
-                return Results.Ok(new
+                return Results.Json(new
                 {
                     Code = "0000",
                     Message = "获取成功",
@@ -51,7 +51,7 @@ public static class UserQueryEndpoint
             }
             catch (Exception ex)
             {
-                return Results.BadRequest(new
+                return Results.Json(new
                 {
                     Code = "5001",  // 查询相关的服务器错误
                     Message = $"查询失败: {ex.Message}"
@@ -67,7 +67,7 @@ public static class UserQueryEndpoint
                 var request = await context.Request.ReadFromJsonAsync<User>();
                 if (request?.UserId == null)
                 {
-                    return Results.BadRequest(new
+                    return Results.Json(new
                     {
                         Code = "1101",
                         Message = "用户ID不能为空"
@@ -77,14 +77,14 @@ public static class UserQueryEndpoint
                 var user = await UserDbService.Instance.GetUserByUserIdAsync(request.UserId);
                 if (user == null)
                 {
-                    return Results.NotFound(new
+                    return Results.Json(new
                     {
                         Code = "1102",
                         Message = "用户不存在"
                     });
                 }
 
-                return Results.Ok(new
+                return Results.Json(new
                 {
                     Code = "0000",
                     Message = "获取成功",
@@ -93,7 +93,7 @@ public static class UserQueryEndpoint
             }
             catch (Exception ex)
             {
-                return Results.BadRequest(new
+                return Results.Json(new
                 {
                     Code = "5001",
                     Message = $"查询失败: {ex.Message}"

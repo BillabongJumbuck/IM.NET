@@ -149,4 +149,11 @@ public class WebSocketManager
             .Distinct()
             .ToList();
     }
+    
+    // 检查某个用户是否在线
+    public bool IsUserOnline(string userId)
+    {
+        return _connections.Values
+            .Any(c => c.UserId == userId && c.WebSocket.State == WebSocketState.Open);
+    }
 }

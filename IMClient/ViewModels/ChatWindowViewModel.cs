@@ -17,7 +17,7 @@ namespace IMClient.ViewModels
     public partial class ChatWindowViewModel:ObservableObject
     {
         [ObservableProperty]
-        public string userAvatarPath;
+        public string? userAvatarPath;
 
         private readonly Frame _mainFrame;
 

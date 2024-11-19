@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Windows;
 using IMClient.Model;
 using IMClient.View;
+using IMClient.WebSocketService;
 
 namespace IMClient.ViewModels
 {
@@ -71,7 +72,7 @@ namespace IMClient.ViewModels
 
                         User.UserId = userId;
                         User.UserName = userName;
-                        User.WebSocketUrl = webSocketUrl;
+                        WebSocketConnection.WebSocketUrl = webSocketUrl;
 
                         Application.Current.Dispatcher.Invoke(() =>
                         {

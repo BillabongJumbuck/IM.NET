@@ -19,13 +19,13 @@ namespace IMClient.ViewModels
             {
                 Name = "喻子豪",
                 Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-                isFriend = true,
+                IsFriend = true,
             });
             FriendsList.Add(new Friend
             {
                 Name = "喻子豪二号",
                 Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-                isFriend = false,
+                IsFriend = false,
             });
         }
     }

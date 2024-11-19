@@ -57,8 +57,8 @@ Stretch="Uniform"/>
                                     <!-- 名称-->
                                     <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"/>
                                     <Button Grid.Column="2" Width="60" Height="30"
-                                            Content="{Binding isFriend, Converter={StaticResource FriendStatusConverter}}" 
-                                            IsEnabled="{Binding isFriend, Converter={StaticResource InverseBoolConverter}}"/>
+                                            Content="{Binding IsFriend, Converter={StaticResource FriendStatusConverter}}" 
+                                            IsEnabled="{Binding IsFriend, Converter={StaticResource InverseBoolConverter}}"/>
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>

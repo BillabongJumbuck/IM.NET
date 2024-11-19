@@ -26,5 +26,17 @@ namespace IMClient.View
             InitializeComponent();
             DataContext=new ContactsPageViewModel();
         }
+
+        private void ListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // 获取选中的好友
+            var selectedFriend = (sender as ListView)?.SelectedItem as Friend;
+            if (selectedFriend != null)
+            {
+                // 执行显示好友详情逻辑
+                var viewModel = DataContext as ContactsPageViewModel;
+                viewModel?.ShowFriendDetailsCommand.Execute(selectedFriend);
+            }
+        }
     }
 }

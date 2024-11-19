@@ -7,6 +7,8 @@
         xmlns:converters="clr-namespace:IMClient.Converters"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
         Title="ChatWindow" Height="600" Width="1000"
         MinHeight="450"
         MinWidth="800">
@@ -45,13 +47,18 @@
     </Window.Resources>
 
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="55"/>
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
-
+        
+        
         <!-- 左侧菜单栏 -->
-        <StackPanel Grid.Column="0" Background="#2E2E2E">
+        <StackPanel Grid.Column="0" Background="#2E2E2E" Grid.Row="0" Grid.RowSpan="2">
             <!-- 用户头像（不涉及更改）-->
             <Button Style="{StaticResource MenuButtonStyle}" Margin="0,20,0,20">
                 <Border Width="40" Height="40" CornerRadius="3">
@@ -73,7 +80,7 @@
         </StackPanel>
 
         <!-- 中间区域用于显示不同的页面 -->
-        <Frame x:Name="MainFrame" Grid.Column="1" NavigationUIVisibility="Hidden" Source="/View/ChatPage.xaml"/>
+        <Frame x:Name="MainFrame" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" NavigationUIVisibility="Hidden" Source="/View/ChatPage.xaml"/>
     </Grid>
 </Window>
 

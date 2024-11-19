@@ -1,8 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.Input;
 
-public partial class ChatPage : ObservableObject
+public partial class ChatPageViewModel : ObservableObject
 {
     // 使用 CommunityToolkit 提供的 [ObservableProperty] 简化属性
     [ObservableProperty]
@@ -15,8 +16,13 @@ public partial class ChatPage : ObservableObject
     [ObservableProperty]
     private FriendItem? selectedFriend;
 
+    [ObservableProperty]
+    private string searchContent = "";
 
-    public ChatPage()
+    [ObservableProperty]
+    private string newMessage = "";
+
+    public ChatPageViewModel()
     {
         // 初始化好友列表
         FriendsList.Add(new FriendItem
@@ -82,6 +88,18 @@ public partial class ChatPage : ObservableObject
         {
             ChatHistory = value.ChatHistory;
         }
+    }
+
+    [RelayCommand]
+    private async Task SendMessage()
+    {
+        if (string.IsNullOrWhiteSpace(NewMessage))
+            return;
+
+        // TODO: 发送消息的逻辑
+        
+        // 发送后清空输入框
+        NewMessage = "";
     }
 }
 

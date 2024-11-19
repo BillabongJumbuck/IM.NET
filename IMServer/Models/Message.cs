@@ -4,11 +4,6 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace IMServer.Models
 {
-    public enum MessageType
-    {
-        PRIVATE,
-        GROUP
-    }
     public abstract class Message
     {
         [BsonId]

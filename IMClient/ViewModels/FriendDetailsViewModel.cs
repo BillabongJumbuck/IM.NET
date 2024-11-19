@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using IMClient.Model;
 
 namespace IMClient.ViewModels
 {

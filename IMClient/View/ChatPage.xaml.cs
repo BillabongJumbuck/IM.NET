@@ -16,12 +16,12 @@ using IMClient.ViewModels;
 
 namespace IMClient.View
 {
-    public partial class MessagePage : Page
+    public partial class ChatPage : Page
     {
-        public MessagePage()
+        public ChatPage()
         {
             InitializeComponent();
-            DataContext = new ChatPage();
+            DataContext = new ChatPageViewModel();
         }
     }
 }

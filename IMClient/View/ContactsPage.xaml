@@ -16,35 +16,95 @@
 
         <Grid Grid.Column="0">
             <Grid.RowDefinitions>
-                <RowDefinition Height="60"/>
-                <RowDefinition Height="40"/>
-                <RowDefinition/>
+                <RowDefinition Height="60"/>  <!-- 搜索栏 -->
+                <RowDefinition Height="50"/>  <!-- 好友通知按钮，固定高度 -->
+                <RowDefinition Height="*"/>   <!-- 好友列表，占满剩余空间 -->
             </Grid.RowDefinitions>
-            <!--搜索-->
-            <StackPanel Orientation="Horizontal">
-                <TextBox Style="{StaticResource RoundedTextBoxStyle}" Text="{Binding SearchContent}" Height="30" Width="180" Margin="20,0,0,0" FontSize="15"/>
-                <Button Command="{Binding AddFriendCommand}" Height="30" Width="30" Margin="30,0,0,0" Background="Transparent">
-                    <Path Data="M12,12L12,8M12,12L12,16M12,12L16,12M12,12L8,12" 
-  Stroke="#8F8F8F" StrokeThickness="2" 
-  HorizontalAlignment="Center" VerticalAlignment="Center"
-  Width="25" Height="25" Stretch="Uniform" />
-                </Button>
-            </StackPanel>
+            
+            <!--搜索栏和添加好友按钮-->
+            <Grid Background="#F5F5F5" Height="60" VerticalAlignment="Top">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="White" 
+                            CornerRadius="4" 
+                            Margin="10,0,0,0"
+                            Width="220"
+                            Height="36">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <!--搜索图标-->
+                            <Path Data="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+                                  Fill="#666666"
+                                  Width="16"
+                                  Height="16"
+                                  Margin="10,0,0,0"
+                                  Stretch="Uniform"/>
+                            <TextBox Grid.Column="1"
+                                     Text="{Binding SearchContent}"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     VerticalAlignment="Center"
+                                     Margin="8,0,0,0"
+                                     FontSize="13"
+                                     Foreground="#666666"/>
+                        </Grid>
+                    </Border>
+                    
+                    <!--添加好友按钮-->
+                    <Button Command="{Binding AddFriendCommand}" 
+                            Width="36" 
+                            Height="36" 
+                            Margin="10,0,0,0"
+                            Background="Transparent"
+                            BorderThickness="0">
+                        <Path Data="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"
+                              Fill="#666666"
+                              Width="16"
+                              Height="16"
+                              Stretch="Uniform"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
 
-            <Border Grid.Row="1">
-                <Button Width="auto" Height="auto" Background="White" Command="{Binding CheckFriendNotificationCommand}">
-                    <Button.Content>
-                        <TextBlock Text="好友通知"  Margin="0,0,200,0" FontSize="15"/>
-                    </Button.Content>
+            <!--好友通知按钮-->
+            <Border Grid.Row="1" Background="White">
+                <Button Command="{Binding CheckFriendNotificationCommand}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        HorizontalContentAlignment="Stretch"
+                        Height="50"
+                        Padding="20,0">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <TextBlock Text="好友通知"
+                                  VerticalAlignment="Center"
+                                  FontSize="14"
+                                  Foreground="#333333"/>
+                        
+                        <!--右箭头-->
+                        <Path Grid.Column="1"
+                              Data="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"
+                              Fill="#666666"
+                              Width="16"
+                              Height="16"
+                              VerticalAlignment="Center"/>
+                    </Grid>
                 </Button>
             </Border>
-            
+
+            <!--好友列表-->
             <ScrollViewer Grid.Row="2">
                 <ListView ItemsSource="{Binding FriendsList}" 
-          SelectedItem="{Binding SelectedFriend}" 
-          SelectionChanged="ListView_SelectionChanged"
-          BorderThickness="0" 
-          Background="Transparent">
+                    SelectedItem="{Binding SelectedFriend}" 
+                    SelectionChanged="ListView_SelectionChanged"
+                    BorderThickness="0" 
+                    Background="Transparent">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="0,5,0,0">

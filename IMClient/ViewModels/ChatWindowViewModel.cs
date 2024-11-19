@@ -30,7 +30,7 @@ namespace IMClient.ViewModels
         [RelayCommand]
         private void NavigateToChat()
         {
-            _mainFrame.Navigate(new MessagePage());
+            _mainFrame.Navigate(new ChatPage());
         }
 
         [RelayCommand]

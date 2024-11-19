@@ -10,8 +10,6 @@ var app = builder.Build();
 try 
 {
     var dbContext = MongoDBContext.Instance;
-    var userService = UserDbService.Instance;
-    var groupService = GroupDbService.Instance;
     Console.WriteLine("Database initialized successfully");
 }
 catch (Exception ex)

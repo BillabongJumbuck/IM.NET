@@ -4,6 +4,7 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.View;
+using IMClient.Model;
 
 namespace IMClient.ViewModels
 {
@@ -17,6 +18,10 @@ namespace IMClient.ViewModels
 
         [ObservableProperty]
         private Friend? selectedFriend; // 当前选中的好友
+
+        [ObservableProperty]
+        private string searchContent;
+
 
         [RelayCommand]
         private void AddFriend()
@@ -62,13 +67,5 @@ namespace IMClient.ViewModels
                 IsFriend = true
             });
         }
-    }
-
-    // 好友列表项模型
-    public class Friend
-    {
-        public string? Name { get; set; }
-        public string? Avatar { get; set; }
-        public bool? IsFriend { get; set; }
     }
 }

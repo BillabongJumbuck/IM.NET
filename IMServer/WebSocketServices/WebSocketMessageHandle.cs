@@ -1,9 +1,10 @@
 ﻿   using IMServer.Models;
    using System.Text.Json;
+   using IMServer.Services;
 
    namespace IMServer.WebSocketServices
    {
-       public class WebSocketMessageHandle
+       public static class WebSocketMessageHandle
        {
            public static async Task HandleMessage(string message)
            {
@@ -19,15 +20,46 @@
                    case "private":
                    {
                        var receiverId = messageObj.ReceiverId;
-                       if (WebSocketManager.Instance.IsUserOnline(receiverId))
+                       var isSuccess = await WebSocketManager.Instance.SendMessageToUserAsync(receiverId, Message.ToJson(messageObj));
+                       if (isSuccess)
                        {
-                           var receiverConnection = WebSocketManager.Instance.SendMessageToUserAsync(receiverId, Message.ToJson(messageObj));
+                           messageObj.IsRead = true;
                        }
+                       
+                       await MessageBoxDbService.Instance.InsertMessageBoxAsync(receiverId, messageObj);
                    }
                        break;
                    case "group":
                    {
+                       var groupId = messageObj.ReceiverId;
                        
+                       var group = await GroupDbService.Instance.GetGroupByIdAsync(groupId);
+                       if (group == null)
+                       {
+                           Console.WriteLine($"Group not found: {groupId}");
+                           return;
+                       }
+
+                       if (!group.IsMember(messageObj.SenderId))
+                       {
+                           Console.WriteLine($"User {messageObj.SenderId} is not a member of group {groupId}");
+                           return;
+                       }
+
+                       foreach (var memberId in group.Members.Where(m => m != messageObj.SenderId))
+                       {
+                           var isSuccess = await WebSocketManager.Instance.SendMessageToUserAsync(
+                               memberId, 
+                               Message.ToJson(messageObj)
+                           );
+                           
+                           if (isSuccess)
+                           {
+                               messageObj.IsRead = true;
+                           }
+                           
+                           await MessageBoxDbService.Instance.InsertMessageBoxAsync(memberId, messageObj);
+                       }
                    }
                        break;
                    default:

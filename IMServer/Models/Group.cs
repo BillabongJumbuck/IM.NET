@@ -5,9 +5,6 @@ namespace IMServer.Models
 {
     public class Group
     {
-        [BsonId]
-        public ObjectId Id { get; set; }
-
         [BsonElement("groupId")]
         public string GroupId { get; set; } = null!;
 

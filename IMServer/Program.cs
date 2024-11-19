@@ -62,6 +62,7 @@ app.MapGet("/hello", async (HttpContext context) =>
 app.MapGroup("/user/auth").MapUserAuthApi();
 app.MapGroup("/user/query").MapUserQueryApi();  
 app.MapGroup("/ws").MapWSEndpoint();
+app.MapGroup("/friend").MapFriendApi();
 
 // Specify the port to listen on port 8080
 app.Run("http://localhost:8080");

@@ -76,8 +76,6 @@ namespace IMClient.ViewModels
         {
             try
             {
-                System.Diagnostics.Debug.WriteLine($"Searching for user: {searchText}");
-                
                 // 重置错误状态
                 HasError = false;
                 ErrorMessage = "";
@@ -87,10 +85,8 @@ namespace IMClient.ViewModels
                 var jsonContent = JsonSerializer.Serialize(requestData);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-                System.Diagnostics.Debug.WriteLine("Sending request...");
                 var response = await _httpClient.PostAsync("/user/query/userinfo", content);
                 var jsonResponse = await response.Content.ReadAsStringAsync();
-                System.Diagnostics.Debug.WriteLine($"Response received: {jsonResponse}");
 
                 var apiResponse = JsonSerializer.Deserialize<ApiResponse>(jsonResponse);
 
@@ -112,20 +108,17 @@ namespace IMClient.ViewModels
                                 Avatar = apiResponse.Data.Avatar ?? "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png",
                                 IsFriend = false,
                             });
-                            System.Diagnostics.Debug.WriteLine($"Added user to list: {apiResponse.Data.UserName}");
-                        }
+                            }
                         break;
 
                     case "1102":
                         HasError = true;
                         ErrorMessage = "用户不存在";
-                        System.Diagnostics.Debug.WriteLine("User not found");
                         break;
 
                     default:
                         HasError = true;
                         ErrorMessage = apiResponse.Message ?? "未知错误";
-                        System.Diagnostics.Debug.WriteLine($"Error: {ErrorMessage}");
                         break;
                 }
             }
@@ -133,7 +126,6 @@ namespace IMClient.ViewModels
             {
                 HasError = true;
                 ErrorMessage = "搜索失败，请稍后重试";
-                System.Diagnostics.Debug.WriteLine($"Exception: {ex.Message}");
             }
         }
     }

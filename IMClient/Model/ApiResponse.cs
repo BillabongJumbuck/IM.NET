@@ -16,7 +16,6 @@ namespace IMClient.Model
 
     public class UserData
     {
-        public IdInfo Id { get; set; } = new();
         [JsonPropertyName("userId")]
         public string UserId { get; set; } = "";
         [JsonPropertyName("userName")]
@@ -29,11 +28,5 @@ namespace IMClient.Model
         public List<object> Friends { get; set; } = new();
         [JsonPropertyName("groups")]
         public List<object> Groups { get; set; } = new();
-    }
-
-    public class IdInfo
-    {
-        public long Timestamp { get; set; }
-        public string CreationTime { get; set; } = "";
     }
 }

@@ -52,7 +52,7 @@
                 <RowDefinition/>
             </Grid.RowDefinitions>
             <!--搜索-->
-             <TextBox Style="{StaticResource RoundedTextBoxStyle}" Text="{Binding SearchContent}" Height="30" Width="230" FontSize="15"/>
+            <TextBox Style="{StaticResource RoundedTextBoxStyle}" Text="{Binding SearchContent}" Height="30" Width="230" FontSize="15"/>
           
             <!-- 聊天列表 -->
             <ScrollViewer Grid.Row="1">

@@ -17,6 +17,7 @@
         <Grid Grid.Column="0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="60"/>
+                <RowDefinition Height="40"/>
                 <RowDefinition/>
             </Grid.RowDefinitions>
             <!--搜索-->
@@ -29,12 +30,21 @@
   Width="25" Height="25" Stretch="Uniform" />
                 </Button>
             </StackPanel>
+
+            <Border Grid.Row="1">
+                <Button Width="auto" Height="auto" Background="White" Command="{Binding CheckFriendNotificationCommand}">
+                    <Button.Content>
+                        <TextBlock Text="好友通知"  Margin="0,0,200,0" FontSize="15"/>
+                    </Button.Content>
+                </Button>
+            </Border>
             
-            <ScrollViewer Grid.Row="1">
+            <ScrollViewer Grid.Row="2">
                 <ListView ItemsSource="{Binding FriendsList}" 
-                    BorderThickness="0"
-                    Background="Transparent"
-                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          SelectedItem="{Binding SelectedFriend}" 
+          SelectionChanged="ListView_SelectionChanged"
+          BorderThickness="0" 
+          Background="Transparent">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="0,5,0,0">
@@ -48,9 +58,8 @@
                                     <Image Source="{Binding Avatar}" Stretch="UniformToFill"/>
                                 </Border>
 
-                                <!-- 名称-->
+                                <!-- 名称 -->
                                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"/>
-
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>
@@ -84,6 +93,8 @@
                 </ListView>
             </ScrollViewer>
         </Grid>
-        
+        <Grid Grid.Column="1">
+            <ContentControl Content="{Binding CurrentView}" />
+        </Grid>
     </Grid>
 </Page>

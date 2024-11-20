@@ -1,13 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System;
-using System.Collections.Generic;
+using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using IMClient.Model;
 using System.Text.Json;
-using System.Net.Http;  // 添加这个
+using System.Net.Http; 
+using IMClient.Config;
 
 namespace IMClient.ViewModels
 {
@@ -29,24 +27,11 @@ namespace IMClient.ViewModels
 
         public AddFriendWindowViewModel()
         {
-            _httpClient = new HttpClient  // 初始化 HttpClient
+            _httpClient = new HttpClient  
             {
-                BaseAddress = new Uri("http://127.0.0.1:8080")
+                BaseAddress = new Uri(NetWorkConfig.BaseUrl)  // 使用配置的BaseUrl
             };
-            // FriendsList.Add(new Friend
-            // {
-            //     Name = "喻子豪",
-            //     Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-            //     IsFriend = true,
-            // });
-            // FriendsList.Add(new Friend
-            // {
-            //     Name = "喻子豪二号",
-            //     Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-            //     IsFriend = false,
-            // });
-
-            // 监听 SearchText 的变化
+            // 添加属性变化事件
             this.PropertyChanged += AddFriendWindowViewModel_PropertyChanged;
         }
 
@@ -108,7 +93,7 @@ namespace IMClient.ViewModels
                                 Avatar = apiResponse.Data.Avatar ?? "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png",
                                 IsFriend = false,
                             });
-                            }
+                        }
                         break;
 
                     case "1102":
@@ -126,6 +111,49 @@ namespace IMClient.ViewModels
             {
                 HasError = true;
                 ErrorMessage = "搜索失败，请稍后重试";
+            }
+        }
+
+        // 添加好友
+        [RelayCommand]
+        private async Task AddFriend(Friend friend)
+        {
+            try
+            {
+                var requestData = new
+                {
+                    senderId = User.UserId,
+                    senderName = User.UserName,
+                    senderAvatar = User.UserAvatar,
+                    receiverId = SearchText,
+                    description = "很高兴认识你"
+                };
+
+                var jsonContent = JsonSerializer.Serialize(requestData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync("/friend/add", content);
+                var jsonResponse = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonSerializer.Deserialize<ApiResponse>(jsonResponse);
+
+                if (apiResponse?.Code == "0000")
+                {
+                    HasError = false;
+                    ErrorMessage = "";
+                    // 更新好友状态和按钮文本
+                    friend.IsFriend = true;
+                    friend.ButtonText = "已申请";
+                }
+                else
+                {
+                    HasError = true;
+                    ErrorMessage = apiResponse?.Message ?? "添加好友失败";
+                }
+            }
+            catch (Exception ex)
+            {
+                HasError = true;
+                ErrorMessage = "添加好友失败，请稍后重试";
             }
         }
     }

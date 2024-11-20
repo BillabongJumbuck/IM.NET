@@ -9,6 +9,7 @@ using IMClient.Model;
 using IMClient.View;
 using System.Linq;
 using IMClient.WebSocketService;
+using IMClient.Config;
 
 namespace IMClient.ViewModels
 {
@@ -72,7 +73,7 @@ namespace IMClient.ViewModels
                     formData.Add(avatarContent, "Avatar", Path.GetFileName(AvatarPath));
                 }
 
-                var response = await httpClient.PostAsync("http://localhost:8080/user/auth/register", formData);
+                var response = await httpClient.PostAsync($"{NetWorkConfig.BaseUrl}/user/auth/register", formData);
 
                 if (response.IsSuccessStatusCode)
                 {

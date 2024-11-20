@@ -66,6 +66,13 @@ namespace IMClient.ViewModels
                 Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
                 IsFriend = true
             });
+
+            // 默认选中第一个好友
+            if (FriendsList.Count > 0)
+            {
+                SelectedFriend = FriendsList[0];
+                ShowFriendDetails();  // 显示第一个好友的详情
+            }
         }
     }
 }

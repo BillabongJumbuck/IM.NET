@@ -1,10 +1,20 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace IMClient.Model
 {
-    // 好友列表项模型
-    public class Friend
+    public partial class Friend : ObservableObject
     {
-        public string? Name { get; set; }
-        public string? Avatar { get; set; }
-        public bool? IsFriend { get; set; }
+        private string? FriendId { get; set; } = null!;
+        [ObservableProperty]
+        private string? name;
+
+        [ObservableProperty]
+        private string? avatar;
+
+        [ObservableProperty]
+        private bool? isFriend;
+
+        [ObservableProperty]
+        private string buttonText = "添加";
     }
 }

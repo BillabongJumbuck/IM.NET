@@ -5,6 +5,7 @@ using System.Windows;
 using IMClient.Model;
 using IMClient.View;
 using IMClient.WebSocketService;
+using IMClient.Config;
 
 namespace IMClient.ViewModels
 {
@@ -52,7 +53,7 @@ namespace IMClient.ViewModels
                     var content =
                         new StringContent("{\"UserId\":\"" + LoginUserId + "\",\"Password\":\"" + Password + "\"}");
                     content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
-                    var response = await client.PostAsync("http://localhost:8080/user/auth/login", content);
+                    var response = await client.PostAsync($"{NetWorkConfig.BaseUrl}/user/auth/login", content);
                     if (response.IsSuccessStatusCode)
                     {
                         var json = await response.Content.ReadAsStringAsync();

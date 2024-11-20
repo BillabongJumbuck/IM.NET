@@ -103,9 +103,12 @@
 
                             <!-- 添加按钮 -->
                             <Button Grid.Column="2" 
-                                    Content="添加"
+                                    Content="{Binding ButtonText}"
                                     Width="60"
                                     Height="30"
+                                    Command="{Binding DataContext.AddFriendCommand, 
+                                              RelativeSource={RelativeSource AncestorType=ListView}}"
+                                    CommandParameter="{Binding}"
                                     HorizontalAlignment="Right"
                                     Margin="0,0,10,0"
                                     IsEnabled="{Binding IsFriend, Converter={StaticResource InverseBoolConverter}}">

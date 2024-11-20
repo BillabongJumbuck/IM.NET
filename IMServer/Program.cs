@@ -6,6 +6,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 var app = builder.Build();
 
+// 添加应用程序生命周期事件处理
+app.Lifetime.ApplicationStopping.Register(async () =>
+{
+    Console.WriteLine("Application is shutting down...");
+    await WebSocketManager.Instance.ShutdownAsync();
+});
+
 // 确保数据库初始化
 try 
 {

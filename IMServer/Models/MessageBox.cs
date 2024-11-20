@@ -5,6 +5,9 @@ namespace IMServer.Models;
 
 public class MessageBox
 {
+    [BsonId]
+    public ObjectId Id { get; set; }
+
     [BsonElement("userId")]
     public string UserId { get; set; } = null!;
     

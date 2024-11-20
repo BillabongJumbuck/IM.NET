@@ -10,83 +10,124 @@ public class WebSocketManager
         new Lazy<WebSocketManager>(() => new WebSocketManager());
     
     private readonly ConcurrentDictionary<string, WebSocketConnection> _connections;
+    private readonly CancellationTokenSource _shutdownTokenSource;
 
     public static WebSocketManager Instance => _instance.Value;
     
     private WebSocketManager()
     {
         _connections = new ConcurrentDictionary<string, WebSocketConnection>();
+        _shutdownTokenSource = new CancellationTokenSource();
     }
 
+    // 添加关闭方法
+    public async Task ShutdownAsync()
+    {
+        try
+        {
+            _shutdownTokenSource.Cancel();
+            
+            // 关闭所有连接
+            var closeTasks = _connections.Values.Select(async connection =>
+            {
+                try
+                {
+                    if (connection.WebSocket.State == WebSocketState.Open)
+                    {
+                        await connection.WebSocket.CloseAsync(
+                            WebSocketCloseStatus.NormalClosure,
+                            "Server is shutting down",
+                            CancellationToken.None);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error closing connection: {ex.Message}");
+                }
+            });
+
+            // 等待所有连接关闭，设置超时时间
+            await Task.WhenAll(closeTasks).WaitAsync(TimeSpan.FromSeconds(5));
+            
+            // 清空连接字典
+            _connections.Clear();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error during shutdown: {ex.Message}");
+        }
+    }
+
+    // 修改 HandleConnectionAsync 方法，添加取消令牌
     public async Task HandleConnectionAsync(HttpContext context, string userId)
     {
-        // 验证是否为WebSocket请求
         if (!context.WebSockets.IsWebSocketRequest)
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
             return;
         }
 
-        // 获取并验证用户ID
-        if (string.IsNullOrEmpty(userId))
-        {
-            context.Response.StatusCode = StatusCodes.Status400BadRequest;
-            return;
-        }
-
-        // 检查用户是否已经有活动连接
-        var existingConnection = _connections.Values.FirstOrDefault(c => c.UserId == userId);
-        if (existingConnection != null && 
-            existingConnection.WebSocket.State == WebSocketState.Open)
-        {
-            await KeepConnectionAliveAsync(existingConnection);
-            return;
-        }
-
-        // 只有在没有活动连接时才建立新连接
         using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
         var connection = new WebSocketConnection(userId, webSocket);
 
-        await connection.WebSocket.SendAsync(
-            // 发送欢迎消息
-            new ArraySegment<byte>(Encoding.UTF8.GetBytes("Welcome to the WebSocket server!")),
-            WebSocketMessageType.Text,
-            true,
-            CancellationToken.None
-        );
-        
-        _connections.TryAdd(connection.ConnectionId, connection);
-        await KeepConnectionAliveAsync(connection);
-    }
-
-    private async Task KeepConnectionAliveAsync(WebSocketConnection connection)
-    {
         try
         {
-            var buffer = new byte[1024 * 4];
-            while (connection.WebSocket.State == WebSocketState.Open)
+            _connections.TryAdd(connection.ConnectionId, connection);
+            await connection.WebSocket.SendAsync(
+                Encoding.UTF8.GetBytes("Welcome to the WebSocket server!"),
+                WebSocketMessageType.Text,
+                true,
+                _shutdownTokenSource.Token
+            );
+
+            await KeepConnectionAliveAsync(connection);
+        }
+        catch (OperationCanceledException)
+        {
+            // 正常关闭，不需要处理
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Connection error: {ex.Message}");
+        }
+        finally
+        {
+            _connections.TryRemove(connection.ConnectionId, out _);
+        }
+    }
+
+    // 修改 KeepConnectionAliveAsync 方法，使用取消令牌
+    private async Task KeepConnectionAliveAsync(WebSocketConnection connection)
+    {
+        var buffer = new byte[1024 * 4];
+        try
+        {
+            while (!_shutdownTokenSource.Token.IsCancellationRequested &&
+                   connection.WebSocket.State == WebSocketState.Open)
             {
                 var result = await connection.WebSocket.ReceiveAsync(
-                    new ArraySegment<byte>(buffer), CancellationToken.None);
+                    new ArraySegment<byte>(buffer),
+                    _shutdownTokenSource.Token);
 
                 if (result.MessageType == WebSocketMessageType.Close)
-                {
-                    await connection.WebSocket.CloseAsync(
-                        WebSocketCloseStatus.NormalClosure,
-                        string.Empty,
-                        CancellationToken.None);
-                    _connections.TryRemove(connection.ConnectionId, out _);
                     break;
+
+                if (result.Count > 0)
+                {
+                    var message = Encoding.UTF8.GetString(buffer, 0, result.Count);
+                    await WebSocketMessageHandle.HandleMessage(message);
                 }
-                Console.WriteLine($"Received message: {Encoding.UTF8.GetString(buffer)}");
-                // ... 处理其他消息类型 ...
             }
         }
-        catch
+        finally
         {
-            // 发生异常时移除连接
-            _connections.TryRemove(connection.ConnectionId, out _);
-            throw;
+            if (connection.WebSocket.State == WebSocketState.Open)
+            {
+                await connection.WebSocket.CloseAsync(
+                    WebSocketCloseStatus.NormalClosure,
+                    "Closing connection",
+                    CancellationToken.None);
+            }
         }
     }
 

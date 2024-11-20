@@ -5,6 +5,8 @@ namespace IMServer.Models
 {
     public abstract class BaseMessage
     {
+        [BsonId]
+        public ObjectId Id { get; set; }
 
         [BsonElement("senderId")]
         public string SenderId { get; set; } = null!;

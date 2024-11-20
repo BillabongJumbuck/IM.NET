@@ -70,5 +70,34 @@ namespace IMServer.Services
 
             return result.ModifiedCount > 0;
         }
+
+        public async Task<bool> CreateMessageBoxAsync(string userId)
+        {
+            if (_messageBoxesCollection == null)
+                throw new InvalidOperationException("Database not initialized");
+
+            try
+            {
+                var messageBox = new MessageBox
+                {
+                    UserId = userId,
+                    Messages = new List<BaseMessage>(),
+                    LastReadTime = DateTime.UtcNow,
+                    UnreadCount = 0
+                };
+
+                await _messageBoxesCollection.InsertOneAsync(messageBox);
+                return true;
+            }
+            catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+            {
+                // 如果消息箱已存在，返回 true
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
     }
 }

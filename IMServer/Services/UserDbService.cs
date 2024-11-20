@@ -38,13 +38,24 @@ namespace IMServer.Services
         public static UserDbService Instance => _instance;
 
         // 插入新用户
-        public async Task<User> InsertUserAsync(User user)
+        public async Task<bool> InsertUserAsync(User user)
         {
             if (_usersCollection == null)
                 throw new InvalidOperationException("Database not initialized");
             
-            await _usersCollection.InsertOneAsync(user);
-            return user;
+            try 
+            {
+                await _usersCollection.InsertOneAsync(user);
+                return true;
+            }
+            catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+            {
+                return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         public async Task<User> GetUserByUserIdAsync(string userId)

@@ -7,6 +7,9 @@ namespace IMServer.Models
 {
     public class User
     {
+        [BsonId]
+        public ObjectId Id { get; set; }
+
         [BsonElement("userId")]
         public string UserId { get; set; } = null!;
 

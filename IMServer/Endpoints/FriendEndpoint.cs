@@ -12,7 +12,25 @@ namespace IMServer.Endpoints
                 try 
                 {
                     var addFriendInfo = await context.Request.ReadFromJsonAsync<AddFriendInfo>();
-                    if (addFriendInfo == null) return Results.BadRequest("Invalid request data");
+                    if (addFriendInfo == null)
+                    {
+                        return Results.BadRequest(new 
+                        { 
+                            Code = "1004",
+                            Message = "无效的请求体"
+                        });
+                    }
+
+                    // 验证用户是否存在
+                    var receiver = await UserDbService.Instance.GetUserByUserIdAsync(addFriendInfo.ReceiverId);
+                    if (receiver == null)
+                    {
+                        return Results.BadRequest(new 
+                        { 
+                            Code = "1102",
+                            Message = "用户不存在"
+                        });
+                    }
 
                     // 设置系统消息的基本信息
                     addFriendInfo.Content = $"{addFriendInfo.SenderName} 请求添加您为好友";
@@ -29,13 +47,19 @@ namespace IMServer.Endpoints
                         addFriendInfo
                     );
 
-                    return success ? 
-                        Results.Ok() : 
-                        Results.Ok(new { message = "消息已保存，用户当前不在线" });
+                    return Results.Ok(new 
+                    { 
+                        Code = "0000",
+                        Message = success ? "好友请求已发送" : "好友请求已保存，用户当前不在线"
+                    });
                 }
                 catch (Exception ex)
                 {
-                    return Results.BadRequest(new { message = ex.Message });
+                    return Results.BadRequest(new 
+                    { 
+                        Code = "5000",
+                        Message = $"服务器通用错误: {ex.Message}"
+                    });
                 }
             });
 

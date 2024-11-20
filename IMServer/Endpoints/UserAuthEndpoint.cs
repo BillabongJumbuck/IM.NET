@@ -3,7 +3,7 @@ using IMServer.Services;
 
 namespace IMServer.Endpoints;
 
-public static class UserEndpoint
+public static class UserAuthEndpoint
 {
     public static RouteGroupBuilder MapUserAuthApi(this RouteGroupBuilder group)
     {
@@ -65,9 +65,30 @@ public static class UserEndpoint
                 user.Password = user.ComputeSha256Hash(user.Password ?? throw new ArgumentNullException("Password"));
 
                 // 保存到数据库
-                _ = await UserDbService.Instance.InsertUserAsync(user);
+                if (!await UserDbService.Instance.InsertUserAsync(user))
+                {
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        Code = "5001",
+                        Message = "Failed to register user"
+                    });
+                    return;
+                }
 
-                // 返回成功响应，包含建立WebSocket所需的信息
+                // 创建用户消息箱
+                if (!await MessageBoxDbService.Instance.CreateMessageBoxAsync(user.UserId))
+                {
+                    // 如果消息箱创建失败，记录错误
+                    Console.WriteLine($"Failed to create message box for user {user.UserId}");
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        Code = "5002",
+                        Message = "User registered but failed to create message box"
+                    });
+                    return;
+                }
+
+                // 返回成功响应
                 await context.Response.WriteAsJsonAsync(new
                 {
                     Code = "0000",
@@ -77,7 +98,7 @@ public static class UserEndpoint
                         user.UserId,
                         user.UserName,
                         user.Avatar,
-                        WebSocketUrl = $"ws://{context.Request.Host}/ws?userId={user.UserId}" // 添加WebSocket连接URL
+                        WebSocketUrl = $"ws://{context.Request.Host}/ws?userId={user.UserId}"
                     }
                 });
             }

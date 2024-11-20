@@ -10,7 +10,9 @@ namespace IMClient.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return (bool)value ? Brushes.LightBlue : Brushes.LightGray;
+            bool isSentByUser = (bool)value;
+            return isSentByUser ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#95EC69"))
+                               : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F0F0F0"));
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

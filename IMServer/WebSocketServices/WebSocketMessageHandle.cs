@@ -10,7 +10,7 @@ namespace IMServer.WebSocketServices
         {
             try
             {
-                var baseMessage = JsonSerializer.Deserialize<BaseMessage>(message);
+                var baseMessage = JsonSerializer.Deserialize<ChatMessage>(message);
                 if (baseMessage == null)
                 {
                     Console.WriteLine("Invalid message format");

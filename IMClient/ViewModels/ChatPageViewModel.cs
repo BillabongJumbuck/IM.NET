@@ -9,7 +9,6 @@ using System.Windows;
 
 public partial class ChatPageViewModel : ObservableObject
 {
-    // 使用 CommunityToolkit 提供的 [ObservableProperty] 简化属性
     [ObservableProperty]
     private ObservableCollection<ChatMessage> chatHistory = new();
 
@@ -29,33 +28,36 @@ public partial class ChatPageViewModel : ObservableObject
     public ChatPageViewModel()
     {
         WebSocketConnection.OnMessageReceived += OnMessageReceived;
+        //仅测试用
+        if (User.UserId== "1010132889")
+        {
+            FriendsList.Add(new FriendItem
+            {
+                Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
+                Name = "喻子豪一号",
+                FriendId = "6007627942",
+                UnreadCount = 2,
+            });
+        }
+        else
+        {
+            FriendsList.Add(new FriendItem
+            {
+                Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
+                Name = "喻子豪二号",
+                FriendId = "1010132889",
+                UnreadCount = 2,
+            });
+        }
         // 初始化好友列表
         FriendsList.Add(new FriendItem
         {
             Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
             Name = "张三",
+            FriendId = "张三的ID",
             LastMessage = "今天天气真不错",
             LastMessageTime = "12:30",
             UnreadCount = 2,
-            ChatHistory = new ObservableCollection<ChatMessage>
-            {
-                new ChatMessage
-                {
-                    Sender = "张三",
-                    Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-                    Content = "今天天气真不错",
-                    Timestamp = DateTime.Now.AddMinutes(-30),
-                    IsSentByUser = false
-                },
-                new ChatMessage
-                {
-                    Sender = "我",
-                    Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-                    Content = "是啊，阳光真好！",
-                    Timestamp = DateTime.Now.AddMinutes(-25),
-                    IsSentByUser = true
-                }
-            }
         });
         FriendsList.Add(new FriendItem
         {
@@ -64,23 +66,30 @@ public partial class ChatPageViewModel : ObservableObject
             LastMessage = "[图片]",
             LastMessageTime = "昨天",
             UnreadCount = 0,
+            FriendId = "group123",
             ChatHistory = new ObservableCollection<ChatMessage>
             {
                 new ChatMessage
                 {
-                    Sender = "李四",
-                    Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
+                    SenderId = "李四ID",
+                    SenderName = "李四",
+                    SenderAvatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
+                    ReceiverId = "group123",
                     Content = "大家好！",
-                    Timestamp = DateTime.Now.AddDays(-1),
-                    IsSentByUser = false
+                    ChatType = "group",
+                    ContentType = "text",
+                    Timestamp = DateTime.Now.AddDays(-1)
                 },
                 new ChatMessage
                 {
-                    Sender = "王五",
-                    Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
+                    SenderId = "王五ID",
+                    SenderName = "王五",
+                    SenderAvatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
+                    ReceiverId = "group123",
                     Content = "早上好！",
-                    Timestamp = DateTime.Now.AddDays(-1).AddHours(-2),
-                    IsSentByUser = false
+                    ChatType = "group",
+                    ContentType = "text",
+                    Timestamp = DateTime.Now.AddDays(-1).AddHours(-2)
                 }
             }
         });
@@ -101,116 +110,108 @@ public partial class ChatPageViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(NewMessage) || SelectedFriend == null)
             return;
 
-        // 创建消息对象
-        var message = new ChatMessage
+        var chatMessage = new ChatMessage
         {
-            Sender = "我", // 假设 "我" 是固定的发送者
-            Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default-avatar.png", // 替换为用户的头像 URL
+            SenderId = User.UserId,
+            SenderName = User.UserName,
+            SenderAvatar = User.UserAvatar,
+            ReceiverId = selectedFriend.FriendId,
             Content = NewMessage,
-            Timestamp = DateTime.Now,
+            ChatType = "private", // 或根据实际情况设置为 "group"
+            ContentType = "text",
+            Timestamp = DateTime.UtcNow,
             IsSentByUser = true
         };
-
-        // 将消息添加到选中好友的聊天记录中
-        SelectedFriend.ChatHistory.Add(message);
+        chatHistory.Add(chatMessage);
+        // 添加到聊天历史
+        //SelectedFriend.ChatHistory.Add(chatMessage);
 
         // 更新好友的最后一条消息和时间
         SelectedFriend.LastMessage = NewMessage;
-        SelectedFriend.LastMessageTime = DateTime.Now.ToString("HH:mm");
-
-        // TODO: 将消息发送到服务器
-        var webSocketMessage = new Message
-        {
-            SenderId = User.UserId, 
-            SenderName = User.UserName, 
-            ReceiverId = "1010132889", 
-            Content = NewMessage,
-            IsRead = false,
-            Type = "text",
-            Timestamp = DateTime.UtcNow
-        };
+        SelectedFriend.LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm");
 
         try
         {
-            await WebSocketConnection.SendMessage(webSocketMessage);
+            await WebSocketConnection.SendMessage(chatMessage);
             Console.WriteLine("Message sent successfully");
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Failed to send message: {ex.Message}");
-            // 这里可以选择显示错误提示或者将消息标记为发送失败
         }
 
-        // 清空输入框
         NewMessage = "";
     }
-    private void OnMessageReceived(Message message)
+
+    private void OnMessageReceived(BaseMessage message)
     {
         App.Current.Dispatcher.Invoke(() =>
         {
-            // 判断消息是否发给当前用户（私聊）或所在的群组
-            if (message.ReceiverId == User.UserId || IsUserInGroup(message.ReceiverId))
+            if (message is ChatMessage chatMessage)
             {
-                // 查找对应的好友或群组
-                var targetFriend = FriendsList.FirstOrDefault(f => f.Name == message.SenderId || f.Name == message.ReceiverId);
-
-                if (targetFriend != null)
+                Console.WriteLine($"收到消息: ReceiverId={chatMessage.ReceiverId}, SenderId={chatMessage.SenderId}, Content={chatMessage.Content}");
+                ChatHistory.Add(new ChatMessage
                 {
-                    // 将消息添加到聊天记录
-                    targetFriend.ChatHistory.Add(new ChatMessage
-                    {
-                        Sender = message.SenderName,
-                        Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default-avatar.png", // 可动态设置
-                        Content = message.Content,
-                        Timestamp = message.Timestamp,
-                        IsSentByUser = false
-                    });
+                    SenderId = chatMessage.SenderId,
+                    SenderName = chatMessage.SenderName,
+                    SenderAvatar =chatMessage.SenderAvatar,
+                    ReceiverId = chatMessage.ReceiverId,
+                    Content = chatMessage.Content,
+                    ChatType = chatMessage.ChatType,
+                    ContentType = chatMessage.ContentType,
+                    Timestamp = DateTime.Now.AddMinutes(-30),
+                    IsSentByUser= false
+                });
+                // 判断消息是否发给当前用户（私聊）或所在的群组
+                //if (chatMessage.ReceiverId == User.UserId || IsUserInGroup(chatMessage.ReceiverId))
+                //{
+                //    var targetFriend = chatMessage.ChatType == "private"
+                //        ? FriendsList.FirstOrDefault(f => f.FriendId == chatMessage.SenderId) // 私聊消息查找发送者
+                //        : FriendsList.FirstOrDefault(f => f.FriendId == chatMessage.ReceiverId); // 群聊消息查找群ID
 
-                    // 更新好友的最后一条消息和时间
-                    targetFriend.LastMessage = message.Content;
-                    targetFriend.LastMessageTime = message.Timestamp.ToString("HH:mm");
+                //    if (targetFriend != null)
+                //    {
+                //        Console.WriteLine($"找到目标好友: {targetFriend.Name}");
+                //        // 直接添加接收到的消息
+                //        targetFriend.ChatHistory.Add(chatMessage);
 
-                    // 如果当前窗口正在显示该好友或群组的聊天记录，更新 UI
-                    if (SelectedFriend == targetFriend)
-                    {
-                        ChatHistory = targetFriend.ChatHistory;
-                    }
-                }
-            }
-            else
-            {
-                Console.WriteLine("Message not for this user or group, ignoring.");
+                //        // 更新好友的最后一条消息和时间
+                //        targetFriend.LastMessage = chatMessage.Content;
+                //        targetFriend.LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm");
+
+                //        // 如果不是当前选中的对话，增加未读消息计数
+                //        if (SelectedFriend != targetFriend)
+                //        {
+                //            targetFriend.UnreadCount++;
+                //        }
+
+                //        // 如果是当前选中的对话，更新聊天历史
+                //        if (SelectedFriend == targetFriend)
+                //        {
+                //            ChatHistory = targetFriend.ChatHistory;
+                //        }
+                //    }
+                //    else
+                //    {
+                //        Console.WriteLine("未找到目标好友");
+                //    }
+                //}
+                //else
+                //{
+                //    Console.WriteLine("消息接收者不是当前用户");
+                //}
             }
         });
     }
+
     private bool IsUserInGroup(string groupId)
     {
         // 假设群组的 ReceiverId 是群组 ID
         // 检查 FriendsList 中是否包含该群组
         return FriendsList.Any(f => f.Name == groupId);
     }
-
-
-
 }
 
-public partial class ChatMessage : ObservableObject
-{
-    [ObservableProperty]
-    private string? sender;
-
-    [ObservableProperty]
-    private string? avatar;
-
-    [ObservableProperty]
-    private string? content;
-
-    [ObservableProperty]
-    private DateTime timestamp;
-
-    [ObservableProperty]
-    private bool isSentByUser;
-}
 
 public partial class FriendItem : ObservableObject
 {

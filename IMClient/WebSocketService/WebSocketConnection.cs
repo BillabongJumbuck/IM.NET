@@ -13,7 +13,7 @@ public class WebSocketConnection
 
     private static bool _isReceivingMessages = false;
 
-    public static event Action<Message>? OnMessageReceived;
+    public static event Action<BaseMessage>? OnMessageReceived;
 
     public static async Task ConnectWebSocket()
     {
@@ -24,30 +24,25 @@ public class WebSocketConnection
         await WS.ConnectAsync(new Uri(WebSocketUrl), CancellationToken.None);
     }
 
-    public static async Task SendMessage(Message message)
+    public static async Task SendMessage(BaseMessage message)
     {
         if (WS == null || WS.State != WebSocketState.Open)
             throw new InvalidOperationException("WebSocket connection is not initialized or is closed.");
 
         try
         {
-            // 将 Message 对象序列化为 JSON 字符串
             string messageJson = message.ToJson();
-
-            // 将 JSON 字符串发送到 WebSocket 服务器
             var messageBytes = Encoding.UTF8.GetBytes(messageJson);
             await WS.SendAsync(new ArraySegment<byte>(messageBytes), WebSocketMessageType.Text, true, CancellationToken.None);
-
             Console.WriteLine($"Message sent: {messageJson}");
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error sending message: {ex.Message}");
+            throw;
         }
     }
 
-
-    // 接收消息
     public static async Task ReceiveMessage()
     {
         if (WS == null || WS.State != WebSocketState.Open)
@@ -68,12 +63,19 @@ public class WebSocketConnection
                     var messageJson = Encoding.UTF8.GetString(receivedData.ToArray());
                     receivedData.Clear();
 
-                    // 反序列化为 Message 对象
-                    var message = JsonSerializer.Deserialize<Message>(messageJson);
+                    // 首先尝试解析消息类型
+                    var messageType = JsonDocument.Parse(messageJson)
+                        .RootElement.GetProperty("MessageType").GetString();
+
+                    BaseMessage? message = messageType switch
+                    {
+                        "CHAT" => JsonSerializer.Deserialize<ChatMessage>(messageJson),
+                        "SYSTEM" => JsonSerializer.Deserialize<SystemMessage>(messageJson),
+                        _ => null
+                    };
 
                     if (message != null)
                     {
-                        // 触发接收消息事件
                         OnMessageReceived?.Invoke(message);
                     }
                 }

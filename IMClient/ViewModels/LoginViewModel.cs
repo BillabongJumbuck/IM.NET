@@ -6,6 +6,7 @@ using IMClient.Model;
 using IMClient.View;
 using IMClient.WebSocketService;
 using IMClient.Config;
+using System.Net.WebSockets;
 
 namespace IMClient.ViewModels
 {
@@ -74,6 +75,14 @@ namespace IMClient.ViewModels
                         User.UserId = userId;
                         User.UserName = userName;
                         WebSocketConnection.WebSocketUrl = webSocketUrl;
+
+                        if (WebSocketConnection.WS == null || WebSocketConnection.WS.State != WebSocketState.Open)
+                        {
+                            await WebSocketConnection.ConnectWebSocket();
+                        }
+
+                        // 启动消息接收任务
+                        WebSocketConnection.StartReceivingMessages();
 
                         Application.Current.Dispatcher.Invoke(() =>
                         {

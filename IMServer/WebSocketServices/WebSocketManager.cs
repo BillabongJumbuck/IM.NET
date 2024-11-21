@@ -73,13 +73,6 @@ public class WebSocketManager
         try
         {
             _connections.TryAdd(connection.ConnectionId, connection);
-            await connection.WebSocket.SendAsync(
-                Encoding.UTF8.GetBytes("Welcome to the WebSocket server!"),
-                WebSocketMessageType.Text,
-                true,
-                _shutdownTokenSource.Token
-            );
-
             await KeepConnectionAliveAsync(connection);
         }
         catch (OperationCanceledException)

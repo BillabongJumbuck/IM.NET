@@ -31,14 +31,15 @@
                          FontSize="16"/>
                 <StackPanel Orientation="Horizontal" 
                           HorizontalAlignment="Right">
-                    <Button Width="30" Height="30" 
+                    <Button Width="30" Height="30"  Margin="0,0,10,0"
                             Background="Transparent" 
                             BorderThickness="0"
                             Click="Button_Click">
                         <Path Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
                               Fill="Gray"
-                              Width="30"
-                              Height="30"/>
+                              Width="28"
+                              Height="28"
+                              Margin="2,2,0,0"/>
                     </Button>
                 </StackPanel>
             </Grid>

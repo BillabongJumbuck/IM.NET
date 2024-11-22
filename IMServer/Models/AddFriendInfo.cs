@@ -19,6 +19,7 @@ namespace IMServer.Models
         {
             var requestData = new
             {
+                MessageId,
                 SenderId,
                 SenderName,
                 SenderAvatar,

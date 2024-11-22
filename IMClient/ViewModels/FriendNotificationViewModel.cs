@@ -3,46 +3,166 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.Model;
+using IMClient.WebSocketService;
+using System.Text.Json;
+using System.Net.Http;
+using System.Net.Http.Json;
+using IMClient.Config;
 
 namespace IMClient.ViewModels
 {
     public partial class FriendNotificationViewModel : ObservableObject
     {
+        private readonly HttpClient _httpClient;
+
         [ObservableProperty]
         private ObservableCollection<FriendNotification> notificationList = new();
 
         public FriendNotificationViewModel()
         {
-            // 添加示例数据
-            NotificationList.Add(new FriendNotification
+            _httpClient = new HttpClient();
+            WebSocketConnection.OnMessageReceived += OnMessageReceived;
+        }
+
+        private void OnMessageReceived(BaseMessage message)
+        {
+            if (message is AddFriendInfo friendRequest)
             {
-                Name = "实验室-张明晨-2023级",
-                Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241112/27d100b6-f670-499c-b322-a3bb6d8fb0f6.png",
-                Action = "请求加为好友",
-                Time = "2024/10/31",
-                Message = "留言：我是张明晨2023级",
-                Status = "已同意"
-            });
-            
-            NotificationList.Add(new FriendNotification
+                App.Current.Dispatcher.BeginInvoke(() =>
+                {
+                    NotificationList.Insert(0, new FriendNotification
+                    {
+                        Name = friendRequest.SenderName,
+                        Avatar = friendRequest.SenderAvatar,
+                        SenderId = friendRequest.SenderId,
+                        Action = "请求加为好友",
+                        Time = DateTime.Now.ToString("yyyy/MM/dd"),
+                        Message = $"留言：{friendRequest.Description}",
+                        Status = "待处理"
+                    });
+                });
+            }
+        }
+
+        [RelayCommand]
+        private async Task AcceptFriendRequest(FriendNotification notification)
+        {
+            await HandleFriendRequest(notification, true);
+        }
+
+        [RelayCommand]
+        private async Task RejectFriendRequest(FriendNotification notification)
+        {
+            await HandleFriendRequest(notification, false);
+        }
+
+        private async Task HandleFriendRequest(FriendNotification notification, bool accept)
+        {
+            try
             {
-                Name = "冯彬",
-                Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241112/27d100b6-f670-499c-b322-a3bb6d8fb0f6.png",
-                Action = "请求加为好友",
-                Time = "2024/07/01",
-                Message = "留言：我是冯彬",
-                Status = "已同意"
-            });
+                // 构造请求体
+                var response = new AddFriendResponse
+                {
+                    SystemType = "friendResponse",
+                    MessageType = "SYSTEM",
+                    SenderId = User.UserId,
+                    SenderName = User.UserName,
+                    ReceiverId = notification.SenderId,
+                    Accepted = accept,
+                    Content = accept ? 
+                        $"{User.UserName} 同意了您的好友请求" : 
+                        $"{User.UserName} 拒绝了您的好友请求"
+                };
+
+                // 发送HTTP POST请求
+                var httpResponse = await _httpClient.PostAsJsonAsync(
+                    $"{NetWorkConfig.BaseUrl}/friend/response", 
+                    response
+                );
+
+                if (httpResponse.IsSuccessStatusCode)
+                {
+                    // 更新UI状态
+                    notification.Status = accept ? "已同意" : "已拒绝";
+
+                    // 如果接受请求且成功，触发好友列表刷新
+                    if (accept)
+                    {
+                        // 可以通过事件或消息总线通知ContactsPage刷新
+                        // MessengerInstance.Send(new RefreshFriendsListMessage());
+                    }
+                }
+                else
+                {
+                    var error = await httpResponse.Content.ReadFromJsonAsync<ErrorResponse>();
+                    throw new Exception(error?.Message ?? "处理好友请求失败");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"处理好友请求失败：{ex.Message}");
+                // 可能需要回滚UI状态
+                notification.Status = "待处理";
+            }
         }
     }
 
-    public class FriendNotification
+    public partial class FriendNotification : ObservableObject
     {
-        public string? Name { get; set; }
-        public string? Avatar { get; set; }
-        public string? Action { get; set; }
-        public string? Time { get; set; }
-        public string? Message { get; set; }
-        public string? Status { get; set; }
+        [ObservableProperty]
+        private string? name;
+
+        [ObservableProperty]
+        private string? avatar;
+
+        [ObservableProperty]
+        private string? action;
+
+        [ObservableProperty]
+        private string? time;
+
+        [ObservableProperty]
+        private string? message;
+
+        [ObservableProperty]
+        private string? status;
+
+        [ObservableProperty]
+        private string? senderId;
+    }
+
+    // 添加好友响应的消息类
+    public class AddFriendResponse : SystemMessage
+    {
+        public bool Accepted { get; set; }
+        public string SenderName { get; set; } = string.Empty;
+
+        public override string ToJson()
+        {
+            var responseData = new
+            {
+                MessageType,
+                SystemType,
+                SenderId,
+                SenderName,
+                ReceiverId,
+                Content,
+                Accepted
+            };
+            return JsonSerializer.Serialize(responseData);
+        }
+    }
+
+    // 用于解析错误响应
+    public class ErrorResponse
+    {
+        public string Code { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    // API配置类（需要根据实际情况配置）
+    public static class ApiConfig
+    {
+        public static string BaseUrl { get; set; } = "http://your-api-base-url";
     }
 }

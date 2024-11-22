@@ -145,7 +145,7 @@ public partial class ChatPageViewModel : ObservableObject
 
     private void OnMessageReceived(BaseMessage message)
     {
-        App.Current.Dispatcher.Invoke(() =>
+        App.Current.Dispatcher.BeginInvoke(() =>
         {
             if (message is ChatMessage chatMessage)
             {

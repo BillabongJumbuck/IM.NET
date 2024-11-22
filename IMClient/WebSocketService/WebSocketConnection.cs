@@ -70,7 +70,7 @@ public class WebSocketConnection
                     BaseMessage? message = messageType switch
                     {
                         "CHAT" => JsonSerializer.Deserialize<ChatMessage>(messageJson),
-                        "SYSTEM" => JsonSerializer.Deserialize<SystemMessage>(messageJson),
+                        "SYSTEM" => ParseSystemMessage(messageJson),
                         _ => null
                     };
 
@@ -103,5 +103,17 @@ public class WebSocketConnection
                 await ReceiveMessage();
             });
         }
+    }
+
+    private static BaseMessage? ParseSystemMessage(string messageJson)
+    {
+        var jsonDoc = JsonDocument.Parse(messageJson);
+        var systemType = jsonDoc.RootElement.GetProperty("SystemType").GetString();
+        
+        return systemType switch
+        {
+            "friendRequest" => JsonSerializer.Deserialize<AddFriendInfo>(messageJson),
+            _ => JsonSerializer.Deserialize<SystemMessage>(messageJson)
+        };
     }
 }

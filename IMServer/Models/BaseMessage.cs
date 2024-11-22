@@ -8,6 +8,9 @@ namespace IMServer.Models
         [BsonId]
         public ObjectId Id { get; set; }
 
+        [BsonElement("messageId")]
+        public string MessageId => Id.ToString();
+
         [BsonElement("senderId")]
         public string SenderId { get; set; } = null!;
 
@@ -36,7 +39,19 @@ namespace IMServer.Models
         // 添加序列化方法
         public virtual string ToJson()
         {
-            return System.Text.Json.JsonSerializer.Serialize(this);
+            var messageData = new
+            {
+                MessageId,
+                SenderId,
+                SenderName,
+                SenderAvatar,
+                ReceiverId,
+                Content,
+                MessageType,
+                Timestamp,
+                IsRead
+            };
+            return System.Text.Json.JsonSerializer.Serialize(messageData);
         }
 
         // 添加消息验证方法

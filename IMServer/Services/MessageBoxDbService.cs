@@ -113,25 +113,5 @@ namespace IMServer.Services
                 .FirstOrDefault(m => m.MessageId == messageId);
         }
 
-        public async Task<bool> UpdateMessageAsync(string userId, string messageId, BaseMessage updatedMessage)
-        {
-            if (_messageBoxesCollection == null)
-                throw new InvalidOperationException("Database not initialized");
-
-            var update = Builders<MessageBox>.Update
-                .Set("Messages.$[elem]", updatedMessage);
-
-            var arrayFilters = new[]
-            {
-                new ArrayFilterDefinition<BsonDocument>("elem.messageId", messageId)
-            };
-
-            var result = await _messageBoxesCollection.UpdateOneAsync(
-                x => x.UserId == userId,
-                update,
-                new UpdateOptions { ArrayFilters = arrayFilters });
-
-            return result.ModifiedCount > 0;
-        }
     }
 }

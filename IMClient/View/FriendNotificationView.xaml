@@ -10,6 +10,8 @@
         <!-- 转换器实例 -->
         <converters:StatusToVisibilityConverter x:Key="StatusToVisibilityConverter"/>
         <converters:PendingStatusToVisibilityConverter x:Key="PendingStatusToVisibilityConverter"/>
+        <converters:StatusToColorConverter x:Key="StatusToColorConverter"/>
+        <converters:NonPendingStatusToVisibilityConverter x:Key="NonPendingStatusToVisibilityConverter"/>
         
         <!-- 按钮样式 -->
         <Style x:Key="ActionButtonStyle" TargetType="Button">
@@ -129,13 +131,13 @@
                                             CommandParameter="{Binding}"/>
                                 </StackPanel>
                                 
-                                <!-- 已处理状态显示文本 -->
+                                <!-- 已处理或等待验证状态显示文本 -->
                                 <TextBlock Text="{Binding Status}"
-                                         Foreground="#999999"
-                                         VerticalAlignment="Center"
-                                         Visibility="{Binding Status, 
-                                                    Converter={StaticResource StatusToVisibilityConverter}}"
-                                         Margin="10,0"/>
+                                           Foreground="{Binding Status, Converter={StaticResource StatusToColorConverter}}"
+                                           VerticalAlignment="Center"
+                                           Visibility="{Binding Status, 
+                                                      Converter={StaticResource NonPendingStatusToVisibilityConverter}}"
+                                           Margin="10,0"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -161,3 +163,4 @@
         </ListView>
     </Grid>
 </UserControl>
+

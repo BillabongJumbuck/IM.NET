@@ -20,7 +20,7 @@ namespace IMClient.ViewModels
         private Friend? selectedFriend; // 当前选中的好友
 
         [ObservableProperty]
-        private string searchContent;
+        private string searchContent = string.Empty;
 
 
         [RelayCommand]
@@ -42,9 +42,11 @@ namespace IMClient.ViewModels
         [RelayCommand]
         private void ShowFriendDetails()
         {
-            // 创建好友详情视图和绑定数据
-            var viewModel = new FriendDetailsViewModel(selectedFriend);
-            CurrentView = new FriendDetailsView { DataContext = viewModel };
+            if (SelectedFriend != null)
+            {
+                var viewModel = new FriendDetailsViewModel(SelectedFriend);
+                CurrentView = new FriendDetailsView { DataContext = viewModel };
+            }
         }
 
 

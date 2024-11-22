@@ -18,6 +18,9 @@ namespace IMClient.ViewModels
         [ObservableProperty]
         private ObservableCollection<FriendNotification> notificationList = new();
 
+        // 添加一个属性用于存储当前用户发出的好友申请
+        private HashSet<string> pendingRequests = new();
+
         public FriendNotificationViewModel()
         {
             _httpClient = new HttpClient();
@@ -40,6 +43,23 @@ namespace IMClient.ViewModels
                         Message = $"留言：{friendRequest.Description}",
                         Status = "待处理"
                     });
+                });
+            }
+            else if (message is SystemMessage systemMessage && 
+                     systemMessage.SystemType == "friendResponse")
+            {
+                // 处理好友请求响应
+                App.Current.Dispatcher.BeginInvoke(() =>
+                {
+                    var notification = NotificationList.FirstOrDefault(n => 
+                        n.SenderId == systemMessage.SenderId && 
+                        n.Status == "等待验证");
+
+                    if (notification != null)
+                    {
+                        notification.Status = systemMessage.Content.Contains("同意") ? 
+                            "对方已同意" : "对方已拒绝";
+                    }
                 });
             }
         }
@@ -135,7 +155,7 @@ namespace IMClient.ViewModels
     public class AddFriendResponse : SystemMessage
     {
         public bool Accepted { get; set; }
-        public string SenderName { get; set; } = string.Empty;
+        public new string SenderName { get; set; } = string.Empty;
 
         public override string ToJson()
         {

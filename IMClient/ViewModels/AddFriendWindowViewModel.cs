@@ -1,4 +1,6 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System;
+using System.Windows;  // 添加这行以使用 Application
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using System.Text;
@@ -6,6 +8,7 @@ using IMClient.Model;
 using System.Text.Json;
 using System.Net.Http; 
 using IMClient.Config;
+using IMClient.View;  // 添加 View 命名空间引用
 
 namespace IMClient.ViewModels
 {
@@ -140,9 +143,50 @@ namespace IMClient.ViewModels
                 {
                     HasError = false;
                     ErrorMessage = "";
-                    // 更新好友状态和按钮文本
                     friend.IsFriend = true;
                     friend.ButtonText = "已申请";
+
+                    // 获取主窗口中的Frame
+                    if (App.Current.MainWindow is ChatWindow mainWindow && 
+                        mainWindow.MainFrame.Content is ContactsPage contactsPage &&
+                        contactsPage.DataContext is ContactsPageViewModel contactsViewModel)
+                    {
+                        // 如果当前视图是好友通知视图，则添加通知
+                        if (contactsViewModel.CurrentView is FriendNotificationView currentNotificationView &&
+                            currentNotificationView.DataContext is FriendNotificationViewModel currentViewModel)
+                        {
+                            currentViewModel.NotificationList.Insert(0, new FriendNotification
+                            {
+                                Name = friend.Name,
+                                Avatar = friend.Avatar,
+                                SenderId = SearchText,
+                                Action = "好友申请",
+                                Time = DateTime.Now.ToString("yyyy/MM/dd"),
+                                Message = $"我：很高兴认识你",
+                                Status = "等待验证"
+                            });
+                        }
+                        // 如果不是，则创建新的通知视图
+                        else
+                        {
+                            var newViewModel = new FriendNotificationViewModel();
+                            newViewModel.NotificationList.Insert(0, new FriendNotification
+                            {
+                                Name = friend.Name,
+                                Avatar = friend.Avatar,
+                                SenderId = SearchText,
+                                Action = "好友申请",
+                                Time = DateTime.Now.ToString("yyyy/MM/dd"),
+                                Message = $"我：很高兴认识你",
+                                Status = "等待验证"
+                            });
+                            
+                            contactsViewModel.CurrentView = new FriendNotificationView 
+                            { 
+                                DataContext = newViewModel 
+                            };
+                        }
+                    }
                 }
                 else
                 {
@@ -153,7 +197,7 @@ namespace IMClient.ViewModels
             catch (Exception ex)
             {
                 HasError = true;
-                ErrorMessage = "添加好友失败，请稍后重试";
+                ErrorMessage = $"添加好友失败：{ex.Message}";  // 使用异常信息
             }
         }
     }

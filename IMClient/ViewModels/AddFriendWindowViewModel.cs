@@ -1,14 +1,15 @@
 ﻿using System;
-using System.Windows;  // 添加这行以使用 Application
+using System.Windows;  
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using System.Text;
-using IMClient.Model;
 using System.Text.Json;
 using System.Net.Http; 
 using IMClient.Config;
-using IMClient.View;  // 添加 View 命名空间引用
+using IMClient.View;  
+using IMClient.Model;  // 修改为正确的命名空间
+using IMClient.Model.UI;
 
 namespace IMClient.ViewModels
 {
@@ -17,24 +18,26 @@ namespace IMClient.ViewModels
         private readonly HttpClient _httpClient; 
 
         [ObservableProperty]
-        private string searchText = "";
+        private string searchText = string.Empty;
 
         [ObservableProperty]
-        private ObservableCollection<Friend> friendsList = new();
+        private FriendViewModel? searchResult;
 
         [ObservableProperty]
-        private string errorMessage = "";  // 添加错误消息属性
+        private ObservableCollection<FriendViewModel> friendsList = new();  // 改用 FriendViewModel
 
         [ObservableProperty]
-        private bool hasError = false;     // 添加错误状态属性
+        private string errorMessage = string.Empty;
+
+        [ObservableProperty]
+        private bool hasError = false;
 
         public AddFriendWindowViewModel()
         {
             _httpClient = new HttpClient  
             {
-                BaseAddress = new Uri(NetWorkConfig.BaseUrl)  // 使用配置的BaseUrl
+                BaseAddress = new Uri(NetWorkConfig.BaseUrl)
             };
-            // 添加属性变化事件
             this.PropertyChanged += AddFriendWindowViewModel_PropertyChanged;
         }
 
@@ -64,9 +67,8 @@ namespace IMClient.ViewModels
         {
             try
             {
-                // 重置错误状态
                 HasError = false;
-                ErrorMessage = "";
+                ErrorMessage = string.Empty;
                 FriendsList.Clear();
 
                 var requestData = new { userId = searchText };
@@ -90,12 +92,15 @@ namespace IMClient.ViewModels
                     case "0000":
                         if (apiResponse.Data != null)
                         {
-                            FriendsList.Add(new Friend
+                            var friend = new FriendViewModel
                             {
+                                Id = searchText,  // 添加 ID
                                 Name = apiResponse.Data.UserName,
                                 Avatar = apiResponse.Data.Avatar ?? "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/default.png",
                                 IsFriend = false,
-                            });
+                                ButtonText = "添加好友"
+                            };
+                            FriendsList.Add(friend);
                         }
                         break;
 
@@ -113,13 +118,13 @@ namespace IMClient.ViewModels
             catch (Exception ex)
             {
                 HasError = true;
-                ErrorMessage = "搜索失败，请稍后重试";
+                ErrorMessage = $"搜索失败：{ex.Message}";
+                System.Diagnostics.Debug.WriteLine($"搜索失败：{ex}");
             }
         }
 
-        // 添加好友
         [RelayCommand]
-        private async Task AddFriend(Friend friend)
+        private async Task AddFriend(FriendViewModel friend)
         {
             try
             {
@@ -128,7 +133,7 @@ namespace IMClient.ViewModels
                     senderId = User.UserId,
                     senderName = User.UserName,
                     senderAvatar = User.UserAvatar,
-                    receiverId = SearchText,
+                    receiverId = friend.Id,  // 使用 friend.Id 而不是 SearchText
                     description = "很高兴认识你"
                 };
 
@@ -142,7 +147,7 @@ namespace IMClient.ViewModels
                 if (apiResponse?.Code == "0000")
                 {
                     HasError = false;
-                    ErrorMessage = "";
+                    ErrorMessage = string.Empty;
                     friend.IsFriend = true;
                     friend.ButtonText = "已申请";
 
@@ -159,7 +164,7 @@ namespace IMClient.ViewModels
                             {
                                 Name = friend.Name,
                                 Avatar = friend.Avatar,
-                                SenderId = SearchText,
+                                SenderId = friend.Id,
                                 Action = "好友申请",
                                 Time = DateTime.Now.ToString("yyyy/MM/dd"),
                                 Message = $"我：很高兴认识你",
@@ -174,7 +179,7 @@ namespace IMClient.ViewModels
                             {
                                 Name = friend.Name,
                                 Avatar = friend.Avatar,
-                                SenderId = SearchText,
+                                SenderId = friend.Id,
                                 Action = "好友申请",
                                 Time = DateTime.Now.ToString("yyyy/MM/dd"),
                                 Message = $"我：很高兴认识你",
@@ -197,7 +202,7 @@ namespace IMClient.ViewModels
             catch (Exception ex)
             {
                 HasError = true;
-                ErrorMessage = $"添加好友失败：{ex.Message}";  // 使用异常信息
+                ErrorMessage = $"添加好友失败：{ex.Message}";
             }
         }
     }

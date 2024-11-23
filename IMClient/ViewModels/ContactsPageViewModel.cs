@@ -5,19 +5,20 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.View;
 using IMClient.Model;
+using IMClient.Model.UI;
 
 namespace IMClient.ViewModels
 {
     public partial class ContactsPageViewModel : ObservableObject
     {
         [ObservableProperty]
-        private ObservableCollection<Friend> friendsList = new();
+        private ObservableCollection<FriendViewModel> friendsList = new();
 
         [ObservableProperty]
         private object? currentView; // 当前视图（用于切换显示的内容）
 
         [ObservableProperty]
-        private Friend? selectedFriend; // 当前选中的好友
+        private FriendViewModel? selectedFriend; // 当前选中的好友
 
         [ObservableProperty]
         private string searchContent = string.Empty;
@@ -56,13 +57,13 @@ namespace IMClient.ViewModels
             CurrentView = null;
 
             // 模拟好友列表数据
-            FriendsList.Add(new Friend
+            FriendsList.Add(new FriendViewModel
             {
                 Name = "喻子豪",
                 Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
                 IsFriend = true
             });
-            FriendsList.Add(new Friend
+            FriendsList.Add(new FriendViewModel         
             {
                 Name = "喻子豪二号",
                 Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",

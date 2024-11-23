@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using IMClient.ViewModels;
-using IMClient.Model;
+using IMClient.Model.UI;
 
 namespace IMClient.View
 {
@@ -31,7 +31,7 @@ namespace IMClient.View
         private void ListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             // 获取选中的好友
-            var selectedFriend = (sender as ListView)?.SelectedItem as Friend;
+            var selectedFriend = (sender as ListView)?.SelectedItem as FriendViewModel;
             if (selectedFriend != null)
             {
                 // 执行显示好友详情逻辑

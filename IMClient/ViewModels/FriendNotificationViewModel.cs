@@ -125,6 +125,51 @@ namespace IMClient.ViewModels
                 notification.Status = "待处理";
             }
         }
+
+        private void UpdateNotification(FriendNotification notification)
+        {
+            if (notification != null)
+            {
+                // 确保所有属性都有默认值
+                notification.Name = notification.Name ?? string.Empty;
+                notification.Avatar = notification.Avatar ?? string.Empty;
+                notification.SenderId = notification.SenderId ?? string.Empty;
+            }
+        }
+
+        // 在添加通知之前调用 UpdateNotification
+        public void AddNotification(string name, string avatar, string senderId)
+        {
+            NotificationList.Insert(0, new FriendNotification
+            {
+                Name = name ?? string.Empty,
+                Avatar = avatar ?? string.Empty,
+                SenderId = senderId ?? string.Empty,
+                Action = "好友申请",
+                Time = DateTime.Now.ToString("yyyy/MM/dd"),
+                Message = "我：很高兴认识你",
+                Status = "等待验证"
+            });
+        }
+
+        // 如果需要使用现有的 FriendNotification 对象
+        public void AddNotification(FriendNotification notification)
+        {
+            if (notification == null) return;
+
+            var newNotification = new FriendNotification
+            {
+                Name = notification.Name ?? string.Empty,
+                Avatar = notification.Avatar ?? string.Empty,
+                SenderId = notification.SenderId ?? string.Empty,
+                Action = notification.Action ?? "好友申请",
+                Time = notification.Time ?? DateTime.Now.ToString("yyyy/MM/dd"),
+                Message = notification.Message ?? string.Empty,
+                Status = notification.Status ?? "等待验证"
+            };
+
+            NotificationList.Insert(0, newNotification);
+        }
     }
 
     public partial class FriendNotification : ObservableObject

@@ -1,10 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using IMClient.Model;
+using IMClient.Model.UI;
 
 namespace IMClient.ViewModels
 {
     public partial class FriendDetailsViewModel : ObservableObject
     {
+        [ObservableProperty]
+        private FriendViewModel? selectedFriend;
+
         [ObservableProperty]
         private string? name;
 
@@ -14,7 +17,7 @@ namespace IMClient.ViewModels
         [ObservableProperty]
         private string? remarks;
 
-        public FriendDetailsViewModel(Friend friend)
+        public FriendDetailsViewModel(FriendViewModel friend)
         {
             Name = friend.Name;
             Avatar = friend.Avatar;

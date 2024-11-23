@@ -1,31 +1,49 @@
-using Microsoft.EntityFrameworkCore;
-using IMClient.Cache.CacheModel;
+using Microsoft.Data.Sqlite;
 using System.IO;
 
 namespace IMClient.Cache
 {
-    public class IMClientDbContext : DbContext
+    public class DbContext : IDisposable
     {
-        public DbSet<FriendCache> FriendCache { get; set; }
+        private readonly SqliteConnection _connection;
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public DbContext()
         {
             // 数据存储在%TEMP%目录下
             string tempPath = Path.GetTempPath();
             string dbPath = Path.Combine(tempPath, "imclient.db");
 
-            // 确保目录存在
-            Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
+            _connection = new SqliteConnection($"Data Source={dbPath}");
+            _connection.Open();
 
-            optionsBuilder.UseSqlite($"Data Source={dbPath}");
+            // 创建表
+            CreateTables();
         }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        private void CreateTables()
         {
-            // 创建联合唯一索引
-            modelBuilder.Entity<FriendCache>()
-                .HasIndex(f => new { f.UserId, f.FriendId })
-                .IsUnique();
+            var command = _connection.CreateCommand();
+            command.CommandText = @"
+                CREATE TABLE IF NOT EXISTS friend_cache (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id TEXT NOT NULL,
+                    friend_id TEXT NOT NULL,
+                    friend_name TEXT NOT NULL,
+                    friend_avatar TEXT,
+                    last_update_time TEXT NOT NULL,
+                    UNIQUE(user_id, friend_id)
+                )";
+            command.ExecuteNonQuery();
+        }
+
+        public SqliteConnection GetConnection()
+        {
+            return _connection;
+        }
+
+        public void Dispose()
+        {
+            _connection?.Dispose();
         }
     }
 }

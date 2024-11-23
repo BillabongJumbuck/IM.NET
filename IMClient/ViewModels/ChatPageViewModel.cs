@@ -4,20 +4,20 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.WebSocketService;
 using IMClient.Model;
+using IMClient.Model.UI;
 using IMClient;
 using System.Windows;
 
 public partial class ChatPageViewModel : ObservableObject
 {
     [ObservableProperty]
+    private FriendViewModel? selectedFriend;
+
+    [ObservableProperty]
     private ObservableCollection<ChatMessage> chatHistory = new();
 
     [ObservableProperty]
-    private ObservableCollection<FriendItem> friendsList = new();
-
-    // 当前选中的好友或群组
-    [ObservableProperty]
-    private FriendItem? selectedFriend;
+    private ObservableCollection<FriendViewModel> friendsList = new();
 
     [ObservableProperty]
     private string searchContent = "";
@@ -31,7 +31,7 @@ public partial class ChatPageViewModel : ObservableObject
         //仅测试用
         if (User.UserId== "1010132889")
         {
-            FriendsList.Add(new FriendItem
+            FriendsList.Add(new FriendViewModel
             {
                 Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
                 Name = "喻子豪一号",
@@ -41,7 +41,7 @@ public partial class ChatPageViewModel : ObservableObject
         }
         else
         {
-            FriendsList.Add(new FriendItem
+            FriendsList.Add(new FriendViewModel
             {
                 Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
                 Name = "喻子豪二号",
@@ -50,7 +50,7 @@ public partial class ChatPageViewModel : ObservableObject
             });
         }
         // 初始化好友列表
-        FriendsList.Add(new FriendItem
+        FriendsList.Add(new FriendViewModel
         {
             Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
             Name = "张三",
@@ -59,7 +59,7 @@ public partial class ChatPageViewModel : ObservableObject
             LastMessageTime = "12:30",
             UnreadCount = 2,
         });
-        FriendsList.Add(new FriendItem
+        FriendsList.Add(new FriendViewModel
         {
             Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
             Name = "李四的群",
@@ -96,11 +96,11 @@ public partial class ChatPageViewModel : ObservableObject
     }
 
     // 更新聊天记录，当选中的好友变化时自动切换聊天记录
-    partial void OnSelectedFriendChanged(FriendItem? value)
+    partial void OnSelectedFriendChanged(FriendViewModel? value)
     {
         if (value != null)
         {
-            ChatHistory = value.ChatHistory;
+            UpdateSelectedFriend(value);
         }
     }
 
@@ -210,30 +210,24 @@ public partial class ChatPageViewModel : ObservableObject
         // 检查 FriendsList 中是否包含该群组
         return FriendsList.Any(f => f.Name == groupId);
     }
-}
 
+    private void UpdateSelectedFriend(FriendViewModel friend)
+    {
+        if (friend != null)
+        {
+            SelectedFriend = friend;
 
-public partial class FriendItem : ObservableObject
-{
-    [ObservableProperty]
-    private string avatar = string.Empty;
+            if (friend.ChatHistory != null)
+            {
+                ChatHistory = friend.ChatHistory;
+            }
+            else
+            {
+                ChatHistory = new ObservableCollection<ChatMessage>();
+                friend.ChatHistory = ChatHistory;
+            }
 
-    [ObservableProperty]
-    private string name = string.Empty;
-
-    [ObservableProperty]
-    private string lastMessage = string.Empty;
-
-    [ObservableProperty]
-    private string lastMessageTime = string.Empty;
-
-    [ObservableProperty]
-    private string friendId = string.Empty;
-
-    [ObservableProperty]
-    private int unreadCount;
-
-    // 每个好友或群的聊天记录
-    [ObservableProperty]
-    private ObservableCollection<ChatMessage> chatHistory = new();
+            friend.UnreadCount = 0;
+        }
+    }
 }

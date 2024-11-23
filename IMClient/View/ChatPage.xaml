@@ -86,25 +86,21 @@
                       BorderThickness="0">
                 <ListView.ItemTemplate>
                     <DataTemplate>
-                        <Grid Height="65" Margin="8,4">
+                        <Grid Margin="0,5,0,0">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="45"/>
-                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
                             <!-- 头像 -->
-                            <Border Width="40" Height="40" 
-                                    CornerRadius="20" 
-                                    HorizontalAlignment="Left">
-                                <Border.Background>
-                                    <ImageBrush ImageSource="{Binding Avatar}"/>
-                                </Border.Background>
+                            <Border Width="40" Height="40" CornerRadius="3" Margin="10,0,10,0">
+                                <Image Source="{Binding Avatar}" Stretch="UniformToFill"/>
                             </Border>
 
                             <!-- 名称和最后消息 -->
-                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <StackPanel Grid.Column="1" Margin="0,0,10,0">
                                 <TextBlock Text="{Binding Name}" 
-                                         FontSize="14" 
+                                         FontWeight="SemiBold"
                                          Margin="0,3,0,5"/>
                                 <TextBlock Text="{Binding LastMessage}" 
                                          Foreground="#666666"
@@ -113,6 +109,32 @@
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Background" Value="#ebe8e7"/>
+                        <Setter Property="Height" Value="63"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListViewItem">
+                                    <Border x:Name="Border" 
+                                            Background="{TemplateBinding Background}"
+                                            BorderThickness="0">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#dddad9"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#C5C4C5"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListView.ItemContainerStyle>
             </ListView>
         </Grid>
 
@@ -205,13 +227,10 @@
                 </Grid.RowDefinitions>
 
                 <!-- 工具栏 -->
-                <StackPanel Orientation="Horizontal" 
-                            Margin="10,0">
-                    <Button Style="{StaticResource MenuButtonStyle}"
-                            Width="40">
+                <StackPanel Orientation="Horizontal" Margin="10,0">
+                    <Button Style="{StaticResource MenuButtonStyle}" Width="40">
                         <Image Source="/Assets/emoji.png" Width="20"/>
                     </Button>
-                    <!-- 可以添加更多工具按钮 -->
                 </StackPanel>
 
                 <!-- 输入框和发送按钮 -->

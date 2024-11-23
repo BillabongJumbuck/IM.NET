@@ -1,27 +1,28 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using IMClient.ViewModels;
+﻿using System.Windows.Controls;
 
 namespace IMClient.View
 {
     public partial class ChatPage : Page
     {
+        private static ChatPageViewModel? _viewModel;
+
         public ChatPage()
         {
             InitializeComponent();
-            DataContext = new ChatPageViewModel();
+            if (_viewModel == null)
+            {
+                _viewModel = new ChatPageViewModel();
+            }
+            DataContext = _viewModel;
+        }
+
+        public static ChatPageViewModel? GetViewModel()
+        {
+            if (_viewModel == null)
+            {
+                _viewModel = new ChatPageViewModel();
+            }
+            return _viewModel;
         }
     }
 }

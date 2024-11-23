@@ -1,12 +1,10 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.WebSocketService;
 using IMClient.Model;
 using IMClient.Model.UI;
 using IMClient;
-using System.Windows;
 
 public partial class ChatPageViewModel : ObservableObject
 {
@@ -112,19 +110,18 @@ public partial class ChatPageViewModel : ObservableObject
 
         var chatMessage = new ChatMessage
         {
-            SenderId = User.UserId,
-            SenderName = User.UserName,
-            SenderAvatar = User.UserAvatar,
-            ReceiverId = selectedFriend.FriendId,
+            SenderId = User.UserId ?? string.Empty,
+            SenderName = User.UserName ?? string.Empty,
+            SenderAvatar = User.UserAvatar ?? string.Empty,
+            ReceiverId = SelectedFriend.FriendId,
             Content = NewMessage,
-            ChatType = "private", // 或根据实际情况设置为 "group"
+            ChatType = "private",
             ContentType = "text",
             Timestamp = DateTime.UtcNow,
             IsSentByUser = true
         };
-        chatHistory.Add(chatMessage);
-        // 添加到聊天历史
-        //SelectedFriend.ChatHistory.Add(chatMessage);
+
+        ChatHistory.Add(chatMessage);
 
         // 更新好友的最后一条消息和时间
         SelectedFriend.LastMessage = NewMessage;
@@ -140,7 +137,7 @@ public partial class ChatPageViewModel : ObservableObject
             Console.WriteLine($"Failed to send message: {ex.Message}");
         }
 
-        NewMessage = "";
+        NewMessage = string.Empty;
     }
 
     private void OnMessageReceived(BaseMessage message)

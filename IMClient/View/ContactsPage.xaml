@@ -119,7 +119,7 @@
                                 </Border>
 
                                 <!-- 名称 -->
-                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="14"/>
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>

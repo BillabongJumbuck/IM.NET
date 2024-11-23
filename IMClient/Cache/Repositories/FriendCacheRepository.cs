@@ -1,7 +1,5 @@
 using Microsoft.Data.Sqlite;
 using IMClient.Model.DataBase;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace IMClient.Cache.Repositories
 {

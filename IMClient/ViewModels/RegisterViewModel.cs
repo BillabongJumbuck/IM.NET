@@ -7,7 +7,6 @@ using System.Net.Http;
 using System.IO;
 using IMClient.Model;
 using IMClient.View;
-using System.Linq;
 using IMClient.WebSocketService;
 using IMClient.Config;
 

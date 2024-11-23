@@ -1,9 +1,4 @@
-﻿using System.Windows.Controls;
-using System.IO;
-using System.Net.Http;
-using System.Windows;
-using System.Windows.Media;
-using Microsoft.Win32;
+﻿using System.Windows;
 using IMClient.ViewModels;
 using System.Windows.Input;
 

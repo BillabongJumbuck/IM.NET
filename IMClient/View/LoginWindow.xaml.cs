@@ -1,9 +1,6 @@
 ﻿using IMClient.ViewModels;
-using System.Net.Http;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 
 namespace IMClient.View;
 

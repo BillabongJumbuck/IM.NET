@@ -3,19 +3,75 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:IMClient.View"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        <TextBlock Text="好友详细信息" FontSize="20" FontWeight="Bold" Margin="10"/>
-        <StackPanel Margin="10,50,10,10">
-            <TextBlock Text="名称：" FontSize="15" FontWeight="Bold"/>
-            <TextBlock Text="{Binding Name}" FontSize="15" Margin="0,5,0,10"/>
+             d:DesignHeight="450" d:DesignWidth="500">
+    
+    <Grid Background="White">
+        <!-- 使用 ViewBox 来确保内容在不同尺寸下都居中显示 -->
+        <Viewbox Stretch="Uniform" 
+                 StretchDirection="DownOnly">
+            <!-- 使用 Grid 来实现居中 -->
+            <Grid Width="500" Height="450">
+                <StackPanel VerticalAlignment="Center" 
+                           HorizontalAlignment="Center">
+                    <!-- 头像 -->
+                    <Border Width="100" 
+                            Height="100" 
+                            CornerRadius="3"
+                            Margin="0,0,0,20"
+                            HorizontalAlignment="Center">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding Avatar}"/>
+                        </Border.Background>
+                    </Border>
 
-            <TextBlock Text="备注：" FontSize="15" FontWeight="Bold"/>
-            <TextBlock Text="{Binding Remarks}" FontSize="15" Margin="0,5,0,10"/>
+                    <!-- 用户名 -->
+                    <TextBlock Text="{Binding Name}"
+                               FontSize="24"
+                               FontWeight="Medium"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,10"/>
 
-            <!-- 添加其他详细信息 -->
-        </StackPanel>
+                    <!-- 用户ID -->
+                    <TextBlock Text="{Binding FriendId, StringFormat=微信号：{0}}"
+                               FontSize="14"
+                               Foreground="#666666"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,40"/>
+
+                    <!-- 操作按钮 -->
+                    <StackPanel Width="200">
+                        <!-- 发消息按钮 -->
+                        <Button Content="发消息"
+                                Height="44"
+                                Background="#07C160"
+                                Foreground="White"
+                                BorderThickness="0"
+                                Command="{Binding SendMessageCommand}"
+                                Margin="0,0,0,10">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="5"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+
+                        <!-- 删除好友按钮 -->
+                        <Button Content="删除好友"
+                                Height="44"
+                                Background="#dddad9"
+                                Foreground="Black"
+                                BorderThickness="0"
+                                Command="{Binding DeleteFriendCommand}">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="5"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Viewbox>
     </Grid>
 </UserControl>

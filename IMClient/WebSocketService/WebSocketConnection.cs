@@ -2,7 +2,6 @@
 using IMClient.Model;
 using System.Text;
 using System.Text.Json;
-using System.Windows;
 
 namespace IMClient.WebSocketService;
 

@@ -40,6 +40,7 @@
         <converters:MessageBackgroundConverter x:Key="MessageBackgroundConverter"/>
         <converters:AlignmentConverter x:Key="AlignmentConverter"/>
         <converters:MessageForegroundConverter x:Key="MessageForegroundConverter"/>
+        <converters:BooleanToAvatarVisibilityConverter x:Key="BooleanToAvatarVisibilityConverter"/>
 
         <Style x:Key="RoundedTextBoxStyle" TargetType="TextBox">
             <Setter Property="Template">
@@ -54,13 +55,6 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>
-
-        <!-- 添加消息气泡的样式 -->
-        <Style x:Key="MessageBubbleStyle" TargetType="Border">
-            <Setter Property="CornerRadius" Value="3"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="MaxWidth" Value="500"/>
         </Style>
     </Page.Resources>
     <Grid>
@@ -82,8 +76,7 @@
                          Text="{Binding SearchContent, UpdateSourceTrigger=PropertyChanged}"
                          Height="30" Width="200" 
                          Margin="10"
-                         Background="#F0F0F0"
-                         FontSize="16"/>
+                         Background="#F0F0F0"/>
             </Grid>
 
             <!-- 聊天列表 -->
@@ -169,62 +162,53 @@
                 <ItemsControl ItemsSource="{Binding ChatHistory}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="10,5">
+                            <Grid Margin="10,5" ShowGridLines="False">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="40"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="40"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- 左侧头像 (仅接收消息显示) -->
-                                <Border Grid.Column="0" 
-                                        Width="40" Height="40"
-                                        CornerRadius="3"
-                                        HorizontalAlignment="Left"
-                                        VerticalAlignment="Top"
-                                        Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverse}">
+                                <!-- 左侧头像 (接收消息) -->
+                                <Border Grid.Column="0" Width="35" Height="35"
+                            CornerRadius="17.5"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToAvatarVisibilityConverter}, ConverterParameter=True}">
                                     <Border.Background>
                                         <ImageBrush ImageSource="{Binding SenderAvatar}"/>
                                     </Border.Background>
                                 </Border>
 
                                 <!-- 消息内容区域 -->
-                                <Grid Grid.Column="1" Margin="10,0">
+                                <StackPanel Grid.Column="1" 
+                                Margin="10,0"
+                                HorizontalAlignment="{Binding IsSentByUser, Converter={StaticResource AlignmentConverter}}">
                                     <!-- 发送者名称 -->
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding SenderName}"
-                                                 FontSize="12"
-                                                 Foreground="#666666"
-                                                 Margin="0,0,0,4"
-                                                 HorizontalAlignment="{Binding IsSentByUser, Converter={StaticResource AlignmentConverter}}"
-                                                 Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=False}"/>
+                                    <TextBlock Text="{Binding SenderName}"
+                                   FontSize="12"
+                                   Foreground="#666666"
+                                   HorizontalAlignment="Left"
+                                   />
 
-                                        <!-- 消息气泡 -->
-                                        <Border Style="{StaticResource MessageBubbleStyle}"
-                                                Background="{Binding IsSentByUser, Converter={StaticResource MessageBackgroundConverter}}"
-                                                HorizontalAlignment="{Binding IsSentByUser, Converter={StaticResource AlignmentConverter}}">
-                                            <Border.Effect>
-                                                <DropShadowEffect ShadowDepth="1" 
-                                                        Direction="270" 
-                                                        Color="#20000000" 
-                                                        BlurRadius="1" 
-                                                        Opacity="0.3"/>
-                                            </Border.Effect>
-                                            <TextBlock Text="{Binding Content}"
-                                                     TextWrapping="Wrap"
-                                                     Foreground="{Binding IsSentByUser, Converter={StaticResource MessageForegroundConverter}}"
-                                                     FontSize="14"/>
-                                        </Border>
-                                    </StackPanel>
-                                </Grid>
+                                    <!-- 消息气泡 -->
+                                    <Border Background="{Binding IsSentByUser, Converter={StaticResource MessageBackgroundConverter}}"
+                                CornerRadius="8"
+                                Padding="10"
+                                MaxWidth="400"
+                                HorizontalAlignment="{Binding IsSentByUser, Converter={StaticResource AlignmentConverter}}">
+                                        <TextBlock Text="{Binding Content}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{Binding IsSentByUser, Converter={StaticResource MessageForegroundConverter}}"/>
+                                    </Border>
+                                </StackPanel>
 
-                                <!-- 右侧头像 (仅发送消息显示) -->
-                                <Border Grid.Column="2" 
-                                        Width="40" Height="40"
-                                        CornerRadius="3"
-                                        HorizontalAlignment="Right"
-                                        VerticalAlignment="Top"
-                                        Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <!-- 右侧头像 (发送消息) -->
+                                <Border Grid.Column="2" Width="35" Height="35"
+                            CornerRadius="17.5"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToAvatarVisibilityConverter}, ConverterParameter=False}">
                                     <Border.Background>
                                         <ImageBrush ImageSource="{Binding SenderAvatar}"/>
                                     </Border.Background>
@@ -237,52 +221,39 @@
 
 
             <!-- 底部输入区域 -->
-            <Grid Grid.Row="2" Background="White">
-                <!-- 添加分隔线 -->
-                <Border Height="1" 
-                        Background="#E6E6E6" 
-                        VerticalAlignment="Top"/>
-                
+            <Grid Grid.Row="2" Background="#F5F5F5">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40"/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+
                 <!-- 工具栏 -->
-                <StackPanel Orientation="Horizontal" Margin="10,5">
+                <StackPanel Orientation="Horizontal" Margin="10,0">
                     <Button Style="{StaticResource MenuButtonStyle}" Width="40">
-                        <!-- <Image Source="/Assets/emoji.png" Width="24"/> -->
-                    </Button>
-                    <Button Style="{StaticResource MenuButtonStyle}" Width="40">
-                        <!-- <Image Source="/Assets/file.png" Width="24"/> -->
-                    </Button>
-                    <Button Style="{StaticResource MenuButtonStyle}" Width="40">
-                        <!-- <Image Source="/Assets/cut.png" Width="24"/> -->
-                    </Button>
-                    <Button Style="{StaticResource MenuButtonStyle}" Width="40">
-                        <!-- <Image Source="/Assets/more.png" Width="24"/> -->
+                        <Image Source="/Assets/emoji.png" Width="20"/>
                     </Button>
                 </StackPanel>
 
                 <!-- 输入框和发送按钮 -->
-                <Grid Margin="10,45,10,10">
+                <Grid Grid.Row="1" Margin="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <TextBox Text="{Binding NewMessage, UpdateSourceTrigger=PropertyChanged}"
-                            AcceptsReturn="True"
-                            TextWrapping="Wrap"
-                            BorderThickness="0"
-                            Background="Transparent"
-                            Padding="5"
-                            FontSize="16"/>
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             BorderThickness="0"
+                             Background="White"
+                             Padding="10"/>
 
                     <Button Grid.Column="1"
                             Content="发送(S)"
                             Width="80"
                             Height="30"
-                            Margin="10,0,0,0"
+                            Margin="10,0,0,10"
                             VerticalAlignment="Bottom"
-                            Background="#07C160"
-                            Foreground="White"
-                            BorderThickness="0"
                             Command="{Binding SendMessageCommand}"/>
                 </Grid>
             </Grid>

@@ -77,7 +77,47 @@ namespace IMServer.Endpoints
                     });
                 }
             });
+// 根据ID查询用户信息
+        group.MapPost("/userinfo", async (HttpContext context) =>
+        {
+            try
+            {
+                var request = await context.Request.ReadFromJsonAsync<User>();
+                if (request?.UserId == null)
+                {
+                    return Results.Json(new
+                    {
+                        Code = "1101",
+                        Message = "用户ID不能为空"
+                    });
+                }
 
+                var user = await UserDbService.Instance.GetUserByUserIdAsync(request.UserId);
+                if (user == null)
+                {
+                    return Results.Json(new
+                    {
+                        Code = "1102",
+                        Message = "用户不存在"
+                    });
+                }
+
+                return Results.Json(new
+                {
+                    Code = "0000",
+                    Message = "获取成功",
+                    Data = user
+                });
+            }
+            catch (Exception ex)
+            {
+                return Results.Json(new
+                {
+                    Code = "5001",
+                    Message = $"查询失败: {ex.Message}"
+                });
+            }
+        });
             return group;
         }
     }

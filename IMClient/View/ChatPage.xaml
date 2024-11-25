@@ -40,6 +40,7 @@
         <converters:MessageBackgroundConverter x:Key="MessageBackgroundConverter"/>
         <converters:AlignmentConverter x:Key="AlignmentConverter"/>
         <converters:MessageForegroundConverter x:Key="MessageForegroundConverter"/>
+        <converters:BooleanToAvatarVisibilityConverter x:Key="BooleanToAvatarVisibilityConverter"/>
 
         <Style x:Key="RoundedTextBoxStyle" TargetType="TextBox">
             <Setter Property="Template">
@@ -161,7 +162,7 @@
                 <ItemsControl ItemsSource="{Binding ChatHistory}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="10,5" ShowGridLines="True">
+                            <Grid Margin="10,5" ShowGridLines="False">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="40"/>
                                     <ColumnDefinition Width="*"/>
@@ -173,7 +174,7 @@
                             CornerRadius="17.5"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top"
-                            Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=False}">
+                            Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToAvatarVisibilityConverter}, ConverterParameter=True}">
                                     <Border.Background>
                                         <ImageBrush ImageSource="{Binding SenderAvatar}"/>
                                     </Border.Background>
@@ -182,13 +183,13 @@
                                 <!-- 消息内容区域 -->
                                 <StackPanel Grid.Column="1" 
                                 Margin="10,0"
-                                HorizontalAlignment="Right">
+                                HorizontalAlignment="{Binding IsSentByUser, Converter={StaticResource AlignmentConverter}}">
                                     <!-- 发送者名称 -->
                                     <TextBlock Text="{Binding SenderName}"
                                    FontSize="12"
                                    Foreground="#666666"
                                    HorizontalAlignment="Left"
-                                   Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=False}"/>
+                                   />
 
                                     <!-- 消息气泡 -->
                                     <Border Background="{Binding IsSentByUser, Converter={StaticResource MessageBackgroundConverter}}"
@@ -207,9 +208,9 @@
                             CornerRadius="17.5"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Top"
-                            Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=True}">
+                            Visibility="{Binding IsSentByUser, Converter={StaticResource BooleanToAvatarVisibilityConverter}, ConverterParameter=False}">
                                     <Border.Background>
-                                        <ImageBrush ImageSource="{Binding ReceiverAvatar}"/>
+                                        <ImageBrush ImageSource="{Binding SenderAvatar}"/>
                                     </Border.Background>
                                 </Border>
                             </Grid>

@@ -10,7 +10,5 @@
 
         // 消息类型（固定为 "CHAT"）
         public override string MessageType { get; set; } = "CHAT";
-
-        public static string ? ReceiverAvatar { get; set; }=User.UserAvatar;
     }
 }

@@ -118,6 +118,7 @@ public partial class ChatPageViewModel : ObservableObject
             ChatType = "private",
             ContentType = "text",
             Timestamp = DateTime.UtcNow,
+            
             IsSentByUser = true
         };
 

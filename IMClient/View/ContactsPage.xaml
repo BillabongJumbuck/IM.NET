@@ -47,7 +47,7 @@
                                      Background="Transparent"
                                      VerticalAlignment="Center"
                                      Margin="8,0,0,0"
-                                     FontSize="13"
+                                     FontSize="15"
                                      Foreground="#666666"/>
                         </Grid>
                     </Border>

@@ -48,7 +48,8 @@
                                 Foreground="White"
                                 BorderThickness="0"
                                 Command="{Binding SendMessageCommand}"
-                                Margin="0,0,0,10">
+                                Margin="0,0,0,10"
+                                FontSize="15">
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="5"/>
@@ -62,7 +63,8 @@
                                 Background="#dddad9"
                                 Foreground="Black"
                                 BorderThickness="0"
-                                Command="{Binding DeleteFriendCommand}">
+                                Command="{Binding DeleteFriendCommand}"
+                                FontSize="15">
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="5"/>

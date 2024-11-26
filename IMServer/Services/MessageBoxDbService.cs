@@ -113,5 +113,47 @@ namespace IMServer.Services
                 .FirstOrDefault(m => m.MessageId == messageId);
         }
 
+        public async Task<(List<BaseMessage> Messages, int UnreadCount)> GetUnreadMessagesAsync(string userId)
+        {
+            if (_messageBoxesCollection == null)
+                throw new InvalidOperationException("Database not initialized");
+
+            try
+            {
+                // 1. 获取用户的消息箱
+                var messageBox = await _messageBoxesCollection
+                    .Find(x => x.UserId == userId)
+                    .FirstOrDefaultAsync();
+
+                if (messageBox == null)
+                    return (new List<BaseMessage>(), 0);
+
+                // 2. 获取所有未读消息
+                var unreadMessages = messageBox.Messages
+                    .Where(m => !m.IsRead)
+                    .ToList();
+
+                // 3. 标记这些消息为已读
+                if (unreadMessages.Any())
+                {
+                    var update = Builders<MessageBox>.Update
+                        .Set(x => x.LastReadTime, DateTime.UtcNow)
+                        .Set(x => x.UnreadCount, 0)
+                        .Set("Messages.$[].IsRead", true);
+
+                    await _messageBoxesCollection.UpdateOneAsync(
+                        x => x.UserId == userId,
+                        update);
+                }
+
+                return (unreadMessages, unreadMessages.Count);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error getting unread messages: {ex.Message}");
+                return (new List<BaseMessage>(), 0);
+            }
+        }
+
     }
 }

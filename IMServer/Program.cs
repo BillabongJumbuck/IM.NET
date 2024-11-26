@@ -70,6 +70,6 @@ app.MapGroup("/user/auth").MapUserAuthApi();
 app.MapGroup("/user/query").MapUserQueryApi();  
 app.MapGroup("/ws").MapWSEndpoint();
 app.MapGroup("/friend").MapFriendApi();
-
+app.MapGroup("/message").MapMessageApi();
 // Specify the port to listen on port 8080
 app.Run("http://localhost:8080");

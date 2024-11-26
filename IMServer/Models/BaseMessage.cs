@@ -3,6 +3,8 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace IMServer.Models
 {
+    [BsonDiscriminator(RootClass = true)]
+    [BsonKnownTypes(typeof(ChatMessage), typeof(SystemMessage), typeof(AddFriendInfo), typeof(AddFriendResponse))]
     public abstract class BaseMessage
     {
         [BsonId]

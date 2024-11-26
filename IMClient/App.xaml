@@ -121,8 +121,42 @@
                 </Style.Triggers>
             </Style>
 
-           
-            
+
+            <Style TargetType="ScrollBar">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Grid>
+                                <!-- 滑动条背景 -->
+                                <Rectangle Fill="White" />
+                                <Track Name="PART_Track"
+                                       IsDirectionReversed="true"
+                           Maximum="{TemplateBinding Maximum}"
+                           Minimum="{TemplateBinding Minimum}"
+                           Orientation="{TemplateBinding Orientation}"
+                           Value="{TemplateBinding Value}">
+                                    <Track.Thumb>
+                                        <!-- 自定义圆角 Thumb -->
+                                        <Thumb>
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Border Background="#d7d7d7" 
+                                                CornerRadius="5"
+                                                Height="auto"
+                                                Width="7" />
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+
+
         </ResourceDictionary>
     </Application.Resources>
 </Application>

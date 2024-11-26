@@ -24,9 +24,12 @@
 
         <!-- 左边好友选择 -->
         <StackPanel Grid.Column="0" Margin="10" Grid.Row="1">
-            <TextBox  Margin="0,0,0,10" Height="30" />
+            <!-- 搜索框 -->
+            <TextBox FontSize="16" Padding="5,4,0,0" Margin="0,0,17,10" Height="30" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+            <!-- 好友列表 -->
             <ScrollViewer VerticalScrollBarVisibility="Visible" Height="360" >
-                <ListView ItemsSource="{Binding Friends}" SelectionMode="Multiple" SelectionChanged="OnFriendSelectionChanged">
+                <ListView ItemsSource="{Binding FilteredFriends}" SelectionMode="Multiple" SelectionChanged="OnFriendSelectionChanged">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Margin="5">
@@ -39,16 +42,12 @@
                     </ListView.ItemTemplate>
                 </ListView>
             </ScrollViewer>
-
-
-
-
         </StackPanel>
 
         <Grid Grid.Column="1" Margin="10" Grid.Row="1">
             <StackPanel Height="350" VerticalAlignment="Top">
                 <TextBlock Text="创建群聊" FontWeight="Bold" FontSize="16" Margin="0,0,0,10" />
-                <TextBlock x:Name="SelectedCount" Text="已选 0 个联系人" Margin="0,0,0,10" />
+                <TextBlock x:Name="SelectedCount" Text="{Binding SelectedFriendsNumText}" Margin="0,0,0,10" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Height="300" >
                     <ListView ItemsSource="{Binding SelectedFriends}">
                         <ListView.ItemTemplate>
@@ -70,8 +69,8 @@
             </StackPanel>
             <!-- 确认与取消按钮 -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="150,350,0,0">
-                <Button Style="{StaticResource WelcomeButton}" Content="确定" Width="60" Height="30" Background="#0078D7" Foreground="White" Margin="5" />
-                <Button Style="{StaticResource WelcomeButton}" Content="取消" Width="60" Height="30" Background="#f5f5f5" Foreground="Black" Margin="5" />
+                <Button Style="{StaticResource WelcomeButton}" Content="确定" Width="60" Height="30" Background="#0078D7" Foreground="White" Margin="5" Command="{Binding CreatedGroupCommand}" />
+                <Button Style="{StaticResource WelcomeButton}" Content="取消" Width="60" Height="30" Background="#f5f5f5" Foreground="Black" Margin="5" Click="Button_Click"/>
             </StackPanel>
         </Grid>
         <!-- 右边已选择好友 -->

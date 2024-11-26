@@ -2,124 +2,123 @@ using System.Text.Json;
 using IMServer.Models;
 using IMServer.Services;
 
-namespace IMServer.Endpoints;
-
-public static class UserQueryEndpoint
+namespace IMServer.Endpoints
 {
-    public static RouteGroupBuilder MapUserQueryApi(this RouteGroupBuilder group)
+    public static class UserQueryEndpoint
     {
-        // 返回用户所有的好友和群组，内容包括ID,名称，头像
-        group.MapPost("/contacts", async (HttpContext context) =>
+        public static RouteGroupBuilder MapUserQueryApi(this RouteGroupBuilder group)
         {
-            try
+            group.MapPost("/contacts", async (HttpContext context) =>
             {
-                using var document = await JsonDocument.ParseAsync(context.Request.Body);
-                if (!document.RootElement.TryGetProperty("userId", out var userIdElement))
+                try
                 {
-                    return Results.Json(new
+                    using var document = await JsonDocument.ParseAsync(context.Request.Body);
+                    if (!document.RootElement.TryGetProperty("userId", out var userIdElement))
                     {
-                        Code = "1101",
-                        Message = "用户ID不能为空"
-                    });
-                }
-
-                string userId = userIdElement.GetString() ?? string.Empty;
-                if (string.IsNullOrEmpty(userId))
-                {
-                    return Results.Json(new
-                    {
-                        Code = "1101",
-                        Message = "用户ID不能为空"
-                    });
-                }
-
-                // 获取用户信息
-                var user = await UserDbService.Instance.GetUserByUserIdAsync(userId);
-                if (user == null)
-                {
-                    return Results.Json(new
-                    {
-                        Code = "1102",
-                        Message = "用户不存在"
-                    });
-                }
-
-                // 获取用户的好友和群组列表
-                var friendList = await UserDbService.Instance.GetUserFriendsAsync(userId);
-                var groupList = await UserDbService.Instance.GetUserGroupsAsync(userId);
-
-                // 转换为简化的用户信息
-                var friendInfos = friendList
-                    .Where(f => f.UserId != null)
-                    .Select(f => new
-                    {
-                        f.UserId,
-                        f.UserName,
-                        f.Avatar
-                    });
-
-                return Results.Json(new
-                {
-                    Code = "0000",
-                    Message = "获取成功",
-                    Data = new
-                    {
-                        Friends = friendInfos,
-                        Groups = groupList.Where(g => g.GroupId != null)
+                        return Results.Json(new
+                        {
+                            Code = "1101",
+                            Message = "用户ID不能为空"
+                        });
                     }
-                });
-            }
-            catch (Exception ex)
-            {
-                return Results.Json(new
-                {
-                    Code = "5001",
-                    Message = $"查询失败: {ex.Message}"
-                });
-            }
-        });
 
-        // 根据ID查询用户信息
-        group.MapPost("/userinfo", async (HttpContext context) =>
-        {
-            try
-            {
-                var request = await context.Request.ReadFromJsonAsync<User>();
-                if (request?.UserId == null)
+                    string userId = userIdElement.GetString() ?? string.Empty;
+                    if (string.IsNullOrEmpty(userId))
+                    {
+                        return Results.Json(new
+                        {
+                            Code = "1101",
+                            Message = "用户ID不能为空"
+                        });
+                    }
+
+                    // 获取用户信息
+                    var user = await UserDbService.Instance.GetUserByUserIdAsync(userId);
+                    if (user == null)
+                    {
+                        return Results.Json(new
+                        {
+                            Code = "1102",
+                            Message = "用户不存在"
+                        });
+                    }
+
+                    // 获取用户的好友和群组列表
+                    var friendList = await UserDbService.Instance.GetUserFriendsAsync(userId);
+                    var groupList = await UserDbService.Instance.GetUserGroupsAsync(userId);
+
+                    // 转换为简化的用户信息
+                    var friendInfos = friendList
+                        .Where(f => f.UserId != null)
+                        .Select(f => new
+                        {
+                            f.UserId,
+                            f.UserName,
+                            f.Avatar
+                        });
+
+                    return Results.Json(new
+                    {
+                        Code = "0000",
+                        Message = "获取成功",
+                        Data = new
+                        {
+                            Friends = friendInfos,
+                            Groups = groupList.Where(g => g.GroupId != null)
+                        }
+                    });
+                }
+                catch (Exception ex)
                 {
                     return Results.Json(new
                     {
-                        Code = "1101",
-                        Message = "用户ID不能为空"
+                        Code = "5001",
+                        Message = $"查询失败: {ex.Message}"
                     });
                 }
+            });
+            // 根据ID查询用户信息
+            group.MapPost("/userinfo", async (HttpContext context) =>
+            {
+                try
+                {
+                    var request = await context.Request.ReadFromJsonAsync<User>();
+                    if (request?.UserId == null)
+                    {
+                        return Results.Json(new
+                        {
+                            Code = "1101",
+                            Message = "用户ID不能为空"
+                        });
+                    }
 
-                var user = await UserDbService.Instance.GetUserByUserIdAsync(request.UserId);
-                if (user == null)
+                    var user = await UserDbService.Instance.GetUserByUserIdAsync(request.UserId);
+                    if (user == null)
+                    {
+                        return Results.Json(new
+                        {
+                            Code = "1102",
+                            Message = "用户不存在"
+                        });
+                    }
+
+                    return Results.Json(new
+                    {
+                        Code = "0000",
+                        Message = "获取成功",
+                        Data = user
+                    });
+                }
+                catch (Exception ex)
                 {
                     return Results.Json(new
                     {
-                        Code = "1102",
-                        Message = "用户不存在"
+                        Code = "5001",
+                        Message = $"查询失败: {ex.Message}"
                     });
                 }
-
-                return Results.Json(new
-                {
-                    Code = "0000",
-                    Message = "获取成功",
-                    Data = user
-                });
-            }
-            catch (Exception ex)
-            {
-                return Results.Json(new
-                {
-                    Code = "5001",
-                    Message = $"查询失败: {ex.Message}"
-                });
-            }
-        });
-        return group;
+            });
+            return group;
+        }
     }
 }

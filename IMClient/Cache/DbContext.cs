@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using System.IO;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace IMClient.Cache
 {
@@ -38,7 +39,21 @@ namespace IMClient.Cache
                     friend_avatar TEXT,
                     last_update_time TEXT NOT NULL,
                     PRIMARY KEY (user_id, friend_id)
-                )";
+                );
+
+                CREATE TABLE IF NOT EXISTS chat_history(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    chat_type TEXT NOT NULL,      
+                    content_type TEXT NOT NULL,  
+                    sender_id TEXT NOT NULL,    
+                    sender_name TEXT NOT NULL,   
+                        sender_avatar TEXT,        
+                    receiver_id TEXT NOT NULL,   
+                    content TEXT NOT NULL,      
+                    is_read INTEGER NOT NULL,    
+                    is_sent_by_user INTEGER NOT NULL, 
+                    timestamp TEXT NOT NULL  
+                );";
             command.ExecuteNonQuery();
         }
 

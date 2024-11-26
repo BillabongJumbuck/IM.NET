@@ -5,6 +5,7 @@ using IMClient.WebSocketService;
 using IMClient.Model;
 using IMClient.Model.UI;
 using IMClient;
+using IMClient.Cache.Repositories;
 
 public partial class ChatPageViewModel : ObservableObject
 {
@@ -18,14 +19,24 @@ public partial class ChatPageViewModel : ObservableObject
     private ObservableCollection<FriendViewModel> friendsList = new();
 
     [ObservableProperty]
+    private ObservableCollection<FriendViewModel> filteredFriends;
+
+    [ObservableProperty]
     private string searchContent = "";
 
     [ObservableProperty]
     private string newMessage = "";
 
+    private readonly ChatHistoryRepository _chatHistoryRepository;
+    // 分页控制
+    private int _currentOffset = 0;
+    private const int PageSize = 30;
+    private bool _hasMoreMessages = true;
     public ChatPageViewModel()
     {
+        _chatHistoryRepository = new ChatHistoryRepository();
         WebSocketConnection.OnMessageReceived += OnMessageReceived;
+        FilteredFriends = new ObservableCollection<FriendViewModel>();
         //仅测试用
         if (User.UserId== "1010132889")
         {
@@ -91,6 +102,7 @@ public partial class ChatPageViewModel : ObservableObject
                 }
             }
         });
+        FilterFriends(string.Empty);
     }
 
     // 更新聊天记录，当选中的好友变化时自动切换聊天记录
@@ -131,6 +143,7 @@ public partial class ChatPageViewModel : ObservableObject
         try
         {
             await WebSocketConnection.SendMessage(chatMessage);
+            await _chatHistoryRepository.SaveChatMessageAsync(User.UserId ?? string.Empty, chatMessage);
             Console.WriteLine("Message sent successfully");
         }
         catch (Exception ex)
@@ -160,44 +173,6 @@ public partial class ChatPageViewModel : ObservableObject
                     Timestamp = DateTime.Now.AddMinutes(-30),
                     IsSentByUser= false
                 });
-                // 判断消息是否发给当前用户（私聊）或所在的群组
-                //if (chatMessage.ReceiverId == User.UserId || IsUserInGroup(chatMessage.ReceiverId))
-                //{
-                //    var targetFriend = chatMessage.ChatType == "private"
-                //        ? FriendsList.FirstOrDefault(f => f.FriendId == chatMessage.SenderId) // 私聊消息查找发送者
-                //        : FriendsList.FirstOrDefault(f => f.FriendId == chatMessage.ReceiverId); // 群聊消息查找群ID
-
-                //    if (targetFriend != null)
-                //    {
-                //        Console.WriteLine($"找到目标好友: {targetFriend.Name}");
-                //        // 直接添加接收到的消息
-                //        targetFriend.ChatHistory.Add(chatMessage);
-
-                //        // 更新好友的最后一条消息和时间
-                //        targetFriend.LastMessage = chatMessage.Content;
-                //        targetFriend.LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm");
-
-                //        // 如果不是当前选中的对话，增加未读消息计数
-                //        if (SelectedFriend != targetFriend)
-                //        {
-                //            targetFriend.UnreadCount++;
-                //        }
-
-                //        // 如果是当前选中的对话，更新聊天历史
-                //        if (SelectedFriend == targetFriend)
-                //        {
-                //            ChatHistory = targetFriend.ChatHistory;
-                //        }
-                //    }
-                //    else
-                //    {
-                //        Console.WriteLine("未找到目标好友");
-                //    }
-                //}
-                //else
-                //{
-                //    Console.WriteLine("消息接收者不是当前用户");
-                //}
             }
         });
     }
@@ -209,23 +184,80 @@ public partial class ChatPageViewModel : ObservableObject
         return FriendsList.Any(f => f.Name == groupId);
     }
 
-    private void UpdateSelectedFriend(FriendViewModel friend)
+    private async void UpdateSelectedFriend(FriendViewModel friend)
     {
         if (friend != null)
         {
             SelectedFriend = friend;
 
-            if (friend.ChatHistory != null)
+            _currentOffset = 0;
+            _hasMoreMessages = true;
+            // 从数据库加载聊天记录
+            var messages = await _chatHistoryRepository.GetChatMessagesAsync(User.UserId ?? string.Empty, friend.FriendId, limit: 30);
+            foreach (var message in messages)
             {
-                ChatHistory = friend.ChatHistory;
+                if(message.SenderId == User.UserId)
+                {
+                    message.IsSentByUser = true;
+                }
+                else
+                {
+                    message.IsSentByUser = false;
+                }
             }
-            else
-            {
-                ChatHistory = new ObservableCollection<ChatMessage>();
-                friend.ChatHistory = ChatHistory;
-            }
+            ChatHistory = new ObservableCollection<ChatMessage>(messages);
 
+            friend.ChatHistory = ChatHistory;
+
+            // 清空未读消息计数
             friend.UnreadCount = 0;
+
+            // 更新偏移量
+            _currentOffset += messages.Count;
+
+            // 检查是否还有更多消息
+            _hasMoreMessages = messages.Count == PageSize;
+        }
+    }
+
+
+    private async Task LoadMoreMessagesAsync()
+    {
+        if (SelectedFriend == null || !_hasMoreMessages)
+            return;
+
+        var olderMessages = await _chatHistoryRepository.GetChatMessagesAsync(User.UserId ?? string.Empty, SelectedFriend.FriendId, PageSize, _currentOffset);
+
+        // 插入到顶部
+        foreach (var message in olderMessages)
+        {
+            ChatHistory.Insert(0, message);
+        }
+
+        // 更新偏移量
+        _currentOffset += olderMessages.Count;
+
+        // 检查是否还有更多消息
+        _hasMoreMessages = olderMessages.Count == PageSize;
+    }
+
+    partial void OnSearchContentChanged(string value)
+    {
+        // 动态过滤好友
+        FilterFriends(value);
+    }
+
+    private void FilterFriends(string keyword)
+    {
+        FilteredFriends.Clear();
+
+        var filtered = FriendsList
+            .Where(friend => string.IsNullOrEmpty(keyword) || friend.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        foreach (var friend in filtered)
+        {
+            FilteredFriends.Add(friend);
         }
     }
 }

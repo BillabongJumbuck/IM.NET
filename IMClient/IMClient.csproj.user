@@ -25,6 +25,9 @@
     <Compile Update="View\FriendNotificationView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="View\InitiateGroupChatWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Page Update="View\AddFriendWindow.xaml">
@@ -43,6 +46,9 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="View\FriendNotificationView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="View\InitiateGroupChatWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
   </ItemGroup>

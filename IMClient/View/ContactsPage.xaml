@@ -18,6 +18,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="60"/>  <!-- 搜索栏 -->
                 <RowDefinition Height="50"/>  <!-- 好友通知按钮，固定高度 -->
+                <RowDefinition Height="50"/>  <!-- 好友与群聊切换-->
                 <RowDefinition Height="*"/>   <!-- 好友列表，占满剩余空间 -->
             </Grid.RowDefinitions>
             
@@ -98,8 +99,27 @@
                 </Button>
             </Border>
 
+            <!--好友与群聊切换按钮-->
+            <Border Grid.Row="2" Background="White">
+                <Border Height="35" Width="250" Background="#f5f5f5" CornerRadius="10">
+                    <Grid>
+                        <!-- 两个按钮 -->
+                        <Button x:Name="FriendButton" 
+                                Click="FriendButton_Click" 
+                                Command="{Binding ShowFriendsCommand}"
+                                Style="{StaticResource ContactsPageButton}" Content="好友" Width="90" Margin="-90,0,0,0" Background="Transparent" Foreground="#07c160" FontWeight="Bold" BorderThickness="0" Panel.ZIndex="2"/>
+                        <Button x:Name="GroupButton" 
+                                Click="GroupButton_Click" 
+                                
+                                Style="{StaticResource ContactsPageButton}" Content="群聊" Width="90" Margin="90,0,0,0" Background="Transparent" Foreground="Gray"  BorderThickness="0" Panel.ZIndex="2"/>
+                        <TextBlock x:Name="SlidingTextBlock" Margin="-90,0,0,0" Height="25" Width="100" Background="White" Panel.ZIndex="1"/>
+                    </Grid>
+                </Border>
+                    
+            </Border>
+            
             <!--好友列表-->
-            <ScrollViewer Grid.Row="2">
+            <ScrollViewer Grid.Row="3">
                 <ListView ItemsSource="{Binding FriendsList}" 
                     SelectedItem="{Binding SelectedFriend}" 
                     SelectionChanged="ListView_SelectionChanged"

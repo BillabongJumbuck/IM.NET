@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:IMClient"
              xmlns:converters="clr-namespace:IMClient.Converters"
-             StartupUri="/View/LoginWindow.xaml">
+             StartupUri="/View/InitiateGroupChatWindow.xaml">
     <Application.Resources>
 
         <ResourceDictionary>
@@ -14,6 +14,7 @@
             <converters:NumberToVisibilityConverter x:Key="NumberToVisibilityConverter"/>
             <converters:MessageForegroundConverter x:Key="MessageForegroundConverter"/>
             <converters:BooleanToAvatarVisibilityConverter x:Key="BooleanToAvatarVisibilityConverter"/>
+            
             <Style x:Key="WelcomeButton" TargetType="Button">
                 <Setter Property="FontSize" Value="16"/>
                 <Setter Property="Background" Value="White"/>
@@ -22,7 +23,7 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
                             <Border  
-                                CornerRadius="10" 
+                                CornerRadius="5" 
                                 BorderThickness="1" 
                                 BorderBrush="Gray" 
                                 Background="{TemplateBinding Background}"
@@ -89,6 +90,39 @@
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
             </Style>
 
+
+            <Style x:Key="ContactsPageButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="Foreground" Value="Gray" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <!-- 鼠标悬停时背景透明 -->
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="Gray" />
+                    </Trigger>
+
+                    <!-- 按钮被点击时，改变字体颜色和加粗 -->
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Foreground" Value="#07c160" />
+                        <Setter Property="FontWeight" Value="Bold" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+           
+            
         </ResourceDictionary>
     </Application.Resources>
 </Application>

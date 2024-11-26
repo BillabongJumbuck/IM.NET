@@ -191,7 +191,7 @@
                                     <TextBlock Text="{Binding SenderName}"
                                    FontSize="12"
                                    Foreground="#666666"
-                                   HorizontalAlignment="Left"
+                                   HorizontalAlignment="{Binding IsSentByUser,Converter={StaticResource AlignmentConverter}}"
                                    />
 
                                     <!-- 消息气泡 -->

@@ -188,5 +188,34 @@ namespace IMClient.ViewModels
         {
             _friendRepository?.Dispose();
         }
+
+        [RelayCommand]
+        private async Task ShowFriends()
+        {
+            try
+            {
+                string userId = User.UserId ?? throw new InvalidOperationException("用户ID不能为空");
+
+                // 1. 从数据库加载好友列表
+                var cachedFriends = await _friendRepository.GetCachedFriendsAsync(userId);
+                UpdateUIFriendsList(cachedFriends);
+
+                // 2. 从服务器获取最新好友列表
+                await UpdateFriendsFromServer(userId, cachedFriends);
+            }
+            catch (Exception ex)
+            {
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show($"加载好友列表失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                });
+            }
+        }
+
+        [RelayCommand]
+        private void ShowGroups()
+        {
+
+        }
     }
 }

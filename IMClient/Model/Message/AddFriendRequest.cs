@@ -2,12 +2,11 @@ using System.Text.Json;
 
 namespace IMClient.Model
 {
-    public class AddFriendInfo : SystemMessage
+    public class AddFriendRequest : SystemMessage
     {
-        public AddFriendInfo()
+        public AddFriendRequest()
         {
             SystemType = "friendRequest";
-            MessageType = "SYSTEM";
         }
 
         public string Description { get; set; } = string.Empty;

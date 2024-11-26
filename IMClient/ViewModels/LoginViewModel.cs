@@ -23,8 +23,7 @@ namespace IMClient.ViewModels
         [ObservableProperty] private bool hasUserIdError;
 
         [ObservableProperty] private bool hasPasswordError;
-
-
+        
         [RelayCommand]
         private async Task Login()
         {
@@ -101,6 +100,17 @@ namespace IMClient.ViewModels
                             // 设置新窗口为主窗口
                             Application.Current.MainWindow = chatWindow;
                         });
+
+                        // 拉取离线消息
+                        content = new StringContent("{\"UserId\":\"" + LoginUserId + "\"}");
+                        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+                        response = await client.PostAsync($"{NetWorkConfig.BaseUrl}/message/unread", content);
+                        if (response.IsSuccessStatusCode)
+                        {
+                            return;
+                        } else {
+                            throw new Exception("拉取离线消息失败！");
+                        }
                     }
                 }
                 catch (Exception ex)

@@ -111,7 +111,7 @@ public class WebSocketConnection
         
         return systemType switch
         {
-            "friendRequest" => JsonSerializer.Deserialize<AddFriendInfo>(messageJson),
+            "friendRequest" => JsonSerializer.Deserialize<AddFriendRequest>(messageJson),
             _ => JsonSerializer.Deserialize<SystemMessage>(messageJson)
         };
     }

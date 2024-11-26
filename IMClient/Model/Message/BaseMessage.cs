@@ -7,7 +7,7 @@ namespace IMClient.Model
     {
         public string SenderId { get; set; } = null!;
         public string SenderName { get; set; } = null!;
-        public string SenderAvatar { get; set; } = null!;
+        public string? SenderAvatar { get; set; } = null!;
         public string ReceiverId { get; set; } = null!;
         public string Content { get; set; } = null!;
         public bool IsRead { get; set; } = false;

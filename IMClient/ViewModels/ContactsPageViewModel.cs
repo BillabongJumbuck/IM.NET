@@ -60,8 +60,7 @@ namespace IMClient.ViewModels
                 CurrentView = new FriendDetailsView { DataContext = viewModel };
             }
         }
-
-
+        
         public ContactsPageViewModel(INavigationService navigationService)
         {
             _friendRepository = new FriendCacheRepository();

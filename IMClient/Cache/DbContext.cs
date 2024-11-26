@@ -1,6 +1,5 @@
 using Microsoft.Data.Sqlite;
 using System.IO;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace IMClient.Cache
 {

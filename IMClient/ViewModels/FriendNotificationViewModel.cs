@@ -4,10 +4,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.Model;
 using IMClient.WebSocketService;
-using System.Text.Json;
 using System.Net.Http;
 using System.Net.Http.Json;
 using IMClient.Config;
+using IMClient.Model.DTO;
+using IMClient.Model.UI;
 
 namespace IMClient.ViewModels
 {
@@ -18,9 +19,6 @@ namespace IMClient.ViewModels
         [ObservableProperty]
         private ObservableCollection<FriendNotification> notificationList = new();
 
-        // 添加一个属性用于存储当前用户发出的好友申请
-        private HashSet<string> pendingRequests = new();
-
         public FriendNotificationViewModel()
         {
             _httpClient = new HttpClient();
@@ -29,9 +27,9 @@ namespace IMClient.ViewModels
 
         private void OnMessageReceived(BaseMessage message)
         {
-            if (message is AddFriendInfo friendRequest)
+            if (message is AddFriendRequest friendRequest)
             {
-                App.Current.Dispatcher.BeginInvoke(() =>
+                Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     NotificationList.Insert(0, new FriendNotification
                     {
@@ -49,7 +47,7 @@ namespace IMClient.ViewModels
                      systemMessage.SystemType == "friendResponse")
             {
                 // 处理好友请求响应
-                App.Current.Dispatcher.BeginInvoke(() =>
+                Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     var notification = NotificationList.FirstOrDefault(n => 
                         n.SenderId == systemMessage.SenderId && 
@@ -85,9 +83,9 @@ namespace IMClient.ViewModels
                 {
                     SystemType = "friendResponse",
                     MessageType = "SYSTEM",
-                    SenderId = User.UserId,
-                    SenderName = User.UserName,
-                    ReceiverId = notification.SenderId,
+                    SenderId = User.UserId ?? throw new InvalidOperationException("UserId为空"),
+                    SenderName = User.UserName ?? throw new InvalidOperationException("UserName为空"),
+                    ReceiverId = notification.SenderId ?? throw new InvalidOperationException("SenderId为空"),
                     Accepted = accept,
                     Content = accept ? 
                         $"{User.UserName} 同意了您的好友请求" : 
@@ -108,6 +106,7 @@ namespace IMClient.ViewModels
                     // 如果接受请求且成功，触发好友列表刷新
                     if (accept)
                     {
+                        // TODO
                         // 可以通过事件或消息总线通知ContactsPage刷新
                         // MessengerInstance.Send(new RefreshFriendsListMessage());
                     }
@@ -125,109 +124,5 @@ namespace IMClient.ViewModels
                 notification.Status = "待处理";
             }
         }
-
-        private void UpdateNotification(FriendNotification notification)
-        {
-            if (notification != null)
-            {
-                // 确保所有属性都有默认值
-                notification.Name = notification.Name ?? string.Empty;
-                notification.Avatar = notification.Avatar ?? string.Empty;
-                notification.SenderId = notification.SenderId ?? string.Empty;
-            }
-        }
-
-        // 在添加通知之前调用 UpdateNotification
-        public void AddNotification(string name, string avatar, string senderId)
-        {
-            NotificationList.Insert(0, new FriendNotification
-            {
-                Name = name ?? string.Empty,
-                Avatar = avatar ?? string.Empty,
-                SenderId = senderId ?? string.Empty,
-                Action = "好友申请",
-                Time = DateTime.Now.ToString("yyyy/MM/dd"),
-                Message = "我：很高兴认识你",
-                Status = "等待验证"
-            });
-        }
-
-        // 如果需要使用现有的 FriendNotification 对象
-        public void AddNotification(FriendNotification notification)
-        {
-            if (notification == null) return;
-
-            var newNotification = new FriendNotification
-            {
-                Name = notification.Name ?? string.Empty,
-                Avatar = notification.Avatar ?? string.Empty,
-                SenderId = notification.SenderId ?? string.Empty,
-                Action = notification.Action ?? "好友申请",
-                Time = notification.Time ?? DateTime.Now.ToString("yyyy/MM/dd"),
-                Message = notification.Message ?? string.Empty,
-                Status = notification.Status ?? "等待验证"
-            };
-
-            NotificationList.Insert(0, newNotification);
-        }
-    }
-
-    public partial class FriendNotification : ObservableObject
-    {
-        [ObservableProperty]
-        private string? name;
-
-        [ObservableProperty]
-        private string? avatar;
-
-        [ObservableProperty]
-        private string? action;
-
-        [ObservableProperty]
-        private string? time;
-
-        [ObservableProperty]
-        private string? message;
-
-        [ObservableProperty]
-        private string? status;
-
-        [ObservableProperty]
-        private string? senderId;
-    }
-
-    // 添加好友响应的消息类
-    public class AddFriendResponse : SystemMessage
-    {
-        public bool Accepted { get; set; }
-        public new string SenderName { get; set; } = string.Empty;
-
-        public override string ToJson()
-        {
-            var responseData = new
-            {
-                MessageType,
-                SystemType,
-                SenderId,
-                SenderName,
-                ReceiverId,
-                Content,
-                Accepted
-            };
-            return JsonSerializer.Serialize(responseData);
-        }
-    }
-
-    // 用于解析错误响应
-    public class ErrorResponse
-    {
-        public string Code { get; set; } = string.Empty;
-        public string Message { get; set; } = string.Empty;
-    }
-
-    // API配置类（需要根据实际情况配置）
-    public static class ApiConfig
-    {
-        public static string BaseUrl { get; set; } = "http://your-api-base-url";
     }
 }

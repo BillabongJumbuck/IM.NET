@@ -165,7 +165,7 @@ public static class UserAuthEndpoint
                         dbUser.UserId,
                         dbUser.UserName,
                         dbUser.Avatar,
-                        WebSocketUrl = $"ws://{context.Request.Host}/ws?userId={dbUser.UserId}"
+                        WebSocketUrl = $"ws://{context.Request.Host}/ws?UserId={dbUser.UserId}"
                     }
                 });
             }

@@ -13,12 +13,6 @@
     <Compile Update="View\ChatWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="View\ContactsPage.xaml.cs">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Update="View\ChatPage.xaml.cs">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Update="View\FriendDetailsView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -31,12 +25,6 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="View\ChatWindow.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="View\ContactsPage.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="View\ChatPage.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="View\FriendDetailsView.xaml">

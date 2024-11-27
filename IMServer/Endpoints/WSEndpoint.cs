@@ -16,7 +16,7 @@ public static class WSEndpoint
             }
 
             // 从请求头或query参数中获取用户ID
-            var userId = context.Request.Query["userId"].ToString();
+            var userId = context.Request.Query["UserId"].ToString();
             if (string.IsNullOrEmpty(userId))
             {
                 context.Response.StatusCode = 401;

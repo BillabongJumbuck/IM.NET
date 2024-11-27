@@ -14,7 +14,7 @@ namespace IMServer.Endpoints
                 try
                 {
                     using var document = await JsonDocument.ParseAsync(context.Request.Body);
-                    if (!document.RootElement.TryGetProperty("userId", out var userIdElement))
+                    if (!document.RootElement.TryGetProperty("UserId", out var userIdElement))
                     {
                         return Results.Json(new
                         {
@@ -51,7 +51,21 @@ namespace IMServer.Endpoints
                         );
                         await Task.Delay(50);  // 50ms 延迟
                     }
-
+                    
+                    // 获取未处理的请求类消息
+                    var pendingRequests = await PendingRequestBoxesDbService.Instance
+                        .GetAllPendingRequestsAsync(userId);
+                    
+                    // 通过 WebSocket 发送未处理的请求类消息
+                    foreach (var request in pendingRequests)
+                    {
+                        await WebSocketManager.Instance.SendMessageToUserAsync(
+                            userId,
+                            request.ToJson()
+                        );
+                        await Task.Delay(50);
+                    }
+                    
                     return Results.Json(new
                     {
                         Code = "0000",
@@ -59,7 +73,8 @@ namespace IMServer.Endpoints
                         Data = new
                         {
                             UnreadCount = unreadCount,
-                            Messages = orderedMessages  // 返回排序后的消息
+                            Messages = orderedMessages,
+                            PendingRequests = pendingRequests
                         }
                     });
                 }
@@ -72,7 +87,6 @@ namespace IMServer.Endpoints
                     });
                 }
             });
-
             return group;
         }
     }

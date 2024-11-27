@@ -44,20 +44,20 @@ namespace IMClient.ViewModels
                     });
                 });
             }
-            else if (message is SystemMessage { SystemType: "friendResponse" } systemMessage)
+            else if (message is AddFriendResponse friendResponse)
             {
                 // 处理好友请求响应
                 Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     var notification = NotificationList.FirstOrDefault(n =>
-                        n.SenderId == systemMessage.SenderId &&
+                        n.SenderId == friendResponse.SenderId &&
                         n.Status == "等待验证");
 
                     if (notification != null)
                     {
-                        notification.Status = systemMessage.Content.Contains("同意") ? "对方已同意" : "对方已拒绝";
+                        notification.Status = friendResponse.Content.Contains("同意") ? "对方已同意" : "对方已拒绝";
 
-                        if (systemMessage.Content.Contains("同意"))
+                        if (friendResponse.Content.Contains("同意"))
                         {
                             ChatWindowViewModel.Instance.GetContactsViewModel()?.AddFriendAccept(
                                 User.UserId ?? throw new InvalidOperationException(),

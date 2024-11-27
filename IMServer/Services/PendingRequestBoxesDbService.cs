@@ -110,4 +110,15 @@ public class PendingRequestBoxesDbService
             throw new ArgumentException("Invalid message type");
         }
     }
+    
+    // 拉取所有待处理消息
+    public async Task<List<SystemMessage>> GetAllPendingRequestsAsync(string userId)
+    {
+        if (_pendingRequsetBoxesCollection == null)
+            throw new InvalidOperationException("Database not initialized");
+        
+        var filter = Builders<PendingRequestBox>.Filter.Eq(x => x.UserId, userId);
+        var result = await _pendingRequsetBoxesCollection.Find(filter).FirstOrDefaultAsync();
+        return result?.Messages ?? new List<SystemMessage>();
+    }
 }

@@ -4,9 +4,7 @@ using System.Collections.ObjectModel;
 using System.Text;
 using System.Text.Json;
 using System.Net.Http;
-using System.Windows;
 using IMClient.Config;
-using IMClient.View;
 using IMClient.Model;
 using IMClient.Model.UI;
 
@@ -66,7 +64,7 @@ namespace IMClient.ViewModels
                 ErrorMessage = string.Empty;
                 FriendsList.Clear();
 
-                var requestData = new { userId = searchText };
+                var requestData = new { UserId = searchText };
                 var jsonContent = JsonSerializer.Serialize(requestData);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
@@ -148,8 +146,8 @@ namespace IMClient.ViewModels
                     friend.ButtonText = "已申请";
 
                     // 更新好友通知
-                    var friendNotificationViewModel = ChatWindowViewModel.Instance.GetContactsViewModel()
-                        ?.GetFriendNotificationViewModel();
+                    var contactsViewModel = ChatWindowViewModel.Instance.GetContactsViewModel();
+                    var friendNotificationViewModel = contactsViewModel?.GetFriendNotificationViewModel();
                     
                     friendNotificationViewModel?.AddFriendRequest(new FriendNotification
                     {
@@ -158,11 +156,12 @@ namespace IMClient.ViewModels
                         SenderId = friend.Id,
                         Action = "好友申请",
                         Time = DateTime.Now.ToString("yyyy/MM/dd"),
-                        Message = $"我：很高兴认识你",
+                        Message = "我：很高兴认识你",
                         Status = "等待验证",
                         RequestMessageId = String.Empty
                     });
-                }
+                    contactsViewModel?.CheckFriendNotification();
+                }   
                 else
                 {
                     HasError = true;

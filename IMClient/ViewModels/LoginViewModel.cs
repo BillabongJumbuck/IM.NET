@@ -105,6 +105,8 @@ namespace IMClient.ViewModels
                         content = new StringContent("{\"UserId\":\"" + LoginUserId + "\"}");
                         content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
                         response = await client.PostAsync($"{NetWorkConfig.BaseUrl}/message/unread", content);
+                        // 解析 JSON
+                        json = await response.Content.ReadAsStringAsync();
                         if (response.IsSuccessStatusCode)
                         {
                             return;

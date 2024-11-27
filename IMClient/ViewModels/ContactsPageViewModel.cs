@@ -51,7 +51,7 @@ namespace IMClient.ViewModels
         }
 
         [RelayCommand]
-        private void CheckFriendNotification()
+        public void CheckFriendNotification()
         {
             CurrentView = new FriendNotificationView { DataContext = _friendNotificationViewModel };
         }
@@ -93,7 +93,7 @@ namespace IMClient.ViewModels
             try
             {
                 var content = new StringContent(
-                    JsonSerializer.Serialize(new { userId }), 
+                    JsonSerializer.Serialize(new { UserId = userId }), 
                     Encoding.UTF8, 
                     "application/json");
 

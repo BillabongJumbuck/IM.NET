@@ -13,7 +13,7 @@ namespace IMServer.Endpoints
                 try
                 {
                     using var document = await JsonDocument.ParseAsync(context.Request.Body);
-                    if (!document.RootElement.TryGetProperty("userId", out var userIdElement))
+                    if (!document.RootElement.TryGetProperty("UserId", out var userIdElement))
                     {
                         return Results.Json(new
                         {

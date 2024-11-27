@@ -73,14 +73,9 @@ namespace IMServer.Endpoints
                     
                     response.GenerateMessageId();
 
-                    // 验证原请求者是否存在
+                    // TODO:验证原请求者是否存在
                     var requester = await UserDbService.Instance.GetUserByUserIdAsync(response.ReceiverId);
-
-                    // 设置系统消息的基本信息
-                    response.Content = response.Accepted ? 
-                        $"{response.SenderName} 同意了您的好友请求" : 
-                        $"{response.SenderName} 拒绝了您的好友请求";
-
+                    
                     // 如果接受请求，则建立好友关系
                     if (response.Accepted)
                     {
@@ -95,7 +90,7 @@ namespace IMServer.Endpoints
                         response.ToJson()
                     );
                     
-                    await PendingRequestBoxesDbService.Instance.InsertPendingRequestAsync(requester.UserId,
+                    await PendingRequestBoxesDbService.Instance.InsertPendingRequestAsync(response.SenderId,
                         response);
 
                     return Results.Ok(new 

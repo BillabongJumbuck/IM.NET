@@ -29,6 +29,8 @@ public partial class ChatPageViewModel : ObservableObject
     private string newMessage = "";
 
     private readonly ChatHistoryRepository _chatHistoryRepository;
+    private readonly ChatRecordRepository _chatRecordRepository;
+
     // 分页控制
     private int _currentOffset = 0;
     private const int PageSize = 30;
@@ -36,31 +38,11 @@ public partial class ChatPageViewModel : ObservableObject
     public ChatPageViewModel()
     {
         _chatHistoryRepository = new ChatHistoryRepository();
+        _chatRecordRepository = new ChatRecordRepository();
         WebSocketConnection.OnMessageReceived += OnMessageReceived;
         FilteredFriends = new ObservableCollection<FriendViewModel>();
-        //仅测试用
-        if (User.UserId== "1010132889")
-        {
-            FriendsList.Add(new FriendViewModel
-            {
-                Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-                Name = "喻子豪一号",
-                FriendId = "6007627942",
-                UnreadCount = 2,
-            });
-        }
-        else
-        {
-            FriendsList.Add(new FriendViewModel
-            {
-                Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-                Name = "喻子豪二号",
-                FriendId = "1010132889",
-                UnreadCount = 2,
-            });
-        }
-       
         FilterFriends(string.Empty);
+        LoadChatRecordsFromDatabaseAsync();
     }
 
     // 更新聊天记录，当选中的好友变化时自动切换聊天记录
@@ -88,7 +70,6 @@ public partial class ChatPageViewModel : ObservableObject
             ChatType = "private",
             ContentType = "text",
             Timestamp = DateTime.UtcNow,
-            
             IsSentByUser = true
         };
 
@@ -102,7 +83,7 @@ public partial class ChatPageViewModel : ObservableObject
         {
             await WebSocketConnection.SendMessage(chatMessage);
             await _chatHistoryRepository.SaveChatMessageAsync(User.UserId ?? string.Empty, chatMessage);
-            Console.WriteLine("Message sent successfully");
+            await _chatRecordRepository.SaveChatRecordAsync(chatMessage, SelectedFriend, User.UserId);
         }
         catch (Exception ex)
         {
@@ -114,26 +95,40 @@ public partial class ChatPageViewModel : ObservableObject
 
     private void OnMessageReceived(BaseMessage message)
     {
-        App.Current.Dispatcher.BeginInvoke(() =>
+        App.Current.Dispatcher.BeginInvoke(async () =>
         {
             if (message is ChatMessage chatMessage)
             {
-                Console.WriteLine($"收到消息: ReceiverId={chatMessage.ReceiverId}, SenderId={chatMessage.SenderId}, Content={chatMessage.Content}");
-                ChatHistory.Add(new ChatMessage
+                ChatHistory.Add(chatMessage);
+
+                var friend = FriendsList.FirstOrDefault(f => f.FriendId == chatMessage.SenderId);
+                if (friend != null)
                 {
-                    SenderId = chatMessage.SenderId,
-                    SenderName = chatMessage.SenderName,
-                    SenderAvatar =chatMessage.SenderAvatar,
-                    ReceiverId = chatMessage.ReceiverId,
-                    Content = chatMessage.Content,
-                    ChatType = chatMessage.ChatType,
-                    ContentType = chatMessage.ContentType,
-                    Timestamp = DateTime.Now.AddMinutes(-30),
-                    IsSentByUser= false
-                });
+                    friend.LastMessage = chatMessage.Content;
+                    friend.LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm");
+                    friend.UnreadCount++;
+                }
+                else
+                {
+                    friend = new FriendViewModel
+                    {
+                        FriendId = chatMessage.SenderId,
+                        Name = chatMessage.SenderName,
+                        Avatar = chatMessage.SenderAvatar,
+                        LastMessage = chatMessage.Content,
+                        LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm"),
+                        UnreadCount = 1
+                    };
+                    FriendsList.Add(friend);
+                    FilterFriends(string.Empty);
+                    
+                }
+
+                await _chatRecordRepository.SaveChatRecordAsync(chatMessage, friend, User.UserId); // 保存到数据库
             }
         });
     }
+
 
     private bool IsUserInGroup(string groupId)
     {
@@ -179,25 +174,7 @@ public partial class ChatPageViewModel : ObservableObject
     }
 
 
-    private async Task LoadMoreMessagesAsync()
-    {
-        if (SelectedFriend == null || !_hasMoreMessages)
-            return;
 
-        var olderMessages = await _chatHistoryRepository.GetChatMessagesAsync(User.UserId ?? string.Empty, SelectedFriend.FriendId, PageSize, _currentOffset);
-
-        // 插入到顶部
-        foreach (var message in olderMessages)
-        {
-            ChatHistory.Insert(0, message);
-        }
-
-        // 更新偏移量
-        _currentOffset += olderMessages.Count;
-
-        // 检查是否还有更多消息
-        _hasMoreMessages = olderMessages.Count == PageSize;
-    }
 
     partial void OnSearchContentChanged(string value)
     {
@@ -205,7 +182,7 @@ public partial class ChatPageViewModel : ObservableObject
         FilterFriends(value);
     }
 
-    private void FilterFriends(string keyword)
+    public void FilterFriends(string keyword)
     {
         FilteredFriends.Clear();
 
@@ -218,4 +195,25 @@ public partial class ChatPageViewModel : ObservableObject
             FilteredFriends.Add(friend);
         }
     }
+
+    private async void LoadChatRecordsFromDatabaseAsync()
+    {
+        if (string.IsNullOrEmpty(User.UserId))
+            return;
+
+        var chatRecords = await _chatRecordRepository.GetChatRecordsByUserIdAsync(User.UserId);
+
+        // 清空当前好友列表并重新加载
+        FriendsList.Clear();
+        foreach (var record in chatRecords)
+        {
+            FriendsList.Add(record);
+        }
+
+        // 应用过滤条件（如果需要）
+        FilterFriends(string.Empty);
+    }
+
+
+
 }

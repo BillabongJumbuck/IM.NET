@@ -53,6 +53,7 @@ namespace IMClient.ViewModels
                     UnreadCount = 0
                 };
                 chatViewModel.FriendsList.Add(newFriend);
+                chatViewModel.FilterFriends(string.Empty);
                 chatViewModel.SelectedFriend = newFriend;
             }
             else

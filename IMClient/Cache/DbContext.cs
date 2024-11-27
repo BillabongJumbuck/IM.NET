@@ -46,13 +46,26 @@ namespace IMClient.Cache
                     content_type TEXT NOT NULL,  
                     sender_id TEXT NOT NULL,    
                     sender_name TEXT NOT NULL,   
-                        sender_avatar TEXT,        
+                    sender_avatar TEXT,        
                     receiver_id TEXT NOT NULL,   
                     content TEXT NOT NULL,      
                     is_read INTEGER NOT NULL,    
                     is_sent_by_user INTEGER NOT NULL, 
                     timestamp TEXT NOT NULL  
-                );";
+                );
+
+                CREATE TABLE IF NOT EXISTS chat_records (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    friend_id TEXT NOT NULL,
+                    friend_name TEXT NOT NULL,
+                    friend_avatar TEXT,
+                    last_message TEXT,
+                    last_message_time TEXT,
+                    user_id TEXT NOT NULL,
+                    UNIQUE (friend_id, user_id)
+                );
+
+                ";
             command.ExecuteNonQuery();
         }
 

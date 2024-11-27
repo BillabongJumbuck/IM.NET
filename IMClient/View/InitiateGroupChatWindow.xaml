@@ -1,0 +1,79 @@
+﻿<Window x:Class="IMClient.View.InitiateGroupChatWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:IMClient.View"
+        mc:Ignorable="d"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Title="InitiateGroupChatWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="30"/>
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <!-- 左侧好友列表 -->
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+
+        <Grid Height="30" Grid.Row="0" Grid.ColumnSpan="2" Background="Transparent" MouseLeftButtonDown="Grid_MouseLeftButtonDown" Panel.ZIndex="1"/>
+
+        <!-- 左边好友选择 -->
+        <StackPanel Grid.Column="0" Margin="10" Grid.Row="1">
+            <!-- 搜索框 -->
+            <TextBox FontSize="16" Padding="5,4,0,0" Margin="0,0,17,10" Height="30" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+            <!-- 好友列表 -->
+            <ScrollViewer VerticalScrollBarVisibility="Visible" Height="360" >
+                <ListView ItemsSource="{Binding FilteredFriends}" SelectionMode="Multiple" SelectionChanged="OnFriendSelectionChanged">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="5">
+                                <!-- 头像 -->
+                                <Image Source="{Binding Avatar}" Width="40" Height="40" Margin="5" />
+                                <!-- 名字 -->
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="14" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </ScrollViewer>
+        </StackPanel>
+
+        <Grid Grid.Column="1" Margin="10" Grid.Row="1">
+            <StackPanel Height="350" VerticalAlignment="Top">
+                <TextBlock Text="创建群聊" FontWeight="Bold" FontSize="16" Margin="0,0,0,10" />
+                <TextBlock x:Name="SelectedCount" Text="{Binding SelectedFriendsNumText}" Margin="0,0,0,10" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Height="300" >
+                    <ListView ItemsSource="{Binding SelectedFriends}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="5">
+                                    <!-- 头像 -->
+                                    <Image Source="{Binding Avatar}" Width="40" Height="40" Margin="5" />
+                                    <!-- 名字 -->
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="14" />
+                                    <!-- 移除按钮 -->
+                                    <Button Content="×" Width="20" Height="20" Margin="10,0,0,0" 
+                Command="{Binding DataContext.RemoveFriendCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
+                CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </ScrollViewer>
+            </StackPanel>
+            <!-- 确认与取消按钮 -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="150,350,0,0">
+                <Button Style="{StaticResource WelcomeButton}" Content="确定" Width="60" Height="30" Background="#0078D7" Foreground="White" Margin="5" Command="{Binding CreatedGroupCommand}" />
+                <Button Style="{StaticResource WelcomeButton}" Content="取消" Width="60" Height="30" Background="#f5f5f5" Foreground="Black" Margin="5" Click="Button_Click"/>
+            </StackPanel>
+        </Grid>
+        <!-- 右边已选择好友 -->
+        
+    </Grid>
+</Window>

@@ -59,50 +59,7 @@ public partial class ChatPageViewModel : ObservableObject
                 UnreadCount = 2,
             });
         }
-        // 初始化好友列表
-        FriendsList.Add(new FriendViewModel
-        {
-            Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-            Name = "张三",
-            FriendId = "张三的ID",
-            LastMessage = "今天天气真不错",
-            LastMessageTime = "12:30",
-            UnreadCount = 2,
-        });
-        FriendsList.Add(new FriendViewModel
-        {
-            Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-            Name = "李四的群",
-            LastMessage = "[图片]",
-            LastMessageTime = "昨天",
-            UnreadCount = 0,
-            FriendId = "group123",
-            ChatHistory = new ObservableCollection<ChatMessage>
-            {
-                new ChatMessage
-                {
-                    SenderId = "李四ID",
-                    SenderName = "李四",
-                    SenderAvatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-                    ReceiverId = "group123",
-                    Content = "大家好！",
-                    ChatType = "group",
-                    ContentType = "text",
-                    Timestamp = DateTime.Now.AddDays(-1)
-                },
-                new ChatMessage
-                {
-                    SenderId = "王五ID",
-                    SenderName = "王五",
-                    SenderAvatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg",
-                    ReceiverId = "group123",
-                    Content = "早上好！",
-                    ChatType = "group",
-                    ContentType = "text",
-                    Timestamp = DateTime.Now.AddDays(-1).AddHours(-2)
-                }
-            }
-        });
+       
         FilterFriends(string.Empty);
     }
 

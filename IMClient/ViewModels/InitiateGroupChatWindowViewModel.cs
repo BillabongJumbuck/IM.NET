@@ -88,7 +88,7 @@ namespace IMClient.ViewModels
             }
         }
 
-        partial void OnSearchTextChanged(string value)
+        partial void OnSearchTextChanged(string? value)
         {
             if (string.IsNullOrWhiteSpace(value))
             {

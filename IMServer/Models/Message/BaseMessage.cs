@@ -1,17 +1,17 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace IMServer.Models
+namespace IMServer.Models.Message
 {
     [BsonDiscriminator(RootClass = true)]
-    [BsonKnownTypes(typeof(ChatMessage), typeof(SystemMessage), typeof(AddFriendInfo), typeof(AddFriendResponse))]
+    [BsonKnownTypes(typeof(ChatMessage), typeof(SystemMessage), typeof(AddFriendRequest), typeof(AddFriendResponse))]
     public abstract class BaseMessage
     {
         [BsonId]
         public ObjectId Id { get; set; }
 
-        [BsonElement("messageId")]
-        public string MessageId => Id.ToString();
+        [BsonElement("messageId")] 
+        public string MessageId { get; set; } = null!;
 
         [BsonElement("senderId")]
         public string SenderId { get; set; } = null!;
@@ -55,13 +55,17 @@ namespace IMServer.Models
             };
             return System.Text.Json.JsonSerializer.Serialize(messageData);
         }
-
-        // 添加消息验证方法
-        public virtual bool IsValid()
+        
+        // 生成消息ID
+        public BaseMessage()
         {
-            return !string.IsNullOrEmpty(SenderId) && 
-                   !string.IsNullOrEmpty(ReceiverId) && 
-                   !string.IsNullOrEmpty(Content);
+            GenerateMessageId();
+        }
+        
+        // 生成消息ID
+        public void GenerateMessageId()
+        {
+            MessageId = Guid.NewGuid().ToString();
         }
     }
 }

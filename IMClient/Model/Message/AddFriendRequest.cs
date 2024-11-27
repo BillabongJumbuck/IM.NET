@@ -1,20 +1,19 @@
 using System.Text.Json;
 
-namespace IMClient.Model
+namespace IMClient.Model.Message
 {
-    public class AddFriendRequest : SystemMessage
+    public class AddFriendRequest : ReqSystemMessage
     {
-        public AddFriendRequest()
-        {
-            SystemType = "friendRequest";
-        }
-
+        public override string SystemType => "AddFriendRequest";
+        
         public string Description { get; set; } = string.Empty;
+        
 
         public override string ToJson()
         {
             var requestData = new
             {
+                MessageId,
                 SenderId,
                 SenderName,
                 SenderAvatar,

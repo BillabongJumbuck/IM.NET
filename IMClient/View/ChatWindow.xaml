@@ -16,22 +16,22 @@
     <Window.Resources>
         <!-- 菜单按钮样式 -->
         <Style x:Key="MenuButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="Height" Value="50"/>
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Height" Value="50" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" 
+                        <Border x:Name="border"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}">
-                            <ContentPresenter HorizontalAlignment="Center" 
-                                            VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#3E3E3E"/>
+                                <Setter Property="Background" Value="#3E3E3E" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -40,55 +40,67 @@
         </Style>
 
         <!-- 转换器 -->
-        <converters:NumberToVisibilityConverter x:Key="NumberToVisibilityConverter"/>
-        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-        <converters:MessageBackgroundConverter x:Key="MessageBackgroundConverter"/>
-        <converters:AlignmentConverter x:Key="AlignmentConverter"/>
+        <converters:NumberToVisibilityConverter x:Key="NumberToVisibilityConverter" />
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <converters:MessageBackgroundConverter x:Key="MessageBackgroundConverter" />
+        <converters:AlignmentConverter x:Key="AlignmentConverter" />
     </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="60"/>
-            <RowDefinition/>
+            <RowDefinition Height="60" />
+            <RowDefinition />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="55"/>
+            <ColumnDefinition Width="55" />
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
-        <Grid Grid.Row="0" Grid.Column="1" Margin="300,0,0,0" Background="Transparent" Grid.ColumnSpan="2"   Height="60" Width="auto" MouseLeftButtonDown="Grid_MouseLeftButtonDown" Panel.ZIndex="1"/>
-        <Button Grid.Column="1" Height="30" Width="30" HorizontalAlignment="Right" Margin="0,0,10,0" Background="Transparent" BorderBrush="Transparent" Panel.ZIndex="1" Click="Button_Click">
-            <Path Data="M5,5 L20,20 M20,5 L5,20" 
-Stroke="Gray" 
-StrokeThickness="2" 
-HorizontalAlignment="Center" 
-VerticalAlignment="Center" 
-Stretch="Uniform"/>
+        <Grid Grid.Row="0" Grid.Column="1" Margin="300,0,0,0" Background="Transparent"  Height="60"
+              Width="auto" MouseLeftButtonDown="Grid_MouseLeftButtonDown" Panel.ZIndex="1" />
+        <Button Grid.Row="0" Grid.Column="1" Height="30" Width="30" HorizontalAlignment="Right" Margin="0,0,10,0"
+                Background="Transparent" BorderBrush="Transparent" Panel.ZIndex="1" Click="Button_Click">
+            <Path Data="M5,5 L20,20 M20,5 L5,20"
+                  Stroke="Gray"
+                  StrokeThickness="2"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Stretch="Uniform" />
         </Button>
         <!-- 左侧菜单栏 -->
         <StackPanel Grid.Column="0" Background="#2E2E2E" Grid.Row="0" Grid.RowSpan="2">
             <!-- 用户头像（不涉及更改）-->
             <Button Style="{StaticResource MenuButtonStyle}" Margin="0,20,0,20">
                 <Border Width="40" Height="40" CornerRadius="3">
-                    <Image Source="{Binding UserAvatarPath}" Width="40" Height="40" Stretch="UniformToFill"/>
+                    <Image Source="{Binding UserAvatarPath}" Width="40" Height="40" Stretch="UniformToFill" />
                 </Border>
             </Button>
 
             <!-- 聊天按钮 -->
             <Button Style="{StaticResource MenuButtonStyle}" Command="{Binding NavigateToChatCommand}">
-                <Path Data="M20,2H4C2.9,2 2,2.9 2,4V22L6,18H20C21.1,18 22,17.1 22,16V4C22,2.9 21.1,2 20,2M20,16H6L4,18V4H20V16Z"
-                      Fill="#8F8F8F" Width="25" Height="25" Stretch="Uniform"/>
+                <Path
+                    Data="M20,2H4C2.9,2 2,2.9 2,4V22L6,18H20C21.1,18 22,17.1 22,16V4C22,2.9 21.1,2 20,2M20,16H6L4,18V4H20V16Z"
+                    Fill="#8F8F8F" Width="25" Height="25" Stretch="Uniform" />
             </Button>
 
             <!-- 联系人按钮 -->
             <Button Style="{StaticResource MenuButtonStyle}" Command="{Binding NavigateToContactsCommand}">
-                <Path Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"
-                      Fill="#8F8F8F" Width="25" Height="25" Stretch="Uniform"/>
+                <Path
+                    Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"
+                    Fill="#8F8F8F" Width="25" Height="25" Stretch="Uniform" />
             </Button>
         </StackPanel>
 
         <!-- 中间区域用于显示不同的页面 -->
-        <Frame x:Name="MainFrame" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" NavigationUIVisibility="Hidden" Source="/View/ChatPage.xaml"/>
+
+        <ContentControl Content="{Binding CurrentPage}" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2">
+            <ContentControl.Style>
+                <Style TargetType="ContentControl">
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Padding" Value="0" />
+                </Style>
+            </ContentControl.Style>
+        </ContentControl>
+
     </Grid>
 </Window>
-

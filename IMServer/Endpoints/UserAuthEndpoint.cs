@@ -87,6 +87,19 @@ public static class UserAuthEndpoint
                     });
                     return;
                 }
+                
+                // 创建待处理消息箱
+                if (!await PendingRequestBoxesDbService.Instance.CreatePendingRequestBoxAsync(user.UserId))
+                {
+                    // 如果消息箱创建失败，记录错误
+                    Console.WriteLine($"Failed to create pending request box for user {user.UserId}");
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        Code = "5003",
+                        Message = "User registered but failed to create pending request box"
+                    });
+                    return;
+                }
 
                 // 返回成功响应
                 await context.Response.WriteAsJsonAsync(new
@@ -133,7 +146,7 @@ public static class UserAuthEndpoint
                 // 从数据库中获取用户信息
                 var dbUser = await UserDbService.Instance.GetUserByUserIdAsync(loginUser.UserId);
                 
-                if (dbUser == null || !dbUser.ValidatePassword(loginUser.Password))
+                if (!dbUser.ValidatePassword(loginUser.Password))
                 {
                     await context.Response.WriteAsJsonAsync(new
                     {

@@ -147,42 +147,6 @@ public class WebSocketManager
         }
         return false;
     }
-
-    // 向所有连接的客户端广播消息
-    public async Task BroadcastMessageAsync(string message)
-    {
-        var tasks = _connections.Values
-            .Where(c => c.WebSocket.State == WebSocketState.Open)
-            .Select(async connection =>
-            {
-                try
-                {
-                    var bytes = Encoding.UTF8.GetBytes(message);
-                    await connection.WebSocket.SendAsync(
-                        new ArraySegment<byte>(bytes),
-                        WebSocketMessageType.Text,
-                        true,
-                        CancellationToken.None);
-                }
-                catch
-                {
-                    // 发送失败时移除连接
-                    _connections.TryRemove(connection.ConnectionId, out _);
-                }
-            });
-
-        await Task.WhenAll(tasks);
-    }
-
-    // 添加获在线用户列表的方法
-    public IEnumerable<string> GetOnlineUsers()
-    {
-        return _connections.Values
-            .Where(c => c.WebSocket.State == WebSocketState.Open)
-            .Select(c => c.UserId)
-            .Distinct()
-            .ToList();
-    }
     
     // 检查某个用户是否在线
     public bool IsUserOnline(string userId)

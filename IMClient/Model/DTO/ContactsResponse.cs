@@ -17,21 +17,9 @@ namespace IMClient.Model.DTO
     public class ContactsData
     {
         [JsonPropertyName("friends")]
-        public List<FriendInfo> Friends { get; set; } = new();
+        public List<FriendDto> Friends { get; set; } = new();
 
         [JsonPropertyName("groups")]
         public List<object> Groups { get; set; } = new();
-    }
-
-    public class FriendInfo
-    {
-        [JsonPropertyName("userId")]
-        public string UserId { get; set; } = string.Empty;
-
-        [JsonPropertyName("userName")]
-        public string UserName { get; set; } = string.Empty;
-
-        [JsonPropertyName("avatar")]
-        public string Avatar { get; set; } = string.Empty;
     }
 } 

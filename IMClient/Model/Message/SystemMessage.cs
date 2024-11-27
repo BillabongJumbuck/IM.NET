@@ -1,9 +1,12 @@
-﻿namespace IMClient.Model
-{
-    public class SystemMessage : BaseMessage
-    {
-        public string SystemType { get; set; } = "notification"; 
+﻿using System.Text.Json.Serialization;
 
+namespace IMClient.Model.Message
+{
+    [JsonConverter(typeof(MsgTypeConverter))]
+    public abstract class SystemMessage : BaseMessage
+    {
+        public abstract string SystemType { get; } 
+        
         public override string MessageType { get; set; } = "SYSTEM";
     }
 }

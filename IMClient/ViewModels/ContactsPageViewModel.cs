@@ -20,7 +20,7 @@ namespace IMClient.ViewModels
     {
         private readonly FriendCacheRepository _friendRepository;
         private readonly HttpClient _httpClient;
-        private readonly INavigationService _navigationService;
+        private readonly FriendNotificationViewModel _friendNotificationViewModel;
 
         [ObservableProperty]
         private ObservableCollection<FriendViewModel> friendsList = new();
@@ -33,8 +33,15 @@ namespace IMClient.ViewModels
 
         [ObservableProperty]
         private string searchContent = string.Empty;
-
-
+        
+        public ContactsPageViewModel()
+        {
+            _friendRepository = new FriendCacheRepository();
+            _httpClient = new HttpClient();
+            _friendNotificationViewModel = new FriendNotificationViewModel();
+            _ = LoadFriendsAsync();
+        }
+        
         [RelayCommand]
         private void AddFriend()
         {
@@ -46,9 +53,7 @@ namespace IMClient.ViewModels
         [RelayCommand]
         private void CheckFriendNotification()
         {
-            // 创建好友通知视图并绑定 ViewModel
-            var viewModel = new FriendNotificationViewModel();
-            CurrentView = new FriendNotificationView { DataContext = viewModel };
+            CurrentView = new FriendNotificationView { DataContext = _friendNotificationViewModel };
         }
 
         [RelayCommand]
@@ -56,22 +61,9 @@ namespace IMClient.ViewModels
         {
             if (SelectedFriend != null)
             {
-                var viewModel = new FriendDetailsViewModel(SelectedFriend, _navigationService);
+                var viewModel = new FriendDetailsViewModel(SelectedFriend);
                 CurrentView = new FriendDetailsView { DataContext = viewModel };
             }
-        }
-        
-        public ContactsPageViewModel(INavigationService navigationService)
-        {
-            _friendRepository = new FriendCacheRepository();
-            _httpClient = new HttpClient();
-            _navigationService = navigationService;
-            InitializeAsync();
-        }
-
-        private async void InitializeAsync()
-        {
-            await LoadFriendsAsync();
         }
 
         private async Task LoadFriendsAsync()
@@ -161,7 +153,7 @@ namespace IMClient.ViewModels
 
         private void UpdateUIFriendsList(List<FriendDataBase> friends)
         {
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 FriendsList.Clear();
                 foreach (var friend in friends)
@@ -183,6 +175,28 @@ namespace IMClient.ViewModels
             });
         }
 
+        public async Task AddFriendAccept(string userId, FriendViewModel friendViewModel)
+        {
+            // 添加到UI
+            FriendsList.Add(friendViewModel);
+            // 从数据库加载好友列表
+            var cachedFriends = await _friendRepository.GetCachedFriendsAsync(userId);
+            cachedFriends.Add(new FriendDataBase
+            {
+                UserId = userId,
+                FriendId = friendViewModel.FriendId,
+                FriendName = friendViewModel.Name,
+                FriendAvatar = friendViewModel.Avatar,
+                LastUpdateTime = DateTime.Now
+            });
+            // 更新数据库
+            await _friendRepository.CacheFriendsAsync(userId, cachedFriends);
+        }
+        // 返回好友通知ViewModel
+        public FriendNotificationViewModel GetFriendNotificationViewModel()
+        {
+            return _friendNotificationViewModel;
+        }
         public void Dispose()
         {
             _friendRepository?.Dispose();

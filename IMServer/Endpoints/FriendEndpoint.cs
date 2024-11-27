@@ -1,4 +1,5 @@
 using IMServer.Models;
+using IMServer.Models.Message;
 using IMServer.Services;
 
 namespace IMServer.Endpoints
@@ -11,8 +12,8 @@ namespace IMServer.Endpoints
             {
                 try 
                 {
-                    var addFriendInfo = await context.Request.ReadFromJsonAsync<AddFriendInfo>();
-                    if (addFriendInfo == null)
+                    var addFriendReq = await context.Request.ReadFromJsonAsync<AddFriendRequest>();
+                    if (addFriendReq == null)
                     {
                         return Results.BadRequest(new 
                         { 
@@ -20,32 +21,24 @@ namespace IMServer.Endpoints
                             Message = "无效的请求体"
                         });
                     }
+                    
+                    addFriendReq.GenerateMessageId();
 
                     // 验证用户是否存在
-                    var receiver = await UserDbService.Instance.GetUserByUserIdAsync(addFriendInfo.ReceiverId);
-                    if (receiver == null)
-                    {
-                        return Results.BadRequest(new 
-                        { 
-                            Code = "1102",
-                            Message = "用户不存在"
-                        });
-                    }
+                    var receiver = await UserDbService.Instance.GetUserByUserIdAsync(addFriendReq.ReceiverId);
 
                     // 设置系统消息的基本信息
-                    addFriendInfo.Content = $"{addFriendInfo.SenderName} 请求添加您为好友";
+                    addFriendReq.Content = $"{addFriendReq.SenderName} 请求添加您为好友";
                     
                     // 通过 WebSocket 发送消息
                     var success = await WebSocketManager.Instance.SendMessageToUserAsync(
-                        addFriendInfo.ReceiverId,
-                        addFriendInfo.ToJson()
+                        addFriendReq.ReceiverId,
+                        addFriendReq.ToJson()
                     );
 
-                    // 保存到消息箱
-                    await MessageBoxDbService.Instance.InsertMessageAsync(
-                        addFriendInfo.ReceiverId,
-                        addFriendInfo
-                    );
+                    // 插入到待处理消息箱
+                    await PendingRequestBoxesDbService.Instance.InsertPendingRequestAsync(receiver.UserId,
+                        addFriendReq);
 
                     return Results.Ok(new 
                     { 
@@ -68,6 +61,7 @@ namespace IMServer.Endpoints
                 try 
                 {
                     var response = await context.Request.ReadFromJsonAsync<AddFriendResponse>();
+
                     if (response == null)
                     {
                         return Results.BadRequest(new 
@@ -76,17 +70,11 @@ namespace IMServer.Endpoints
                             Message = "无效的请求体"
                         });
                     }
+                    
+                    response.GenerateMessageId();
 
                     // 验证原请求者是否存在
                     var requester = await UserDbService.Instance.GetUserByUserIdAsync(response.ReceiverId);
-                    if (requester == null)
-                    {
-                        return Results.BadRequest(new 
-                        { 
-                            Code = "1102",
-                            Message = "用户不存在"
-                        });
-                    }
 
                     // 设置系统消息的基本信息
                     response.Content = response.Accepted ? 
@@ -106,12 +94,9 @@ namespace IMServer.Endpoints
                         response.ReceiverId,
                         response.ToJson()
                     );
-
-                    // 保存到消息箱
-                    await MessageBoxDbService.Instance.InsertMessageAsync(
-                        response.ReceiverId,
-                        response
-                    );
+                    
+                    await PendingRequestBoxesDbService.Instance.InsertPendingRequestAsync(requester.UserId,
+                        response);
 
                     return Results.Ok(new 
                     { 

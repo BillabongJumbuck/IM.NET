@@ -10,8 +10,8 @@ namespace IMClient.Model.Mappers
         {
             return new FriendViewModel
             {
-                Id = dto.Id,
-                Name = dto.Name,
+                Id = dto.UserId,
+                Name = dto.UserName,
                 Avatar = dto.Avatar,
                 IsFriend = true,
                 ButtonText = "已是好友"
@@ -23,8 +23,8 @@ namespace IMClient.Model.Mappers
             return new FriendDataBase
             {
                 UserId = userId,
-                FriendId = dto.Id,
-                FriendName = dto.Name,
+                FriendId = dto.UserId,
+                FriendName = dto.UserName,
                 FriendAvatar = dto.Avatar,
                 LastUpdateTime = DateTime.Now
             };

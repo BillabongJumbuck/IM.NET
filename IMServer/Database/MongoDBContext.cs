@@ -21,6 +21,7 @@ namespace IMServer.Database
                 _database.CreateCollectionAsync("Users").GetAwaiter().GetResult();
                 _database.CreateCollectionAsync("Groups").GetAwaiter().GetResult();
                 _database.CreateCollectionAsync("MessageBoxes").GetAwaiter().GetResult();
+                _database.CreateCollectionAsync("PendingRequestBoxes").GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {
@@ -47,6 +48,11 @@ namespace IMServer.Database
         public IMongoCollection<MessageBox> MessageBoxes
         {
             get => _database.GetCollection<MessageBox>("MessageBoxes");
+        }
+        
+        public IMongoCollection<PendingRequestBox> PendingRequestBoxes
+        {
+            get => _database.GetCollection<PendingRequestBox>("PendingRequestBoxes");
         }
     }
 }

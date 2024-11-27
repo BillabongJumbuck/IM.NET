@@ -1,4 +1,4 @@
-﻿namespace IMClient.Model
+﻿namespace IMClient.Model.Message
 {
     public class ChatMessage : BaseMessage
     {

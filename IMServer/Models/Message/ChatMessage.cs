@@ -1,6 +1,6 @@
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace IMServer.Models
+namespace IMServer.Models.Message
 {
     public class ChatMessage : BaseMessage
     {

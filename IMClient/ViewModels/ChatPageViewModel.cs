@@ -6,6 +6,7 @@ using IMClient.Model;
 using IMClient.Model.UI;
 using IMClient;
 using IMClient.Cache.Repositories;
+using IMClient.Model.Message;
 
 public partial class ChatPageViewModel : ObservableObject
 {

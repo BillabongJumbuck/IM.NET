@@ -18,12 +18,10 @@ namespace IMClient.ViewModels
         private string friendId = string.Empty;
 
         private readonly FriendViewModel _friend;
-        private readonly INavigationService _navigationService;
 
-        public FriendDetailsViewModel(FriendViewModel friend, INavigationService navigationService)
+        public FriendDetailsViewModel(FriendViewModel friend)
         {
             _friend = friend;
-            _navigationService = navigationService;
             Name = friend.Name;
             Avatar = friend.Avatar;
             FriendId = friend.FriendId;
@@ -33,38 +31,38 @@ namespace IMClient.ViewModels
         private void SendMessage()
         {
             // 获取 ChatPage 的单例 ViewModel
-            var chatViewModel = ChatPage.GetViewModel();
+            var chatViewModel = ChatWindowViewModel.Instance.GetChatPageViewModel();
+
+            if (chatViewModel == null) 
+                return;
             
-            if (chatViewModel != null)
+            // 查找是否已存在该好友的聊天项
+            var existingFriend = chatViewModel.FriendsList
+                .FirstOrDefault(f => f.FriendId == _friend.FriendId);
+
+            if (existingFriend == null)
             {
-                // 查找是否已存在该好友的聊天项
-                var existingFriend = chatViewModel.FriendsList
-                    .FirstOrDefault(f => f.FriendId == _friend.FriendId);
-
-                if (existingFriend == null)
+                // 如果不存在，创建新的聊天项
+                var newFriend = new FriendViewModel
                 {
-                    // 如果不存在，创建新的聊天项
-                    var newFriend = new FriendViewModel
-                    {
-                        FriendId = _friend.FriendId,
-                        Name = _friend.Name,
-                        Avatar = _friend.Avatar,
-                        LastMessage = string.Empty,
-                        LastMessageTime = string.Empty,
-                        UnreadCount = 0
-                    };
-                    chatViewModel.FriendsList.Add(newFriend);
-                    chatViewModel.SelectedFriend = newFriend;
-                }
-                else
-                {
-                    // 如果存在，直接选中
-                    chatViewModel.SelectedFriend = existingFriend;
-                }
-
-                // 导航到聊天页面
-                _navigationService.NavigateTo("/View/ChatPage.xaml");
+                    FriendId = _friend.FriendId,
+                    Name = _friend.Name,
+                    Avatar = _friend.Avatar,
+                    LastMessage = string.Empty,
+                    LastMessageTime = string.Empty,
+                    UnreadCount = 0
+                };
+                chatViewModel.FriendsList.Add(newFriend);
+                chatViewModel.SelectedFriend = newFriend;
             }
+            else
+            {
+                // 如果存在，直接选中
+                chatViewModel.SelectedFriend = existingFriend;
+            }
+
+            // 导航到聊天页面 
+            ChatWindowViewModel.Instance.NavigateToChat();
         }
 
         [RelayCommand]

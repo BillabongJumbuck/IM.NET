@@ -1,5 +1,6 @@
 ﻿using System.Net.WebSockets;
 using IMClient.Model;
+using IMClient.Model.Message;
 using System.Text;
 using System.Text.Json;
 
@@ -69,7 +70,7 @@ public class WebSocketConnection
                     BaseMessage? message = messageType switch
                     {
                         "CHAT" => JsonSerializer.Deserialize<ChatMessage>(messageJson),
-                        "SYSTEM" => ParseSystemMessage(messageJson),
+                        "SYSTEM" => JsonSerializer.Deserialize<SystemMessage>(messageJson),
                         _ => null
                     };
 

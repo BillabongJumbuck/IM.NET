@@ -1,22 +1,12 @@
-using MongoDB.Bson.Serialization.Attributes;
 using System.Text.Json;
+using MongoDB.Bson.Serialization.Attributes;
 
-namespace IMServer.Models
+namespace IMServer.Models.Message
 {
-    public class AddFriendResponse : SystemMessage
+    public class AddFriendResponse : ResSystemMessage
     {
-        public AddFriendResponse()
-        {
-            SystemType = "friendResponse";
-            MessageType = "SYSTEM";
-        }
-
-        [BsonElement("accepted")]
-        public bool Accepted { get; set; }
-
-        [BsonElement("requestMessageId")]
-        public string RequestMessageId { get; set; } = null!;
-
+        public override string SystemType => "AddFriendResponse";
+        
         public override string ToJson()
         {
             var responseData = new
@@ -33,11 +23,6 @@ namespace IMServer.Models
                 RequestMessageId  // 原请求消息ID
             };
             return JsonSerializer.Serialize(responseData);
-        }
-
-        public override bool IsValid()
-        {
-            return base.IsValid() && !string.IsNullOrEmpty(RequestMessageId);
         }
     }
 }

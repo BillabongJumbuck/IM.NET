@@ -23,4 +23,7 @@ public partial class FriendNotification : ObservableObject
 
     [ObservableProperty]
     private string? senderId;
+    
+    [ObservableProperty]
+    private string requestMessageId = null!;
 }

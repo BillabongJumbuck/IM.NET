@@ -2,32 +2,60 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.Model;
+using IMClient.View;
 
 namespace IMClient.ViewModels
 {
     public partial class ChatWindowViewModel : ObservableObject
     {
-        [ObservableProperty]
-        public string? userAvatarPath;
+        // 使用 Lazy<T> 进行懒加载, 确保在第一次使用时才创建实例
+        private static readonly Lazy<ChatWindowViewModel> _lazyInstance =
+            new Lazy<ChatWindowViewModel>(() => new ChatWindowViewModel());
 
-        private readonly INavigationService _navigationService;
+        // 提供静态属性以获取单例实例
+        public static ChatWindowViewModel Instance => _lazyInstance.Value;
 
-        public ChatWindowViewModel(Frame frame)
+        // 私有化构造函数
+        private ChatWindowViewModel()
         {
             UserAvatarPath = User.UserAvatar;
-            _navigationService = new Navigation(frame);
+            _chatPageViewModel = new ChatPageViewModel();
+            _contactsPageViewModel = new ContactsPageViewModel();
+            CurrentPage = new ChatView { DataContext = _chatPageViewModel };
+        }
+
+        private readonly ChatPageViewModel _chatPageViewModel;
+        private readonly ContactsPageViewModel _contactsPageViewModel;
+
+        [ObservableProperty] public string? userAvatarPath;
+
+        [ObservableProperty] private object? currentPage;
+
+        [RelayCommand]
+        public void NavigateToChat()
+        {
+            // 判断 CurrentPage 是否为 ChatView，如果不是则创建新的 ChatView 并设置数据上下文
+            CurrentPage = CurrentPage is ChatView 
+                ? CurrentPage 
+                : new ChatView { DataContext = _chatPageViewModel };
         }
 
         [RelayCommand]
-        private void NavigateToChat()
+        public void NavigateToContacts()
         {
-            _navigationService.NavigateTo("/View/ChatPage.xaml");
+            CurrentPage = CurrentPage is ContactsView
+                ? CurrentPage
+                : new ContactsView { DataContext = _contactsPageViewModel };
         }
 
-        [RelayCommand]
-        private void NavigateToContacts()
+        public ChatPageViewModel? GetChatPageViewModel()
         {
-            _navigationService.NavigateTo("/View/ContactsPage.xaml");
+            return Instance._chatPageViewModel;
+        }
+
+        public ContactsPageViewModel? GetContactsViewModel()
+        {
+            return Instance._contactsPageViewModel;
         }
     }
 }

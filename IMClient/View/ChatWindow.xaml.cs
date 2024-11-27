@@ -12,7 +12,7 @@ namespace IMClient.View
         public ChatWindow()
         {
             InitializeComponent();
-            DataContext = new ChatWindowViewModel(MainFrame);
+            DataContext = ChatWindowViewModel.Instance;
         }
 
         private void Grid_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

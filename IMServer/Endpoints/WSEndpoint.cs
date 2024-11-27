@@ -33,24 +33,6 @@ public static class WSEndpoint
             }
         });
 
-        // 广播消息
-        group.MapPost("/broadcast", async (HttpContext context) =>
-        {
-            using var reader = new StreamReader(context.Request.Body);
-            var message = await reader.ReadToEndAsync();
-            await WebSocketManager.Instance.BroadcastMessageAsync(message);
-            return Results.Ok();
-        });
-
-        // 发送私信
-        group.MapPost("/send/{userId}", async (string userId, HttpContext context) =>
-        {
-            using var reader = new StreamReader(context.Request.Body);
-            string message = await reader.ReadToEndAsync();
-            bool success = await WebSocketManager.Instance.SendMessageToUserAsync(userId, message);
-            return success ? Results.Ok() : Results.NotFound("User not connected");
-        });
-
         return group;
     }
 }

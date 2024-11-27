@@ -1,6 +1,7 @@
 ﻿using IMServer.Models;
 using MongoDB.Driver;
 using IMServer.Database;
+using IMServer.Models.Message;
 
 namespace IMServer.Services
 {
@@ -37,40 +38,7 @@ namespace IMServer.Services
         }
 
         public static MessageBoxDbService Instance => _instance;
-
-        public async Task<bool> InsertMessageAsync(string userId, BaseMessage message)
-        {
-            if (_messageBoxesCollection == null)
-                throw new InvalidOperationException("Database not initialized");
-
-            var update = Builders<MessageBox>.Update
-                .AddToSet(x => x.Messages, message)
-                .Inc(x => x.UnreadCount, 1);
-
-            var options = new UpdateOptions { IsUpsert = true };
-
-            var result = await _messageBoxesCollection.UpdateOneAsync(
-                x => x.UserId == userId,
-                update,
-                options);
-            
-            return result.ModifiedCount > 0 || result.UpsertedId != null;
-        }
-
-        public async Task<bool> MarkMessagesAsReadAsync(string userId, DateTime beforeTime)
-        {
-            var update = Builders<MessageBox>.Update
-                .Set(x => x.LastReadTime, beforeTime)
-                .Set(x => x.UnreadCount, 0)
-                .Set("Messages.$[].IsRead", true);
-
-            var result = await _messageBoxesCollection.UpdateOneAsync(
-                x => x.UserId == userId,
-                update);
-
-            return result.ModifiedCount > 0;
-        }
-
+        
         public async Task<bool> CreateMessageBoxAsync(string userId)
         {
             if (_messageBoxesCollection == null)
@@ -100,19 +68,25 @@ namespace IMServer.Services
             }
         }
 
-        public async Task<BaseMessage?> GetMessageByIdAsync(string userId, string messageId)
+        public async Task<bool> InsertMessageAsync(string userId, BaseMessage message)
         {
             if (_messageBoxesCollection == null)
                 throw new InvalidOperationException("Database not initialized");
 
-            var messageBox = await _messageBoxesCollection
-                .Find(x => x.UserId == userId)
-                .FirstOrDefaultAsync();
+            var update = Builders<MessageBox>.Update
+                .AddToSet(x => x.Messages, message)
+                .Inc(x => x.UnreadCount, 1);
 
-            return messageBox?.Messages
-                .FirstOrDefault(m => m.MessageId == messageId);
+            var options = new UpdateOptions { IsUpsert = true };
+
+            var result = await _messageBoxesCollection.UpdateOneAsync(
+                x => x.UserId == userId,
+                update,
+                options);
+            
+            return result.ModifiedCount > 0 || result.UpsertedId != null;
         }
-
+        
         public async Task<(List<BaseMessage> Messages, int UnreadCount)> GetUnreadMessagesAsync(string userId)
         {
             if (_messageBoxesCollection == null)
@@ -154,6 +128,5 @@ namespace IMServer.Services
                 return (new List<BaseMessage>(), 0);
             }
         }
-
     }
 }

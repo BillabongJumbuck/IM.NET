@@ -1,19 +1,15 @@
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Attributes;
 using System.Text.Json;
+using MongoDB.Bson.Serialization.Attributes;
 
-namespace IMServer.Models
+namespace IMServer.Models.Message
 {
-    public class AddFriendInfo : SystemMessage
+    public class AddFriendRequest : ReqSystemMessage
     {
-        public AddFriendInfo()
-        {
-            SystemType = "friendRequest";
-            MessageType = "SYSTEM";
-        }
-
+        public override string SystemType => "AddFriendRequest";
+        
         [BsonElement("description")]
         public string Description { get; set; } = string.Empty;
+        
 
         public override string ToJson()
         {

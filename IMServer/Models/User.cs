@@ -62,21 +62,13 @@ namespace IMServer.Models
         // 获取用户的好友ID列表
         public string[] GetFriends()
         {
-            return Friends ?? Array.Empty<string>();
+            return Friends;
         }
 
         // 获取用户所在的群组ID列表
         public string[] GetGroups()
         {
-            return Groups ?? Array.Empty<string>();
-        }
-
-        // 获取用户的所有联系人（好友和群组）ID列表
-        public string[] GetContacts()
-        {
-            var friends = Friends ?? Array.Empty<string>();
-            var groups = Groups ?? Array.Empty<string>();
-            return friends.Concat(groups).ToArray();
+            return Groups;
         }
     }
 }

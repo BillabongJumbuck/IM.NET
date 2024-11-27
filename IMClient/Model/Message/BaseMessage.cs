@@ -1,10 +1,11 @@
 using System.Text.Json;
 
-namespace IMClient.Model
+namespace IMClient.Model.Message
 {
 
     public abstract class BaseMessage
     {
+        public string MessageId { get; set; } = null!;
         public string SenderId { get; set; } = null!;
         public string SenderName { get; set; } = null!;
         public string? SenderAvatar { get; set; } = null!;
@@ -20,15 +21,5 @@ namespace IMClient.Model
         {
             return JsonSerializer.Serialize(this);
         }
-
-        // 消息验证方法
-        public virtual bool IsValid()
-        {
-            return !string.IsNullOrEmpty(SenderId) &&
-                   !string.IsNullOrEmpty(ReceiverId) &&
-                   !string.IsNullOrEmpty(Content);
-        }
     }
-
-
 }

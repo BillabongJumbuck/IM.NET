@@ -66,5 +66,11 @@ namespace IMClient.View
             FriendButton.Foreground = Brushes.Gray;
             FriendButton.FontWeight = FontWeights.Normal;
         }
+
+        private void Add_Button_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            button.ContextMenu.IsOpen = true;
+        }
     }
 }

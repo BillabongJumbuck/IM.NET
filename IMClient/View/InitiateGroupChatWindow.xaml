@@ -8,8 +8,7 @@
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
-        Title="发起群聊" Height="400" Width="600"
-        Background="White">
+        Title="发起群聊" Height="400" Width="600">
     <Window.Resources>
         <!-- 添加通用样式 -->
         <Style x:Key="SearchBoxStyle" TargetType="TextBox">
@@ -28,7 +27,7 @@
                                          Foreground="Gray"
                                          Margin="{TemplateBinding Padding}"
                                          Visibility="{Binding RelativeSource={RelativeSource TemplatedParent}, 
-                                                    Path=Text.IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                            Path=Text.IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                 <ScrollViewer x:Name="PART_ContentHost" 
                                             Margin="0" 
                                             VerticalAlignment="Center"/>
@@ -46,169 +45,173 @@
         </Style>
     </Window.Resources>
     
-    <Grid Margin="0,10,0,0">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="2*"/>  
-            <ColumnDefinition Width="3*"/> 
-        </Grid.ColumnDefinitions>
+    <Border BorderBrush="Gray" BorderThickness="1">
+        <Grid>
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>  
+                    <ColumnDefinition Width="3*"/> 
+                </Grid.ColumnDefinitions>
 
-        <!-- 左侧好友列表 -->
-        <Grid Grid.Column="0" Background="White">
-            <DockPanel Margin="10,0">
-                <!-- 搜索框固定在顶部 -->
-                <Border DockPanel.Dock="Top"
-                        Background="#F5F5F5" 
-                        CornerRadius="4" 
-                        Margin="0,0,5,10">
-                    <TextBox Style="{StaticResource SearchBoxStyle}"
-                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
-                </Border>
+                <!-- 左侧好友列表 -->
+                <Grid Grid.Column="0" Background="White">
+                    <DockPanel Margin="10,0">
+                        <!-- 搜索框固定在顶部 -->
+                        <Border DockPanel.Dock="Top"
+                                Background="#F5F5F5" 
+                                CornerRadius="4" 
+                                Margin="0,0,5,10">
+                            <TextBox Style="{StaticResource SearchBoxStyle}"
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                        </Border>
 
-                <!-- 好友列表可滚动 -->
-                <ListView ItemsSource="{Binding FilteredFriends}"
-                          SelectionMode="Multiple"
-                          BorderThickness="0"
-                          Background="Transparent"
-                          ScrollViewer.VerticalScrollBarVisibility="Auto"
-                          ScrollViewer.CanContentScroll="True"
-                          VirtualizingStackPanel.IsVirtualizing="True"
-                          VirtualizingStackPanel.VirtualizationMode="Recycling"
-                          SelectionChanged="OnFriendSelectionChanged">
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <Setter Property="Background" Value="Transparent"/>
-                            <Setter Property="Padding" Value="0"/>
-                            <Setter Property="Margin" Value="0"/>
-                            <Setter Property="BorderThickness" Value="0"/>
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListViewItem">
-                                        <Border Background="{TemplateBinding Background}"
-                                                BorderThickness="0"
-                                                Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter/>
+                        <!-- 好友列表可滚动 -->
+                        <ListView ItemsSource="{Binding FilteredFriends}"
+                                  SelectionMode="Multiple"
+                                  BorderThickness="0"
+                                  Background="Transparent"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  ScrollViewer.CanContentScroll="True"
+                                  VirtualizingStackPanel.IsVirtualizing="True"
+                                  VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                  SelectionChanged="OnFriendSelectionChanged">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListViewItem">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        BorderThickness="0"
+                                                        Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#C4C4C4"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#d8d7d7"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Height="50">
+                                        <StackPanel Orientation="Horizontal" Margin="10,0">
+                                            <!-- 圆形选择框 - 绑定到 ListViewItem 的 IsSelected 属性 -->
+                                            <Border Width="18" Height="18" 
+                                                    BorderThickness="1" 
+                                                    BorderBrush="#DDDDDD"
+                                                    CornerRadius="9"
+                                                    Background="White"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,10,0">
+                                                <Border Width="12" Height="12" 
+                                                        Background="#07C160"
+                                                        CornerRadius="6"
+                                                        Visibility="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, 
+                                                             Path=IsSelected, 
+                                                             Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                            </Border>
+                                            <!-- 头像 -->
+                                            <Border Width="36" Height="36"   
+                                                    CornerRadius="2"
+                                                    Margin="0,0,10,0">
+                                                <Image Source="{Binding Avatar}"/>
+                                            </Border>
+                                            <!-- 名字 -->
+                                            <TextBlock Text="{Binding Name}"
+                                                     VerticalAlignment="Center"
+                                                     FontSize="14"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </DockPanel>
+                </Grid>
+
+                <!-- 右侧内容 -->
+                <Grid Grid.Column="1" Background="#F5F5F5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- 右侧上部分内容 -->
+                    <DockPanel Grid.Row="0" Margin="5,10,5,0">
+                        <TextBlock Text="已选择的联系人" 
+                                 FontSize="12" 
+                                 Foreground="#666666"
+                                 DockPanel.Dock="Top"
+                                 Margin="0,0,0,5"/>
+                        
+                        <TextBlock Text="{Binding SelectedFriendsNumText}"
+                                 FontSize="12" 
+                                 Foreground="#666666"
+                                 DockPanel.Dock="Top"
+                                 Margin="0,0,0,10"/>
+
+                        <!-- 右侧已选择好友列表 -->
+                        <ItemsControl ItemsSource="{Binding SelectedFriends}"
+                                      BorderThickness="0"
+                                      Background="Transparent">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel IsItemsHost="True" Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Vertical" Margin="10">
+                                        <Border Width="50" Height="50"
+                                                CornerRadius="4"
+                                                Margin="0,0,0,5">
+                                            <Image Source="{Binding Avatar}" Stretch="UniformToFill"/>
                                         </Border>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                            <Style.Triggers>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="#C4C4C4"/>
-                                </Trigger>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#d8d7d7"/>
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ListView.ItemContainerStyle>
-                    <ListView.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Height="50">
-                                <StackPanel Orientation="Horizontal" Margin="10,0">
-                                    <!-- 圆形选择框 - 绑定到 ListViewItem 的 IsSelected 属性 -->
-                                    <Border Width="18" Height="18" 
-                                            BorderThickness="1" 
-                                            BorderBrush="#DDDDDD"
-                                            CornerRadius="9"
-                                            Background="White"
-                                            VerticalAlignment="Center"
-                                            Margin="0,0,10,0">
-                                        <Border Width="12" Height="12" 
-                                                Background="#07C160"
-                                                CornerRadius="6"
-                                                Visibility="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, 
-                                                     Path=IsSelected, 
-                                                     Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                    </Border>
-                                    <!-- 头像 -->
-                                    <Border Width="36" Height="36"   
-                                            CornerRadius="2"
-                                            Margin="0,0,10,0">
-                                        <Image Source="{Binding Avatar}"/>
-                                    </Border>
-                                    <!-- 名字 -->
-                                    <TextBlock Text="{Binding Name}"
-                                             VerticalAlignment="Center"
-                                             FontSize="14"/>
-                                </StackPanel>
-                            </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
-            </DockPanel>
-        </Grid>
+                                        <TextBlock Text="{Binding Name}"
+                                                 VerticalAlignment="Center"
+                                                 HorizontalAlignment="Center"
+                                                 FontSize="12"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                            <ItemsControl.Template>
+                                <ControlTemplate>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ItemsControl.Template>
+                        </ItemsControl>
+                    </DockPanel>
 
-        <!-- 右侧内容 -->
-        <Grid Grid.Column="1" Background="#F5F5F5">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <!-- 右侧上部分内容 -->
-            <DockPanel Grid.Row="0" Margin="5,10,5,0">
-                <TextBlock Text="已选择的联系人" 
-                         FontSize="12" 
-                         Foreground="#666666"
-                         DockPanel.Dock="Top"
-                         Margin="0,0,0,5"/>
-                
-                <TextBlock Text="{Binding SelectedFriendsNumText}"
-                         FontSize="12" 
-                         Foreground="#666666"
-                         DockPanel.Dock="Top"
-                         Margin="0,0,0,10"/>
-
-                <!-- 右侧已选择好友列表 -->
-                <ItemsControl ItemsSource="{Binding SelectedFriends}"
-                              BorderThickness="0"
-                              Background="Transparent">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel IsItemsHost="True" Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Vertical" Margin="10">
-                                <Border Width="50" Height="50"
-                                        CornerRadius="4"
-                                        Margin="0,0,0,5">
-                                    <Image Source="{Binding Avatar}" Stretch="UniformToFill"/>
-                                </Border>
-                                <TextBlock Text="{Binding Name}"
-                                         VerticalAlignment="Center"
-                                         HorizontalAlignment="Center"
-                                         FontSize="12"/>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                    <ItemsControl.Template>
-                        <ControlTemplate>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                <ItemsPresenter/>
-                            </ScrollViewer>
-                        </ControlTemplate>
-                    </ItemsControl.Template>
-                </ItemsControl>
-            </DockPanel>
-
-            <!-- 底部按钮区域 -->
-            <Grid Grid.Row="1" Background="White">
-                <StackPanel Orientation="Horizontal" 
-                          HorizontalAlignment="Right"
-                          Margin="20,15,20,15">
-                    <Button Content="取消"
-                            Width="120" Height="35"
-                            Style="{StaticResource GroupChatCancelButton}"
-                            Margin="0,0,10,0"
-                            Click="Button_Click"/>
-                    <Button Content="完成"
-                            Width="120" Height="35"
-                            Style="{StaticResource GroupChatConfirmButton}"
-                            Command="{Binding CreatedGroupCommand}"/>
-                </StackPanel>
+                    <!-- 底部按钮区域 -->
+                    <Grid Grid.Row="1" Background="White">
+                        <StackPanel Orientation="Horizontal" 
+                                  HorizontalAlignment="Right"
+                                  Margin="20,15,20,15">
+                            <Button Content="取消"
+                                    Width="120" Height="35"
+                                    Style="{StaticResource GroupChatCancelButton}"
+                                    Margin="0,0,10,0"
+                                    Click="Button_Click"/>
+                            <Button Content="完成"
+                                    Width="120" Height="35"
+                                    Style="{StaticResource GroupChatConfirmButton}"
+                                    Command="{Binding CreatedGroupCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
             </Grid>
         </Grid>
-    </Grid>
+    </Border>
 </Window>

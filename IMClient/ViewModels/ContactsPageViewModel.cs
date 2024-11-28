@@ -43,11 +43,23 @@ namespace IMClient.ViewModels
         }
         
         [RelayCommand]
+        private void InitiateGroupChat()
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                var window = new InitiateGroupChatWindow();
+                window.ShowDialog();
+            });
+        }
+
+        [RelayCommand]
         private void AddFriend()
         {
-            // 弹出添加好友窗口
-            AddFriendWindow addFriendWindow = new AddFriendWindow();
-            addFriendWindow.ShowDialog();
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                var window = new AddFriendWindow();
+                window.ShowDialog();
+            });
         }
 
         [RelayCommand]
@@ -232,3 +244,4 @@ namespace IMClient.ViewModels
         }
     }
 }
+

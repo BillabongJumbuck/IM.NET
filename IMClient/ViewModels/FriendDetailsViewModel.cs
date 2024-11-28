@@ -2,7 +2,6 @@
 using CommunityToolkit.Mvvm.Input;
 using IMClient.Model.UI;
 using System.Windows;
-using IMClient.View;
 
 namespace IMClient.ViewModels
 {

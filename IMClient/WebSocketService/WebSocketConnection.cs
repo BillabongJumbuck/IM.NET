@@ -1,5 +1,4 @@
 ﻿using System.Net.WebSockets;
-using IMClient.Model;
 using IMClient.Model.Message;
 using System.Text;
 using System.Text.Json;

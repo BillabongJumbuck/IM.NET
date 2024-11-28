@@ -1,5 +1,4 @@
 ﻿using Microsoft.Data.Sqlite;
-using IMClient.Model;
 using IMClient.Model.Message;
 
 namespace IMClient.Cache.Repositories

@@ -5,6 +5,7 @@
 
 # JetBrains Rider
 *.sln.iml
+IMServer.sln.DotSettings.user
 
 # VS Code files for those working on multiple tools
 .vscode/*

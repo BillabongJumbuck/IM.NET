@@ -1,6 +1,4 @@
-﻿using IMServer.WebSocketServices;
-
-namespace IMServer.Endpoints;
+﻿namespace IMServer.Endpoints;
 
 public static class WSEndpoint
 {

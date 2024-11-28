@@ -1,5 +1,7 @@
 ﻿using IMServer.Models;
 using MongoDB.Driver;
+using System;
+using System.Threading.Tasks;
 
 namespace IMServer.Database
 {
@@ -17,15 +19,19 @@ namespace IMServer.Database
             {
                 var client = new MongoClient(_connectionString);
                 _database = client.GetDatabase(_databaseName);
-                // 同步等待集合创建完成
-                _database.CreateCollectionAsync("Users").GetAwaiter().GetResult();
-                _database.CreateCollectionAsync("Groups").GetAwaiter().GetResult();
-                _database.CreateCollectionAsync("MessageBoxes").GetAwaiter().GetResult();
-                _database.CreateCollectionAsync("PendingRequestBoxes").GetAwaiter().GetResult();
+                
+                // 使用异步方法初始化集合
+                Task.WhenAll(
+                    _database.CreateCollectionAsync("Users"),
+                    _database.CreateCollectionAsync("Groups"), 
+                    _database.CreateCollectionAsync("MessageBoxes"),
+                    _database.CreateCollectionAsync("PendingRequestBoxes")
+                ).GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException("Failed to initialize MongoDB connection", ex);
+                // 添加更详细的错误信息
+                throw new InvalidOperationException($"MongoDB初始化失败: {ex.Message}", ex);
             }
         }
 
@@ -35,24 +41,10 @@ namespace IMServer.Database
             get { return _instance; }
         }
 
-        public IMongoCollection<User> Users
-        {
-            get => _database.GetCollection<User>("Users");
-        }
-
-        public IMongoCollection<Group> Groups
-        {
-            get => _database.GetCollection<Group>("Groups");
-        }
-        
-        public IMongoCollection<MessageBox> MessageBoxes
-        {
-            get => _database.GetCollection<MessageBox>("MessageBoxes");
-        }
-        
-        public IMongoCollection<PendingRequestBox> PendingRequestBoxes
-        {
-            get => _database.GetCollection<PendingRequestBox>("PendingRequestBoxes");
-        }
+        // 简化属性语法
+        public IMongoCollection<User> Users => _database.GetCollection<User>("Users");
+        public IMongoCollection<Group> Groups => _database.GetCollection<Group>("Groups");
+        public IMongoCollection<MessageBox> MessageBoxes => _database.GetCollection<MessageBox>("MessageBoxes");
+        public IMongoCollection<PendingRequestBox> PendingRequestBoxes => _database.GetCollection<PendingRequestBox>("PendingRequestBoxes");
     }
 }

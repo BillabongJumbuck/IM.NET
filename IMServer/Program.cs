@@ -1,6 +1,5 @@
 using IMServer.Database;
 using IMServer.Endpoints;
-using IMServer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,18 +57,12 @@ app.Use(async (context, next) =>
 
 app.UseWebSockets();
 
-// Configure the HTTP request pipeline.
-app.MapGet("/hello", async (HttpContext context) =>
-{
-    context.Response.ContentType = "text/html";
-    context.Response.StatusCode = 200;
-    await context.Response.WriteAsync("<h1>Hello, World!</h1>");
-});
-
 app.MapGroup("/user/auth").MapUserAuthApi();
 app.MapGroup("/user/query").MapUserQueryApi();  
 app.MapGroup("/ws").MapWSEndpoint();
 app.MapGroup("/friend").MapFriendApi();
 app.MapGroup("/message").MapMessageApi();
+app.MapGroup("/group").MapGroupApi();
+
 // Specify the port to listen on port 8080
 app.Run("http://localhost:8080");

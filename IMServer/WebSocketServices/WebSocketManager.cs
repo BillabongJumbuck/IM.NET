@@ -1,6 +1,5 @@
 using System.Net.WebSockets;
 using System.Collections.Concurrent;
-using System.Linq;
 using System.Text;
 using IMServer.WebSocketServices;
 

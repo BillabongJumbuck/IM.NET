@@ -1,4 +1,3 @@
-using IMServer.Models;
 using IMServer.Models.Message;
 using IMServer.Services;
 

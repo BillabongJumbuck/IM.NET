@@ -42,7 +42,6 @@ namespace IMServer.Services
             if (_groupsCollection == null)
                 throw new InvalidOperationException("Database not initialized");
 
-            group.GenerateGroupId();
             await _groupsCollection.InsertOneAsync(group);
             return group;
         }
@@ -96,14 +95,29 @@ namespace IMServer.Services
         }
 
         // 更新群组信息
-        public async Task<bool> UpdateGroupAsync(string groupId, string groupName, string avatar)
+        public async Task<bool> UpdateGroupAsync(string groupId, string? groupName = null, string? avatar = null)
         {
             if (_groupsCollection == null)
                 throw new InvalidOperationException("Database not initialized");
 
-            var update = Builders<Group>.Update
-                .Set(x => x.GroupName, groupName)
-                .Set(x => x.Avatar, avatar);
+            UpdateDefinition<Group> update; 
+            if (groupName != null && avatar != null)
+            {
+                update = Builders<Group>.Update
+                    .Set(x => x.GroupName, groupName)
+                    .Set(x => x.Avatar, avatar);
+            }else if (groupName != null)
+            {
+                update = Builders<Group>.Update
+                    .Set(x => x.GroupName, groupName);
+            }else if (avatar != null)
+            {
+                update = Builders<Group>.Update
+                    .Set(x => x.Avatar, avatar);
+            }else
+            {
+                return false;
+            }
 
             var result = await _groupsCollection.UpdateOneAsync(
                 x => x.GroupId == groupId,

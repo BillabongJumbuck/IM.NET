@@ -1,5 +1,6 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using IMServer.Services;
 
 namespace IMServer.Models
 {
@@ -17,8 +18,11 @@ namespace IMServer.Models
         [BsonElement("avatar")]
         public string Avatar { get; set; } = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/group_default.png";
 
+        [BsonElement("creator")]
+        public string Creator { get; set; } = null!;  // 群主
+        
         [BsonElement("adminId")]
-        public string AdminId { get; set; } = null!;
+        public string[] AdminId { get; set; } = Array.Empty<string>();
 
         [BsonElement("members")]
         public string[] Members { get; set; } = Array.Empty<string>();
@@ -48,7 +52,39 @@ namespace IMServer.Models
         // 检查用户是否是管理员
         public bool IsAdmin(string userId)
         {
-            return AdminId == userId;
+            return AdminId.Contains(userId);
+        }
+
+        // 生成初始群组名称
+        public async Task<bool> GenerateGroupName()
+        {
+            try 
+            {
+                var userService = UserDbService.Instance;
+                var memberNames = new List<string>();
+                
+                // 获取前三个成员的用户名
+                for (int i = 0; i < Math.Min(3, Members.Length); i++)
+                {
+                    var user = await userService.GetUserByUserIdAsync(Members[i]);
+                    if (user != null)
+                    {
+                        memberNames.Add(user.UserName);
+                    }
+                }
+
+                // 如果有超过3个成员，添加"等"字
+                string suffix = Members.Length > 3 ? "等" : "";
+                
+                // 组合成群组名称：用户1、用户2、用户3等
+                GroupName =  string.Join("、", memberNames) + suffix;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"生成群组名称失败: {ex.Message}");
+                return false;
+            }
         }
     }
 }

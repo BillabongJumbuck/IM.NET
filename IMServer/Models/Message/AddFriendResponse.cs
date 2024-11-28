@@ -1,5 +1,4 @@
 using System.Text.Json;
-using MongoDB.Bson.Serialization.Attributes;
 
 namespace IMServer.Models.Message
 {

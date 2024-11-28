@@ -1,5 +1,4 @@
 using System.Text.Json;
-using IMServer.Models;
 using IMServer.Services;
 
 namespace IMServer.Endpoints

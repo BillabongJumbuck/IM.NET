@@ -44,7 +44,7 @@
                         <!-- 发消息按钮 -->
                         <Button Content="发消息"
                                 Height="44"
-                                Background="#07C160"
+                               
                                 Foreground="White"
                                 BorderThickness="0"
                                 Command="{Binding SendMessageCommand}"
@@ -55,9 +55,20 @@
                                     <Setter Property="CornerRadius" Value="5"/>
                                 </Style>
                                 <Style TargetType="Button">
+                                    <Setter Property="Background" Value="#07C160"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    
                                     <Style.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="Red"/>
+                                            <Setter Property="Background" Value="#06B359"/>
                                         </Trigger>
                                     </Style.Triggers>
                                 </Style>
@@ -67,7 +78,6 @@
                         <!-- 删除好友按钮 -->
                         <Button Content="删除好友"
                                 Height="44"
-                                Background="#dddad9"
                                 Foreground="Black"
                                 BorderThickness="0"
                                 Command="{Binding DeleteFriendCommand}"
@@ -75,6 +85,24 @@
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="5"/>
+                                </Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="#DDDAD9"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#C5C4C5"/>
+                                        </Trigger>
+                                    </Style.Triggers>
                                 </Style>
                             </Button.Resources>
                         </Button>

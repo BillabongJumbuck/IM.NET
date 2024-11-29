@@ -1,12 +1,19 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using IMClient.Cache.Repositories;
+using IMClient.Model;
+using IMClient.Model.DataBase;
 using IMClient.Model.UI;
 using System.Collections.ObjectModel;
+using System.Net.Http;
+using System.Windows;
 
 namespace IMClient.ViewModels
 {
     public partial class InitiateGroupChatWindowViewModel : ObservableObject
     {
+        private readonly FriendCacheRepository _friendRepository;
+
         // 好友列表（所有好友）
         [ObservableProperty]
         private ObservableCollection<FriendViewModel> friends = new();
@@ -27,7 +34,8 @@ namespace IMClient.ViewModels
         private ObservableCollection<FriendViewModel> filteredFriends = new();
         public InitiateGroupChatWindowViewModel()
         {
-            LoadFriends();
+            _friendRepository = new FriendCacheRepository();
+            _ = LoadFriendsAsync();
             FilteredFriends = new ObservableCollection<FriendViewModel>(Friends);
 
             SelectedFriends.CollectionChanged += (s, e) =>
@@ -37,18 +45,34 @@ namespace IMClient.ViewModels
         }
 
 
-        private void LoadFriends()
-        { 
-            Friends = new ObservableCollection<FriendViewModel>
+        private async Task LoadFriendsAsync()
+        {
+            try
             {
-                new FriendViewModel { Id = "1", Name = "章敢", Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg", IsFriend = true },
-                new FriendViewModel { Id = "2", Name = "潘先鸣", Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg", IsFriend = true },
-                new FriendViewModel { Id = "3", Name = "王思懿", Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg", IsFriend = true },
-                new FriendViewModel { Id = "4", Name = "闪棋渊", Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg", IsFriend = true },
-                new FriendViewModel { Id = "1", Name = "章敢", Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg", IsFriend = true },
-                new FriendViewModel { Id = "2", Name = "潘先鸣", Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg", IsFriend = true },
-                new FriendViewModel { Id = "5", Name = "郭秀峰", Avatar = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/avatars/20241116/47c3ec5e-67fb-45d5-a17f-04e120524325.jpg", IsFriend = true }
-            };
+                string userId = User.UserId ?? throw new InvalidOperationException("用户ID不能为空");
+
+                // 1. 从数据库加载好友列表
+                var cachedFriends = await _friendRepository.GetCachedFriendsAsync(userId);
+                UpdateFriendsList(cachedFriends);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"加载好友列表失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void UpdateFriendsList(List<FriendDataBase> friends)
+        {
+                Friends.Clear();
+                foreach (var friend in friends)
+                {
+                Friends.Add(new FriendViewModel
+                    {
+                        FriendId = friend.FriendId,
+                        Name = friend.FriendName,
+                        Avatar = friend.FriendAvatar ?? string.Empty,
+                    });
+                }
         }
 
         // TODO:
@@ -98,5 +122,6 @@ namespace IMClient.ViewModels
                 );
             }
         }
+
     }
 }

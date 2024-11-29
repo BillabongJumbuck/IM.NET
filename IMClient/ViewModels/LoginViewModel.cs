@@ -7,6 +7,9 @@ using IMClient.View;
 using IMClient.WebSocketService;
 using IMClient.Config;
 using System.Net.WebSockets;
+using System.Text;
+using System.Text.Json;
+using IMClient.Model.DTO;
 
 namespace IMClient.ViewModels
 {
@@ -23,7 +26,13 @@ namespace IMClient.ViewModels
         [ObservableProperty] private bool hasUserIdError;
 
         [ObservableProperty] private bool hasPasswordError;
-        
+
+        // TODO: 正式版须移除，仅用于测试
+        public LoginViewModel()
+        {
+            LoginUserId = "8415574576";
+            Password = "123456";
+        }
         [RelayCommand]
         private async Task Login()
         {
@@ -101,6 +110,9 @@ namespace IMClient.ViewModels
                             Application.Current.MainWindow = chatWindow;
                         });
 
+                        // 拉取好友列表和群列表
+                        await UpdateFriendsFromServer(userId, client);
+
                         // 拉取离线消息
                         content = new StringContent("{\"UserId\":\"" + LoginUserId + "\"}");
                         content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
@@ -128,6 +140,39 @@ namespace IMClient.ViewModels
             HasPasswordError = false;
             UserIdError = string.Empty;
             PasswordError = string.Empty;
+        }
+
+        private async Task UpdateFriendsFromServer(string userId, HttpClient httpClient)
+        {
+            try
+            {
+                var content = new StringContent(
+                JsonSerializer.Serialize(new { UserId = userId }),
+                    Encoding.UTF8,
+                    "application/json");
+
+                var response = await httpClient.PostAsync(
+                    $"{NetWorkConfig.BaseUrl}/user/query/contacts",
+                    content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    var contactsResponse = JsonSerializer.Deserialize<ContactsResponse>(result);
+
+                    if (contactsResponse?.Code == "0000" && contactsResponse.Data != null)
+                    {
+                        User.FriendList = contactsResponse.Data.Friends;
+                        User.GroupList = contactsResponse.Data.Groups;
+                        
+                        User.UpdatedFromServer();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"更新好友列表失败: {ex.Message}");
+            }
         }
     }
 }

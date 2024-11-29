@@ -1,15 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using IMClient.Cache.Repositories;
 using IMClient.Model.UI;
-using IMClient.View;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Net.Http;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IMClient.ViewModels
 {
@@ -20,9 +11,10 @@ namespace IMClient.ViewModels
 
         [ObservableProperty]
         private FriendViewModel? selectedGroup;
-        public ContactsPageGroupsListViewModel(ObservableCollection<FriendViewModel> groupsList)
+        
+        public ContactsPageGroupsListViewModel()
         {
-            GroupsList = groupsList;
+
         }
     }
 }

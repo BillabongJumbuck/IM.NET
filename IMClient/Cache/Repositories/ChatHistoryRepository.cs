@@ -3,15 +3,14 @@ using IMClient.Model.Message;
 
 namespace IMClient.Cache.Repositories
 {
-    public class ChatHistoryRepository : IDisposable
+    public class ChatHistoryRepository
     {
-        private readonly DbContext _dbContext;
         private readonly SqliteConnection _connection;
 
         public ChatHistoryRepository()
         {
-            _dbContext = new DbContext();
-            _connection = _dbContext.GetConnection();
+            var dbContext = DbContext.Instance;
+            _connection = dbContext.GetConnection();
         }
 
         public async Task SaveChatMessageAsync(string userId, ChatMessage chatMessage)
@@ -59,7 +58,7 @@ namespace IMClient.Cache.Repositories
             command.Parameters.AddWithValue("@limit", limit);
             command.Parameters.AddWithValue("@offset", offset);
 
-            using var reader = await command.ExecuteReaderAsync();
+            await using var reader = await command.ExecuteReaderAsync();
             while (await reader.ReadAsync())
             {
                 messages.Add(new ChatMessage
@@ -83,7 +82,7 @@ namespace IMClient.Cache.Repositories
 
         public async Task SaveChatMessagesAsync(string userId, IEnumerable<ChatMessage> chatMessages)
         {
-            using var transaction = _connection.BeginTransaction();
+            await using var transaction = _connection.BeginTransaction();
             try
             {
                 foreach (var chatMessage in chatMessages)
@@ -97,11 +96,6 @@ namespace IMClient.Cache.Repositories
                 transaction.Rollback();
                 throw;
             }
-        }
-
-        public void Dispose()
-        {
-            _dbContext?.Dispose();
         }
     }
 }

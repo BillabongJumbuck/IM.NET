@@ -1,17 +1,20 @@
+
 using Microsoft.Data.Sqlite;
 using System.IO;
 
 namespace IMClient.Cache
 {
-    public class DbContext : IDisposable
+    public sealed class DbContext : IDisposable
     {
+        private static readonly DbContext _instance = new DbContext();
         private readonly SqliteConnection _connection;
         private static readonly string AppDataPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "IMClient"
         );
 
-        public DbContext()
+        // 私有构造函数，防止外部实例化
+        private DbContext()
         {
             // 确保应用程序数据目录存在
             if (!Directory.Exists(AppDataPath))
@@ -26,6 +29,9 @@ namespace IMClient.Cache
             _connection.Open();
             CreateTables();
         }
+
+        // 公共静态属性，提供对唯一实例的访问
+        public static DbContext Instance => _instance;
 
         private void CreateTables()
         {
@@ -65,7 +71,15 @@ namespace IMClient.Cache
                     UNIQUE (friend_id, user_id)
                 );
 
-                ";
+                CREATE TABLE IF NOT EXISTS group_cache (
+                    user_id TEXT NOT NULL,
+                    group_id TEXT NOT NULL,
+                    group_name TEXT NOT NULL,
+                    group_avatar TEXT,
+                    last_update_time TEXT NOT NULL,
+                    PRIMARY KEY (user_id, group_id)
+                );
+            ";
             command.ExecuteNonQuery();
         }
 

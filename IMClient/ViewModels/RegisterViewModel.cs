@@ -9,6 +9,7 @@ using IMClient.Model;
 using IMClient.View;
 using IMClient.WebSocketService;
 using IMClient.Config;
+using IMClient.Model.DTO;
 
 namespace IMClient.ViewModels
 {
@@ -91,6 +92,8 @@ namespace IMClient.ViewModels
 
                     User.UserId = userId;
                     User.UserName = userName;
+                    User.FriendList = new List<FriendDto>();
+                    User.GroupList = new List<GroupDto>();
                     WebSocketConnection.WebSocketUrl = webSocketUrl;
                     
                     Application.Current.Dispatcher.Invoke(() =>

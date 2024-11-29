@@ -57,6 +57,15 @@ namespace IMServer.Endpoints
                             f.Avatar
                         });
 
+                    var groupInfos = groupList
+                        .Where(g => g.GroupId != null)
+                        .Select(g => new
+                        {
+                            g.GroupId,
+                            g.GroupName,
+                            g.Avatar
+                        });
+
                     return Results.Json(new
                     {
                         Code = "0000",
@@ -64,7 +73,7 @@ namespace IMServer.Endpoints
                         Data = new
                         {
                             Friends = friendInfos,
-                            Groups = groupList.Where(g => g.GroupId != null)
+                            Groups = groupInfos
                         }
                     });
                 }

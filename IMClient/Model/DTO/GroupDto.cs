@@ -2,11 +2,11 @@
 
 namespace IMClient.Model.DTO
 {
-    public class Group
+    public class GroupDto
     {
-        public string GroupId { get; set; } = null!;
+        public string? GroupId { get; set; } = null;
 
-        public string GroupName { get; set; } = null!;
+        public string? GroupName { get; set; } = null;
 
         public string Avatar { get; set; } = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/group_default.png";
 
@@ -15,5 +15,21 @@ namespace IMClient.Model.DTO
         public string[] AdminId { get; set; } = Array.Empty<string>();
 
         public string[] Members { get; set; } = Array.Empty<string>();
+        
+        public override bool Equals(object? obj)
+        {
+            if (obj is GroupDto other)
+            {
+                return GroupId == other.GroupId &&
+                       GroupName == other.GroupName &&
+                       Avatar == other.Avatar;
+            }
+            return false;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(GroupName, GroupId, Avatar);
+        }
     }
 }

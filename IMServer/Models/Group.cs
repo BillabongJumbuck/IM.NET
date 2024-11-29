@@ -16,7 +16,7 @@ namespace IMServer.Models
         public string GroupName { get; set; } = null!;
 
         [BsonElement("avatar")]
-        public string Avatar { get; set; } = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/group_default.png";
+        public string Avatar { get; set; } = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/group-profile-avatar.jpg";
 
         [BsonElement("creator")]
         public string Creator { get; set; } = null!;  // 群主

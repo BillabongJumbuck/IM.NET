@@ -139,5 +139,12 @@ namespace IMServer.Services
             var groups = await groupService.GetGroupsByIdsAsync(user.Groups);
             return groups;
         }
+
+        // 加入群组，在Groups中添加groupId
+        public async Task AddGroupToUserAsync(string userId, string groupId)
+        {
+            var update = Builders<User>.Update.AddToSet(x => x.Groups, groupId);
+            await _usersCollection.UpdateOneAsync(x => x.UserId == userId, update);
+        }
     }
 }

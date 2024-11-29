@@ -9,7 +9,7 @@ namespace IMClient.Cache.Repositories
 
         public ChatRecordRepository()
         {
-            _dbContext = new DbContext();
+            _dbContext = DbContext.Instance;
         }
 
         // 保存聊天记录

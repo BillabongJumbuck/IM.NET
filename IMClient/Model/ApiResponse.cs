@@ -37,4 +37,34 @@ namespace IMClient.Model
         public long Timestamp { get; set; }
         public string CreationTime { get; set; } = "";
     }
+
+    public class GroupApiResponse
+    {
+        [JsonPropertyName("code")]
+        public string Code { get; set; } = "";
+        
+        [JsonPropertyName("message")]
+        public string Message { get; set; } = "";
+        
+        [JsonPropertyName("data")]
+        public Group? Data { get; set; }
+    }
+
+    public class Group
+    {
+        [JsonPropertyName("groupId")]
+        public string GroupId { get; set; } = "";
+
+        [JsonPropertyName("groupName")]
+        public string GroupName { get; set; } = "";
+
+        [JsonPropertyName("creator")]
+        public string Creator { get; set; } = "";
+
+        [JsonPropertyName("adminId")]
+        public string[] AdminId { get; set; } = Array.Empty<string>();
+
+        [JsonPropertyName("members")]
+        public string[] Members { get; set; } = Array.Empty<string>();
+    }
 }

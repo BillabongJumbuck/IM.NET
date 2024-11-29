@@ -2,11 +2,15 @@
 using CommunityToolkit.Mvvm.Input;
 using IMClient.Cache.Repositories;
 using IMClient.Model;
+using IMClient.Model.DTO;
 using IMClient.Model.DataBase;
 using IMClient.Model.UI;
+using IMClient.View;
 using System.Collections.ObjectModel;
 using System.Net.Http;
 using System.Windows;
+using System.Net.Http.Json;
+using IMClient.Config;
 
 namespace IMClient.ViewModels
 {
@@ -34,7 +38,7 @@ namespace IMClient.ViewModels
         private ObservableCollection<FriendViewModel> filteredFriends = new();
         public InitiateGroupChatWindowViewModel()
         {
-            _friendRepository = new FriendCacheRepository();
+            _friendRepository = FriendCacheRepository.Instance;
             _ = LoadFriendsAsync();
             FilteredFriends = new ObservableCollection<FriendViewModel>(Friends);
 
@@ -77,10 +81,51 @@ namespace IMClient.ViewModels
 
         // TODO:
         [RelayCommand]
-        private void CreatedGroup()
+        private async Task CreatedGroupAsync()
         {
+            if (SelectedFriends.Count < 2)
+            {
+                MessageBox.Show("至少需要选择两个好友", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
 
+            try
+            {
+                var group = new GroupDto
+                {
+                    Creator = User.UserId!,
+                    Members = SelectedFriends.Select(f => f.FriendId).ToArray(),
+                };
+                
+                group.AdminId = new string[] { User.UserId! };
+                group.Members = group.Members.Prepend(User.UserId!).ToArray();
+
+                using (var client = new HttpClient())
+                {
+                    var response = await client.PostAsJsonAsync(
+                        $"{NetWorkConfig.BaseUrl}/group/create",
+                        group
+                    );
+
+                    var result = await response.Content.ReadFromJsonAsync<GroupApiResponse>();
+
+                    if (result?.Code == "0000")
+                    {
+                        MessageBox.Show("创建群聊成功", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                        Application.Current.Windows.OfType<InitiateGroupChatWindow>().FirstOrDefault()?.Close();
+                    }
+                    else
+                    {
+                        MessageBox.Show($"创建群聊失败: {result?.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"创建群聊失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
+
         public void AddToSelectedFriends(FriendViewModel friend)
         {
             if (!SelectedFriends.Contains(friend))

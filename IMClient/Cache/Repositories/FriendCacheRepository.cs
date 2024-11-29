@@ -3,16 +3,20 @@ using IMClient.Model.DataBase;
 
 namespace IMClient.Cache.Repositories
 {
-    public class FriendCacheRepository : IDisposable
+    public sealed class FriendCacheRepository
     {
-        private readonly DbContext _dbContext;
+        private static readonly FriendCacheRepository _instance = new();
         private readonly SqliteConnection _connection;
 
-        public FriendCacheRepository()
+        // 私有构造函数，防止外部实例化
+        private FriendCacheRepository()
         {
-            _dbContext = new DbContext();
-            _connection = _dbContext.GetConnection();
+            var dbContext = DbContext.Instance;
+            _connection = dbContext.GetConnection();
         }
+
+        // 公共属性，提供对单例实例的访问
+        public static FriendCacheRepository Instance => _instance;
 
         public async Task CacheFriendAsync(string userId, FriendDataBase friend)
         {
@@ -71,17 +75,12 @@ namespace IMClient.Cache.Repositories
                     UserId = userId,
                     FriendId = reader.GetString(0),
                     FriendName = reader.GetString(1),
-                    FriendAvatar = reader.IsDBNull(2) ? null : reader.GetString(2),
+                    FriendAvatar = reader.GetString(2),
                     LastUpdateTime = DateTime.Parse(reader.GetString(3))
                 });
             }
 
             return friends;
-        }
-
-        public void Dispose()
-        {
-            _dbContext?.Dispose();
         }
     }
 }

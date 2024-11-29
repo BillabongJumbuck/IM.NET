@@ -114,7 +114,7 @@ public partial class ChatPageViewModel : ObservableObject
                     {
                         FriendId = chatMessage.SenderId,
                         Name = chatMessage.SenderName,
-                        Avatar = chatMessage.SenderAvatar,
+                        Avatar = chatMessage.SenderAvatar!,
                         LastMessage = chatMessage.Content,
                         LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm"),
                         UnreadCount = 1
@@ -124,7 +124,7 @@ public partial class ChatPageViewModel : ObservableObject
                     
                 }
 
-                await _chatRecordRepository.SaveChatRecordAsync(chatMessage, friend, User.UserId); // 保存到数据库
+                await _chatRecordRepository.SaveChatRecordAsync(chatMessage, friend, User.UserId!); // 保存到数据库
             }
         });
     }

@@ -20,6 +20,6 @@ namespace IMClient.Model.DTO
         public List<FriendDto> Friends { get; set; } = new();
 
         [JsonPropertyName("groups")]
-        public List<object> Groups { get; set; } = new();
+        public List<GroupDto> Groups { get; set; } = new();
     }
 } 

@@ -4,7 +4,7 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace IMServer.Models.Message
 {
     [BsonDiscriminator(RootClass = true)]
-    [BsonKnownTypes(typeof(ChatMessage), typeof(SystemMessage), typeof(AddFriendRequest), typeof(AddFriendResponse))]
+    [BsonKnownTypes(typeof(ChatMessage))]
     public abstract class BaseMessage
     {
         [BsonId]
@@ -28,7 +28,7 @@ namespace IMServer.Models.Message
         [BsonElement("content")]
         public string Content { get; set; } = null!;
 
-        [BsonElement("isRead")]
+        [BsonElement("IsRead")]
         public bool IsRead { get; set; } = false;
 
         [BsonElement("messageType")]
@@ -38,7 +38,6 @@ namespace IMServer.Models.Message
         [BsonRepresentation(BsonType.DateTime)]
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 
-        // 添加序列化方法
         public virtual string ToJson()
         {
             var messageData = new
@@ -56,13 +55,11 @@ namespace IMServer.Models.Message
             return System.Text.Json.JsonSerializer.Serialize(messageData);
         }
         
-        // 生成消息ID
         public BaseMessage()
         {
             GenerateMessageId();
         }
         
-        // 生成消息ID
         public void GenerateMessageId()
         {
             MessageId = Guid.NewGuid().ToString();

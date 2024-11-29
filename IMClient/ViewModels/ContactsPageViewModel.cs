@@ -19,17 +19,18 @@ namespace IMClient.ViewModels
     public partial class ContactsPageViewModel : ObservableObject
     {
         private readonly FriendCacheRepository _friendRepository;
-        private readonly HttpClient _httpClient;
+        
         private readonly FriendNotificationViewModel _friendNotificationViewModel;
 
         [ObservableProperty]
         private ObservableCollection<FriendViewModel> friendsList = new();
 
         [ObservableProperty]
-        private object? currentView; // 当前视图（用于切换显示的内容）
+        public object? currentView; // 当前视图（用于切换显示的内容）
 
         [ObservableProperty]
-        private FriendViewModel? selectedFriend; // 当前选中的好友
+        private object? friendsOrGroupsList; 
+
 
         [ObservableProperty]
         private string searchContent = string.Empty;
@@ -37,9 +38,9 @@ namespace IMClient.ViewModels
         public ContactsPageViewModel()
         {
             _friendRepository = new FriendCacheRepository();
-            _httpClient = new HttpClient();
             _friendNotificationViewModel = new FriendNotificationViewModel();
-            _ = LoadFriendsAsync();
+
+            ShowFriends();
         }
         
         [RelayCommand]
@@ -66,125 +67,6 @@ namespace IMClient.ViewModels
         public void CheckFriendNotification()
         {
             CurrentView = new FriendNotificationView { DataContext = _friendNotificationViewModel };
-        }
-
-        [RelayCommand]
-        private void ShowFriendDetails()
-        {
-            if (SelectedFriend != null)
-            {
-                var viewModel = new FriendDetailsViewModel(SelectedFriend);
-                CurrentView = new FriendDetailsView { DataContext = viewModel };
-            }
-        }
-
-        private async Task LoadFriendsAsync()
-        {
-            try
-            {
-                string userId = User.UserId ?? throw new InvalidOperationException("用户ID不能为空");
-                
-                // 1. 从数据库加载好友列表
-                var cachedFriends = await _friendRepository.GetCachedFriendsAsync(userId);
-                UpdateUIFriendsList(cachedFriends);
-
-                // 2. 从服务器获取最新好友列表
-                await UpdateFriendsFromServer(userId, cachedFriends);
-            }
-            catch (Exception ex)
-            {
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    MessageBox.Show($"加载好友列表失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                });
-            }
-        }
-
-        private async Task UpdateFriendsFromServer(string userId, List<FriendDataBase> cachedFriends)
-        {
-            try
-            {
-                var content = new StringContent(
-                    JsonSerializer.Serialize(new { UserId = userId }), 
-                    Encoding.UTF8, 
-                    "application/json");
-
-                var response = await _httpClient.PostAsync(
-                    $"{NetWorkConfig.BaseUrl}/user/query/contacts", 
-                    content);
-
-                if (response.IsSuccessStatusCode)
-                {
-                    var result = await response.Content.ReadAsStringAsync();
-                    var contactsResponse = JsonSerializer.Deserialize<ContactsResponse>(result);
-
-                    if (contactsResponse?.Code == "0000" && contactsResponse.Data != null)
-                    {
-                        var serverFriends = contactsResponse.Data.Friends;
-                        var needsUpdate = false;
-
-                        // 比较并更新好友列表
-                        var updatedFriends = new List<FriendDataBase>();
-                        foreach (var serverFriend in serverFriends)
-                        {
-                            var cachedFriend = cachedFriends.FirstOrDefault(f => f.FriendId == serverFriend.UserId);
-                            
-                            if (cachedFriend == null || 
-                                cachedFriend.FriendName != serverFriend.UserName || 
-                                cachedFriend.FriendAvatar != serverFriend.Avatar)
-                            {
-                                needsUpdate = true;
-                                updatedFriends.Add(new FriendDataBase
-                                {
-                                    UserId = userId,
-                                    FriendId = serverFriend.UserId,
-                                    FriendName = serverFriend.UserName,
-                                    FriendAvatar = serverFriend.Avatar,
-                                    LastUpdateTime = DateTime.Now
-                                });
-                            }
-                        }
-
-                        if (needsUpdate)
-                        {
-                            // 更新数据库
-                            await _friendRepository.CacheFriendsAsync(userId, updatedFriends);
-                            
-                            // 更新UI
-                            var allFriends = await _friendRepository.GetCachedFriendsAsync(userId);
-                            UpdateUIFriendsList(allFriends);
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"更新好友列表失败: {ex.Message}");
-            }
-        }
-
-        private void UpdateUIFriendsList(List<FriendDataBase> friends)
-        {
-            Application.Current.Dispatcher.BeginInvoke(() =>
-            {
-                FriendsList.Clear();
-                foreach (var friend in friends)
-                {
-                    FriendsList.Add(new FriendViewModel
-                    {
-                        FriendId = friend.FriendId,
-                        Name = friend.FriendName,
-                        Avatar = friend.FriendAvatar ?? string.Empty,
-                        IsFriend = true,
-                        ButtonText = "已是好友"
-                    });
-                }
-
-                if (FriendsList.Count > 0)
-                {
-                    SelectedFriend = FriendsList[0];
-                }
-            });
         }
 
         public async Task AddFriendAccept(string userId, FriendViewModel friendViewModel)
@@ -215,32 +97,34 @@ namespace IMClient.ViewModels
         }
 
         [RelayCommand]
-        private async Task ShowFriends()
+        private void ShowFriends()
         {
-            try
-            {
-                string userId = User.UserId ?? throw new InvalidOperationException("用户ID不能为空");
+            var friendsListViewModel = new ContactsPageFriendsListViewModel(FriendsList);
 
-                // 1. 从数据库加载好友列表
-                var cachedFriends = await _friendRepository.GetCachedFriendsAsync(userId);
-                UpdateUIFriendsList(cachedFriends);
+            // 订阅事件
+            friendsListViewModel.CurrentViewChanged += HandleCurrentViewChanged;
 
-                // 2. 从服务器获取最新好友列表
-                await UpdateFriendsFromServer(userId, cachedFriends);
-            }
-            catch (Exception ex)
-            {
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    MessageBox.Show($"加载好友列表失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                });
-            }
+            FriendsOrGroupsList = new ContactsPageFriendsList { DataContext = friendsListViewModel };
         }
 
         [RelayCommand]
         private void ShowGroups()
         {
+            //仅测试用
+            ObservableCollection<FriendViewModel> testGroups = new ObservableCollection<FriendViewModel>();
+            testGroups.Add(new FriendViewModel { Avatar = "", FriendId = "", Name = "群聊1" });
+            testGroups.Add(new FriendViewModel { Avatar = "", FriendId = "", Name = "群聊2" });
+            testGroups.Add(new FriendViewModel { Avatar = "", FriendId = "", Name = "群聊3" });
 
+            var groupsListViewModel = new ContactsPageGroupsListViewModel(testGroups);
+
+            FriendsOrGroupsList = new ContactsPageGroupsList { DataContext = groupsListViewModel };
+        }
+
+        // 处理事件
+        private void HandleCurrentViewChanged(object newView)
+        {
+            CurrentView = newView;
         }
     }
 }

@@ -17,13 +17,6 @@ namespace IMClient.View
             InitializeComponent();
         }
 
-        private void ListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if ((sender as ListView)?.SelectedItem is FriendViewModel selectedFriend)
-            {
-                ChatWindowViewModel.Instance.GetContactsViewModel()?.ShowFriendDetailsCommand.Execute(selectedFriend);
-            }
-        }
         
         private void FriendButton_Click(object sender, RoutedEventArgs e)
         {

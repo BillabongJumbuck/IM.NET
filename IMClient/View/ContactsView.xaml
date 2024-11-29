@@ -96,25 +96,27 @@
                             <ContextMenu.Template>
                                 <ControlTemplate TargetType="ContextMenu">
                                     <Border Background="White"
+                                            Width="150"
                                             BorderBrush="#E6E6E6"
-                                            BorderThickness="1"
+                                            BorderThickness="3"
                                             CornerRadius="4"
-                                            Padding="0,4">
+                                            Padding="0,4"
+                                            >
                                         <StackPanel IsItemsHost="True"/>
                                     </Border>
                                 </ControlTemplate>
                             </ContextMenu.Template>
 
-                            <MenuItem Header="发起群聊" 
-                                      Command="{Binding InitiateGroupChatCommand}">
+                            <MenuItem Header="发起群聊"
+                                      Command="{Binding InitiateGroupChatCommand}" Width="200">
                                 <MenuItem.Icon>
                                     <Path Data="M12,5.5A3.5,3.5 0 0,1 15.5,9A3.5,3.5 0 0,1 12,12.5A3.5,3.5 0 0,1 8.5,9A3.5,3.5 0 0,1 12,5.5M5,8C5.56,8 6.08,8.15 6.53,8.42C6.38,9.85 6.8,11.27 7.66,12.38C7.16,13.34 6.16,14 5,14A3,3 0 0,1 2,11A3,3 0 0,1 5,8M19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14C17.84,14 16.84,13.34 16.34,12.38C17.2,11.27 17.62,9.85 17.47,8.42C17.92,8.15 18.44,8 19,8M5.5,18.25C5.5,16.18 8.41,14.5 12,14.5C15.59,14.5 18.5,16.18 18.5,18.25V20H5.5V18.25M0,20V18.5C0,17.11 1.89,15.94 4.45,15.6C3.86,16.28 3.5,17.22 3.5,18.25V20H0M24,20H20.5V18.25C20.5,17.22 20.14,16.28 19.55,15.6C22.11,15.94 24,17.11 24,18.5V20Z"
                                           Fill="#666666"
-                                          Width="16" Height="16"/>
+                                          Width="16" Height="16" Margin="5,0,0,0"/>
                                 </MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="添加好友/群" 
-                                      Command="{Binding AddFriendCommand}">
+                                      Command="{Binding AddFriendCommand}" Width="300">
                                 <MenuItem.Icon>
                                     <Path Data="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm.5-5a.5.5 0 0 0-1 0v1h-1a.5.5 0 0 0 0 1h1v1a.5.5 0 0 0 1 0v-1h1a.5.5 0 0 0 0-1h-1v-1Zm-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
                                 </MenuItem.Icon>
@@ -165,7 +167,7 @@
                                 Style="{StaticResource ContactsPageButton}" Content="好友" Width="90" Margin="-90,0,0,0" Background="Transparent" Foreground="#07c160" FontWeight="Bold" BorderThickness="0" Panel.ZIndex="2"/>
                         <Button x:Name="GroupButton" 
                                 Click="GroupButton_Click" 
-                                
+                                Command="{Binding ShowGroupsCommand}"
                                 Style="{StaticResource ContactsPageButton}" Content="群聊" Width="90" Margin="90,0,0,0" Background="Transparent" Foreground="Gray"  BorderThickness="0" Panel.ZIndex="2"/>
                         <TextBlock x:Name="SlidingTextBlock" Margin="-90,0,0,0" Height="25" Width="100" Background="White" Panel.ZIndex="1"/>
                     </Grid>
@@ -174,62 +176,10 @@
             </Border>
             
             <!--好友列表-->
-            <ScrollViewer Grid.Row="3">
-                <ListView ItemsSource="{Binding FriendsList}" 
-                    SelectedItem="{Binding SelectedFriend}" 
-                    SelectionChanged="ListView_SelectionChanged"
-                    BorderThickness="0" 
-                    Background="Transparent">
-                    <ListView.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Margin="0,5,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <!-- 头像 -->
-                                <Border Width="40" Height="40" CornerRadius="3" Margin="10,0,10,0">
-                                    <Image Source="{Binding Avatar}" Stretch="UniformToFill"/>
-                                </Border>
-
-                                <!-- 名称 -->
-                                <TextBlock Grid.Column="1" Text="{Binding Name}" 
-                                          FontWeight="SemiBold" 
-                                          VerticalAlignment="Center" 
-                                          FontSize="14"/>
-                            </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                            <Setter Property="Background" Value="#ebe8e7"/>
-                            <Setter Property="Height" Value="63"/>
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListViewItem">
-                                        <Border x:Name="Border" 
-                                    Background="{TemplateBinding Background}"
-                                    BorderThickness="0">
-                                            <ContentPresenter/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#dddad9"/>
-                                            </Trigger>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter Property="Background" Value="#C5C4C5"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListView.ItemContainerStyle>
-
-                </ListView>
-            </ScrollViewer>
+            <Grid Grid.Row="3">
+                <ContentControl Content="{Binding FriendsOrGroupsList}"/>
+            </Grid>
+            <!---->
         </Grid>
         <Grid Grid.Row="0" Grid.Column="1">
             <ContentControl Content="{Binding CurrentView}" />

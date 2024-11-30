@@ -35,6 +35,7 @@ namespace IMClient.ViewModels
             _groupsListViewModel = new ContactsPageGroupsListViewModel();
 
             _friendsListViewModel.CurrentViewChanged += HandleCurrentViewChanged;
+            _groupsListViewModel.CurrentViewChanged += HandleCurrentViewChanged;
 
             ShowFriends();
         }
@@ -74,7 +75,7 @@ namespace IMClient.ViewModels
             cachedFriends.Add(new FriendDataBase
             {
                 UserId = userId,
-                FriendId = friendViewModel.FriendId,
+                FriendId = friendViewModel.Id,
                 FriendName = friendViewModel.Name,
                 FriendAvatar = friendViewModel.Avatar,
                 LastUpdateTime = DateTime.Now
@@ -84,7 +85,7 @@ namespace IMClient.ViewModels
             // 更新User
             User.FriendList?.Add(new FriendDto
             {
-                UserId = friendViewModel.FriendId, UserName = friendViewModel.Name, Avatar = friendViewModel.Avatar
+                UserId = friendViewModel.Id, UserName = friendViewModel.Name, Avatar = friendViewModel.Avatar
             });
         }
 
@@ -103,14 +104,6 @@ namespace IMClient.ViewModels
         [RelayCommand]
         private void ShowGroups()
         {
-            //仅测试用
-            ObservableCollection<FriendViewModel> testGroups = new ObservableCollection<FriendViewModel>();
-            testGroups.Add(new FriendViewModel { Avatar = "", FriendId = "", Name = "群聊1" });
-            testGroups.Add(new FriendViewModel { Avatar = "", FriendId = "", Name = "群聊2" });
-            testGroups.Add(new FriendViewModel { Avatar = "", FriendId = "", Name = "群聊3" });
-
-            _groupsListViewModel.GroupsList = testGroups;
-
             FriendsOrGroupsList = new ContactsPageGroupsList { DataContext = _groupsListViewModel };
         }
 

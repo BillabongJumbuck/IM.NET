@@ -82,9 +82,9 @@
 
             <!-- 聊天列表 -->
             <ListView Grid.Row="1" 
-                      ItemsSource="{Binding FilteredFriends}"
-                      SelectedItem="{Binding SelectedFriend}"
-                      Background="Transparent"
+                 ItemsSource="{Binding FilteredParticipants}"
+                SelectedItem="{Binding SelectedParticipant}"
+                Background="Transparent"
                       BorderThickness="0">
                 <ListView.ItemTemplate>
                     <DataTemplate>
@@ -152,7 +152,7 @@
             <Border Background="White" 
                     BorderBrush="#E6E6E6" 
                     BorderThickness="0,0,0,1">
-                <TextBlock Text="{Binding SelectedFriend.Name}"
+                <TextBlock Text="{Binding SelectedParticipant.Name}"
                          FontSize="16"
                          VerticalAlignment="Center"
                          Margin="20,0"/>

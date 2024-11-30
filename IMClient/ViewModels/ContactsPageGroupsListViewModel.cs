@@ -1,20 +1,94 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using IMClient.Cache.Repositories;
+using IMClient.Model;
+using IMClient.Model.DataBase;
 using IMClient.Model.UI;
+using IMClient.View;
 using System.Collections.ObjectModel;
+using System.Net.Http;
+using System.Windows;
 
 namespace IMClient.ViewModels
 {
     public partial class ContactsPageGroupsListViewModel : ObservableObject
     {
         [ObservableProperty]
-        private ObservableCollection<FriendViewModel> groupsList;
+        private ObservableCollection<GroupViewModel> groupsList;
 
         [ObservableProperty]
-        private FriendViewModel? selectedGroup;
-        
+        private GroupViewModel? selectedGroup;
+
+        private readonly GroupCacheRepository _groupRepository;
+
+        public event Action<object>? CurrentViewChanged;
         public ContactsPageGroupsListViewModel()
         {
+            _groupRepository = GroupCacheRepository.Instance;
+            new HttpClient();
+            GroupsList = new ObservableCollection<GroupViewModel>();
 
+            // 监听好友列表更新事件
+            User.OnGroupListUpdated += () =>
+            {
+                _ = LoadGroupsAsync();
+            };
+
+            _ = LoadGroupsAsync();
+        }
+
+        [RelayCommand]
+        private void ShowGroupDetails()
+        {
+            if (SelectedGroup != null)
+            {
+                // 触发事件或逻辑以通知外部显示好友详情视图
+                CurrentViewChanged?.Invoke(new FriendDetailsView
+                {
+                    DataContext = new ParticipantDetailsViewModel(SelectedGroup)
+                });
+            }
+        }
+
+        private async Task LoadGroupsAsync()
+        {
+            try
+            {
+                string userId = User.UserId ?? throw new InvalidOperationException("用户ID不能为空");
+
+                // 从数据库加载好友列表
+                var cachedGroups = await _groupRepository.GetCachedGroupsAsync(userId);
+                UpdateUIGroupsList(cachedGroups);
+            }
+            catch (Exception ex)
+            {
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show($"加载好友列表失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                });
+            }
+        }
+
+        private void UpdateUIGroupsList(List<GroupDataBase> groups)
+        {
+            Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                GroupsList.Clear();
+                foreach (var group in groups)
+                {
+                    GroupsList.Add(new GroupViewModel
+                    {
+                        GroupId=group.GroupId,
+                        Name=group.GroupName,
+                        Avatar=group.GroupAvatar
+                    });
+                }
+
+                if (GroupsList.Count > 0)
+                {
+                    SelectedGroup = GroupsList[0];
+                }
+            });
         }
     }
 }

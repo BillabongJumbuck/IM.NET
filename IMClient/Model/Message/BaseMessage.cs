@@ -19,7 +19,15 @@ namespace IMClient.Model.Message
         // 序列化方法
         public virtual string ToJson()
         {
-            return JsonSerializer.Serialize(this);
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = false,
+                DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+            };
+
+            return JsonSerializer.Serialize(this, this.GetType(), options);
         }
+
     }
 }

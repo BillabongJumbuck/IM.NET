@@ -27,7 +27,7 @@ public class WebSocketConnection
     {
         if (WS == null || WS.State != WebSocketState.Open)
             throw new InvalidOperationException("WebSocket connection is not initialized or is closed.");
-
+        
         try
         {
             string messageJson = message.ToJson();
@@ -62,20 +62,41 @@ public class WebSocketConnection
                     var messageJson = Encoding.UTF8.GetString(receivedData.ToArray());
                     receivedData.Clear();
 
-                    // 首先尝试解析消息类型
-                    var messageType = JsonDocument.Parse(messageJson)
-                        .RootElement.GetProperty("MessageType").GetString();
-
-                    BaseMessage? message = messageType switch
+                    try
                     {
-                        "CHAT" => JsonSerializer.Deserialize<ChatMessage>(messageJson),
-                        "SYSTEM" => JsonSerializer.Deserialize<SystemMessage>(messageJson),
-                        _ => null
-                    };
+                        var jsonDoc = JsonDocument.Parse(messageJson);
+                        var root = jsonDoc.RootElement;
 
-                    if (message != null)
+                        // 获取 MessageType 属性
+                        var messageType = root.GetProperty("MessageType").GetString();
+
+                        BaseMessage? message = null;
+
+                        if (messageType == "CHAT")
+                        {
+                            // 获取 ChatType 属性
+                            var chatType = root.GetProperty("ChatType").GetString();
+
+                            message = chatType switch
+                            {
+                                "private" => JsonSerializer.Deserialize<ChatMessage>(messageJson),
+                                "group" => JsonSerializer.Deserialize<GroupChatMessage>(messageJson),
+                                _ => null
+                            };
+                        }
+                        else if (messageType == "SYSTEM")
+                        {
+                            message = JsonSerializer.Deserialize<SystemMessage>(messageJson);
+                        }
+
+                        if (message != null)
+                        {
+                            OnMessageReceived?.Invoke(message);
+                        }
+                    }
+                    catch (Exception ex)
                     {
-                        OnMessageReceived?.Invoke(message);
+                        Console.WriteLine($"Error parsing message JSON: {ex.Message}");
                     }
                 }
 
@@ -91,6 +112,7 @@ public class WebSocketConnection
             Console.WriteLine($"Error in ReceiveMessage: {ex.Message}");
         }
     }
+
 
     public static void StartReceivingMessages()
     {

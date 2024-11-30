@@ -1,13 +1,18 @@
 
 
+using System.Text.Json.Serialization;
+
 namespace IMClient.Model.DTO
 {
     public class GroupDto
     {
+        [JsonPropertyName("groupId")]
         public string? GroupId { get; set; } = null;
 
+        [JsonPropertyName("groupName")]
         public string? GroupName { get; set; } = null;
 
+        [JsonPropertyName("avatar")]
         public string Avatar { get; set; } = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/group_default.png";
 
         public string Creator { get; set; } = null!;  // 群主

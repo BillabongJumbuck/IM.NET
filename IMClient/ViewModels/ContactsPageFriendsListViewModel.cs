@@ -8,6 +8,7 @@ using IMClient.View;
 using System.Collections.ObjectModel;
 using System.Net.Http;
 using System.Windows;
+using IMClient.ViewModels;
 
 namespace IMClient.ViewModels
 {
@@ -46,7 +47,7 @@ namespace IMClient.ViewModels
                 // 触发事件或逻辑以通知外部显示好友详情视图
                 CurrentViewChanged?.Invoke(new FriendDetailsView
                 {
-                    DataContext = new FriendDetailsViewModel(SelectedFriend)
+                    DataContext = new ParticipantDetailsViewModel(SelectedFriend)
                 });
             }
         }
@@ -79,7 +80,7 @@ namespace IMClient.ViewModels
                 {
                     FriendsList.Add(new FriendViewModel
                     {
-                        FriendId = friend.FriendId,
+                        Id = friend.FriendId,
                         Name = friend.FriendName,
                         Avatar = friend.FriendAvatar ?? string.Empty,
                         IsFriend = true,

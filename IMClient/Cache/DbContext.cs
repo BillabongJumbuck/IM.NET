@@ -6,12 +6,13 @@ namespace IMClient.Cache
 {
     public sealed class DbContext : IDisposable
     {
+        private static readonly string AppDataPath = Path.Combine(
+         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+         "IMClient"
+     );
         private static readonly DbContext _instance = new DbContext();
         private readonly SqliteConnection _connection;
-        private static readonly string AppDataPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "IMClient"
-        );
+     
 
         // 私有构造函数，防止外部实例化
         private DbContext()
@@ -68,6 +69,7 @@ namespace IMClient.Cache
                     last_message TEXT,
                     last_message_time TEXT,
                     user_id TEXT NOT NULL,
+                    type TEXT NOT NULL DEFAULT 'friend',
                     UNIQUE (friend_id, user_id)
                 );
 
@@ -79,6 +81,23 @@ namespace IMClient.Cache
                     last_update_time TEXT NOT NULL,
                     PRIMARY KEY (user_id, group_id)
                 );
+
+            CREATE TABLE IF NOT EXISTS group_chat_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id TEXT NOT NULL,     
+                    group_id TEXT NOT NULL,    
+                    chat_type TEXT NOT NULL,     
+                    content_type TEXT NOT NULL, 
+                    sender_id TEXT NOT NULL,
+                    sender_name TEXT NOT NULL,
+                    sender_avatar TEXT,
+                    group_avatar TEXT,
+                    content TEXT NOT NULL,
+                    is_read INTEGER NOT NULL,
+                    timestamp TEXT NOT NULL,
+                    is_sent_by_user INTEGER NOT NULL
+                );
+
             ";
             command.ExecuteNonQuery();
         }

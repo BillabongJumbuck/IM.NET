@@ -20,6 +20,8 @@ namespace IMClient.Cache.Repositories
 
         public async Task CacheFriendAsync(string userId, FriendDataBase friend)
         {
+            await EnsureConnectionOpenAsync(); // 确保连接已打开
+
             var command = _connection.CreateCommand();
             command.CommandText = @"
                 INSERT INTO friend_cache (user_id, friend_id, friend_name, friend_avatar, last_update_time)
@@ -41,24 +43,28 @@ namespace IMClient.Cache.Repositories
 
         public async Task CacheFriendsAsync(string userId, IEnumerable<FriendDataBase> friends)
         {
-            using var transaction = _connection.BeginTransaction();
+            await EnsureConnectionOpenAsync(); // 确保连接已打开
+
+            using var transaction = await _connection.BeginTransactionAsync();
             try
             {
                 foreach (var friend in friends)
                 {
                     await CacheFriendAsync(userId, friend);
                 }
-                transaction.Commit();
+                await transaction.CommitAsync();
             }
             catch
             {
-                transaction.Rollback();
+                await transaction.RollbackAsync();
                 throw;
             }
         }
 
         public async Task<List<FriendDataBase>> GetCachedFriendsAsync(string userId)
         {
+            await EnsureConnectionOpenAsync(); // 确保连接已打开
+
             var friends = new List<FriendDataBase>();
             var command = _connection.CreateCommand();
             command.CommandText = @"
@@ -81,6 +87,15 @@ namespace IMClient.Cache.Repositories
             }
 
             return friends;
+        }
+
+        // 确保数据库连接已打开
+        private async Task EnsureConnectionOpenAsync()
+        {
+            if (_connection.State != System.Data.ConnectionState.Open)
+            {
+                await _connection.OpenAsync();
+            }
         }
     }
 }

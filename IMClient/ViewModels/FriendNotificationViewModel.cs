@@ -63,7 +63,7 @@ namespace IMClient.ViewModels
                                 User.UserId ?? throw new InvalidOperationException(),
                                 new FriendViewModel
                                 {
-                                    FriendId = notification.SenderId ??
+                                    Id = notification.SenderId ??
                                                throw new InvalidOperationException("SenderId为空"),
                                     Name = notification.Name ?? throw new InvalidOperationException("Name为空"),
                                     Avatar = notification.Avatar ?? throw new InvalidOperationException("Avatar为空"),
@@ -119,7 +119,7 @@ namespace IMClient.ViewModels
                         ChatWindowViewModel.Instance.GetContactsViewModel()?.AddFriendAccept(User.UserId,
                             new FriendViewModel
                             {
-                                FriendId = notification.SenderId,
+                                Id = notification.SenderId,
                                 Name = notification.Name ?? throw new InvalidOperationException("Name为空"),
                                 Avatar = notification.Avatar ?? throw new InvalidOperationException("Avatar为空"),
                                 IsFriend = true

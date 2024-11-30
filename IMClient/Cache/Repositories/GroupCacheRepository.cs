@@ -8,7 +8,7 @@ namespace IMClient.Cache.Repositories
     public sealed class GroupCacheRepository
     {
         private static readonly GroupCacheRepository _instance = new();
-        
+
         private readonly DbContext _dbContext;
         private readonly SqliteConnection _connection;
 
@@ -18,12 +18,14 @@ namespace IMClient.Cache.Repositories
             _dbContext = DbContext.Instance;
             _connection = _dbContext.GetConnection();
         }
-        
+
         // 公共属性，提供对单例实例的访问
         public static GroupCacheRepository Instance => _instance;
 
         public async Task CacheGroupAsync(string userId, GroupDataBase group)
         {
+            await EnsureConnectionOpenAsync(); // 确保连接已打开
+
             var command = _connection.CreateCommand();
             command.CommandText = @"
                 INSERT INTO group_cache (user_id, group_id, group_name, group_avatar, last_update_time)
@@ -45,24 +47,28 @@ namespace IMClient.Cache.Repositories
 
         public async Task CacheGroupsAsync(string userId, IEnumerable<GroupDataBase> groups)
         {
-            using var transaction = _connection.BeginTransaction();
+            await EnsureConnectionOpenAsync(); // 确保连接已打开
+
+            using var transaction = await _connection.BeginTransactionAsync();
             try
             {
                 foreach (var group in groups)
                 {
                     await CacheGroupAsync(userId, group);
                 }
-                transaction.Commit();
+                await transaction.CommitAsync();
             }
             catch
             {
-                transaction.Rollback();
+                await transaction.RollbackAsync();
                 throw;
             }
         }
 
         public async Task<List<GroupDataBase>> GetCachedGroupsAsync(string userId)
         {
+            await EnsureConnectionOpenAsync(); // 确保连接已打开
+
             var groups = new List<GroupDataBase>();
             var command = _connection.CreateCommand();
             command.CommandText = @"
@@ -85,6 +91,15 @@ namespace IMClient.Cache.Repositories
             }
 
             return groups;
+        }
+
+        // 确保数据库连接已打开
+        private async Task EnsureConnectionOpenAsync()
+        {
+            if (_connection.State != System.Data.ConnectionState.Open)
+            {
+                await _connection.OpenAsync();
+            }
         }
     }
 }

@@ -72,7 +72,7 @@ namespace IMClient.ViewModels
                 {
                 Friends.Add(new FriendViewModel
                     {
-                        FriendId = friend.FriendId,
+                        Id = friend.FriendId,
                         Name = friend.FriendName,
                         Avatar = friend.FriendAvatar ?? string.Empty,
                     });
@@ -94,7 +94,7 @@ namespace IMClient.ViewModels
                 var group = new GroupDto
                 {
                     Creator = User.UserId!,
-                    Members = SelectedFriends.Select(f => f.FriendId).ToArray(),
+                    Members = SelectedFriends.Select(f => f.Id).ToArray(),
                 };
                 
                 group.AdminId = new string[] { User.UserId! };

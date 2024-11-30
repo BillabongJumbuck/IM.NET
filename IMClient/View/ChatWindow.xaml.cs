@@ -19,13 +19,13 @@ namespace IMClient.View
         {
             if (e.ButtonState == MouseButtonState.Pressed)
             {
-                this.DragMove(); // 拖动窗口
+                DragMove(); // 拖动窗口
             }
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            Close();
         }
     }
 }

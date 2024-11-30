@@ -1,15 +1,17 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using System.Net.Http;
-using System.Windows;
-using IMClient.Model;
-using IMClient.View;
-using IMClient.WebSocketService;
-using IMClient.Config;
+﻿using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using IMClient.Config;
+using IMClient.Model;
 using IMClient.Model.DTO;
+using IMClient.View;
+using IMClient.WebSocketService;
+using Newtonsoft.Json.Linq;
 
 namespace IMClient.ViewModels
 {
@@ -61,14 +63,14 @@ namespace IMClient.ViewModels
                 {
                     var content =
                         new StringContent("{\"UserId\":\"" + LoginUserId + "\",\"Password\":\"" + Password + "\"}");
-                    content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+                    content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
                     var response = await client.PostAsync($"{NetWorkConfig.BaseUrl}/user/auth/login", content);
                     if (response.IsSuccessStatusCode)
                     {
                         var json = await response.Content.ReadAsStringAsync();
 
                         // 解析 JSON
-                        var jsonObject = Newtonsoft.Json.Linq.JObject.Parse(json);
+                        var jsonObject = JObject.Parse(json);
 
                         string userId = jsonObject["data"]?["userId"]?.ToString() ?? String.Empty;
                         string userName = jsonObject["data"]?["userName"]?.ToString() ?? String.Empty;
@@ -115,16 +117,16 @@ namespace IMClient.ViewModels
 
                         // 拉取离线消息
                         content = new StringContent("{\"UserId\":\"" + LoginUserId + "\"}");
-                        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+                        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
                         response = await client.PostAsync($"{NetWorkConfig.BaseUrl}/message/unread", content);
                         // 解析 JSON
                         json = await response.Content.ReadAsStringAsync();
                         if (response.IsSuccessStatusCode)
                         {
                             return;
-                        } else {
-                            throw new Exception("拉取离线消息失败！");
                         }
+
+                        throw new Exception("拉取离线消息失败！");
                     }
                 }
                 catch (Exception ex)

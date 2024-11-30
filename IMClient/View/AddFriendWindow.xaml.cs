@@ -17,14 +17,14 @@ namespace IMClient.View
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            Close();
         }
 
         private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState == MouseButtonState.Pressed)
             {
-                this.DragMove(); // 拖动窗口
+                DragMove(); // 拖动窗口
             }
         }
     }

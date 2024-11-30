@@ -1,7 +1,7 @@
 ﻿using System.Net.WebSockets;
-using IMClient.Model.Message;
 using System.Text;
 using System.Text.Json;
+using IMClient.Model.Message;
 
 namespace IMClient.WebSocketService;
 
@@ -10,7 +10,7 @@ public class WebSocketConnection
     public static string? WebSocketUrl { get; set; }
     public static ClientWebSocket? WS { get; set; }
 
-    private static bool _isReceivingMessages = false;
+    private static bool _isReceivingMessages;
 
     public static event Action<BaseMessage>? OnMessageReceived;
 

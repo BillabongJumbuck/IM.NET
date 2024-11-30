@@ -1,13 +1,12 @@
-﻿using System.Collections.ObjectModel;
-using System.Windows;
+﻿using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using IMClient.View;
-using IMClient.Model.UI;
 using IMClient.Cache.Repositories;
 using IMClient.Model;
 using IMClient.Model.DataBase;
 using IMClient.Model.DTO;
+using IMClient.Model.UI;
+using IMClient.View;
 
 namespace IMClient.ViewModels
 {

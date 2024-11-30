@@ -1,16 +1,16 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.Cache.Repositories;
+using IMClient.Config;
 using IMClient.Model;
-using IMClient.Model.DTO;
 using IMClient.Model.DataBase;
+using IMClient.Model.DTO;
 using IMClient.Model.UI;
 using IMClient.View;
-using System.Collections.ObjectModel;
-using System.Net.Http;
-using System.Windows;
-using System.Net.Http.Json;
-using IMClient.Config;
 
 namespace IMClient.ViewModels
 {
@@ -19,33 +19,27 @@ namespace IMClient.ViewModels
         private readonly FriendCacheRepository _friendRepository;
 
         // 好友列表（所有好友）
-        [ObservableProperty]
-        private ObservableCollection<FriendViewModel> friends = new();
+        [ObservableProperty] private ObservableCollection<FriendViewModel> friends = new();
 
         // 已选中的好友列表
-        [ObservableProperty]
-        private ObservableCollection<FriendViewModel> selectedFriends = new();
+        [ObservableProperty] private ObservableCollection<FriendViewModel> selectedFriends = new();
 
         // 搜索关键字
-        [ObservableProperty]
-        private string ? searchText;
+        [ObservableProperty] private string? searchText;
 
 
         public string SelectedFriendsNumText => $"已添加 {SelectedFriends.Count} 个好友";
 
         // 过滤后的好友列表
-        [ObservableProperty]
-        private ObservableCollection<FriendViewModel> filteredFriends = new();
+        [ObservableProperty] private ObservableCollection<FriendViewModel> filteredFriends = new();
+
         public InitiateGroupChatWindowViewModel()
         {
             _friendRepository = FriendCacheRepository.Instance;
             _ = LoadFriendsAsync();
             FilteredFriends = new ObservableCollection<FriendViewModel>(Friends);
 
-            SelectedFriends.CollectionChanged += (s, e) =>
-            {
-                OnPropertyChanged(nameof(SelectedFriendsNumText));
-            };
+            SelectedFriends.CollectionChanged += (s, e) => { OnPropertyChanged(nameof(SelectedFriendsNumText)); };
         }
 
 
@@ -67,16 +61,16 @@ namespace IMClient.ViewModels
 
         private void UpdateFriendsList(List<FriendDataBase> friends)
         {
-                Friends.Clear();
-                foreach (var friend in friends)
-                {
+            Friends.Clear();
+            foreach (var friend in friends)
+            {
                 Friends.Add(new FriendViewModel
-                    {
-                        Id = friend.FriendId,
-                        Name = friend.FriendName,
-                        Avatar = friend.FriendAvatar ?? string.Empty,
-                    });
-                }
+                {
+                    Id = friend.FriendId,
+                    Name = friend.FriendName,
+                    Avatar = friend.FriendAvatar ?? string.Empty,
+                });
+            }
         }
 
         // TODO:
@@ -96,9 +90,9 @@ namespace IMClient.ViewModels
                     Creator = User.UserId!,
                     Members = SelectedFriends.Select(f => f.Id).ToArray(),
                 };
-                
-                group.AdminId = new string[] { User.UserId! };
-                group.Members = group.Members.Prepend(User.UserId!).ToArray();
+
+                group.AdminId = [User.UserId];
+                group.Members = group.Members.Prepend(User.UserId).ToArray();
 
                 using (var client = new HttpClient())
                 {
@@ -167,6 +161,5 @@ namespace IMClient.ViewModels
                 );
             }
         }
-
     }
 }

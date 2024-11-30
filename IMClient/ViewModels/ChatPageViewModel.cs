@@ -1,12 +1,14 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.Cache.Repositories;
+using IMClient.Model;
 using IMClient.Model.Message;
 using IMClient.Model.UI;
-using IMClient.Model;
 using IMClient.WebSocketService;
-using IMClient;
-using System.Collections.ObjectModel;
+
+namespace IMClient.ViewModels;
 
 public partial class ChatPageViewModel : ObservableObject
 {
@@ -31,9 +33,7 @@ public partial class ChatPageViewModel : ObservableObject
     private readonly ChatHistoryRepository _chatHistoryRepository;
     private readonly ChatRecordRepository _chatRecordRepository;
 
-    private int _currentOffset = 0;
     private const int PageSize = 30;
-    private bool _hasMoreMessages = true;
 
     public ChatPageViewModel()
     {
@@ -57,9 +57,6 @@ public partial class ChatPageViewModel : ObservableObject
     private async void UpdateSelectedParticipant(ChatParticipantViewModel participant)
     {
         SelectedParticipant = participant;
-
-        _currentOffset = 0;
-        _hasMoreMessages = true;
 
         if (participant is FriendViewModel friend)
         {
@@ -87,12 +84,7 @@ public partial class ChatPageViewModel : ObservableObject
 
         // 清空未读消息计数
         participant.UnreadCount = 0;
-
-        // 更新偏移量
-        _currentOffset += ChatHistory.Count;
-
-        // 检查是否还有更多消息
-        _hasMoreMessages = ChatHistory.Count == PageSize;
+        
     }
 
     [RelayCommand]
@@ -108,7 +100,7 @@ public partial class ChatPageViewModel : ObservableObject
         {
             chatMessage = new ChatMessage
             {
-                SenderId = User.UserId ?? string.Empty,
+                SenderId = User.UserId,
                 SenderName = User.UserName ?? string.Empty,
                 SenderAvatar = User.UserAvatar ?? string.Empty,
                 Content = NewMessage,
@@ -120,7 +112,7 @@ public partial class ChatPageViewModel : ObservableObject
             };
             ChatHistory.Add(chatMessage);
 
-            await _chatHistoryRepository.SaveChatMessageAsync(User.UserId ?? string.Empty, chatMessage);
+            await _chatHistoryRepository.SaveChatMessageAsync(User.UserId, chatMessage);
 
             friend.LastMessage = NewMessage;
             friend.LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm");
@@ -132,7 +124,7 @@ public partial class ChatPageViewModel : ObservableObject
         {
             GroupChatMessage groupMessage = new GroupChatMessage
             {
-                SenderId = User.UserId ?? string.Empty,
+                SenderId = User.UserId,
                 SenderName = User.UserName ?? string.Empty,
                 SenderAvatar = User.UserAvatar ?? string.Empty,
                 Content = NewMessage,
@@ -141,16 +133,16 @@ public partial class ChatPageViewModel : ObservableObject
                 Timestamp = DateTime.UtcNow,
                 IsSentByUser = true,
                 GroupId = group.GroupId,
-                GroupAvatar = group.Avatar ?? string.Empty,
+                GroupAvatar = group.Avatar,
             };
             ChatHistory.Add(groupMessage);
 
-            await _chatHistoryRepository.SaveGroupChatMessageAsync(User.UserId ?? string.Empty, groupMessage);
+            await _chatHistoryRepository.SaveGroupChatMessageAsync(User.UserId, groupMessage);
             group.LastMessage = NewMessage;
             group.LastMessageTime = groupMessage.Timestamp.ToLocalTime().ToString("HH:mm");
             await WebSocketConnection.SendMessage(groupMessage);
 
-            await _chatRecordRepository.SaveChatRecordAsync(groupMessage, SelectedParticipant, User.UserId ?? string.Empty);
+            await _chatRecordRepository.SaveChatRecordAsync(groupMessage, SelectedParticipant, User.UserId);
         }
         else
         {
@@ -200,7 +192,7 @@ public partial class ChatPageViewModel : ObservableObject
 
     private void OnMessageReceived(BaseMessage message)
     {
-        App.Current.Dispatcher.BeginInvoke(async () =>
+        Application.Current.Dispatcher.BeginInvoke(async () =>
         {
             if (message is ChatMessage chatMessage)
             {
@@ -215,7 +207,7 @@ public partial class ChatPageViewModel : ObservableObject
                 {
                     groupId = groupChatMessage.GroupId;
                     groupAvatar= groupChatMessage.GroupAvatar;
-                    await _chatHistoryRepository.SaveGroupChatMessageAsync(User.UserId ?? string.Empty, groupChatMessage);
+                    await _chatHistoryRepository.SaveGroupChatMessageAsync(User.UserId, groupChatMessage);
                 }
 
                 if (isPrivateChat)
@@ -232,7 +224,7 @@ public partial class ChatPageViewModel : ObservableObject
 
                 if (participant != null)
                 {
-                    if(selectedParticipant==participant)
+                    if(SelectedParticipant == participant)
                     {
                         ChatHistory.Add(chatMessage);
                     }
@@ -274,8 +266,8 @@ public partial class ChatPageViewModel : ObservableObject
                     {
                         var group = new GroupViewModel
                         {
-                            GroupId = groupId,
-                            Avatar= groupAvatar,
+                            GroupId = groupId!,
+                            Avatar= groupAvatar!,
                             Name = chatMessage.SenderName,
                             LastMessage = chatMessage.Content,
                             LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm"),

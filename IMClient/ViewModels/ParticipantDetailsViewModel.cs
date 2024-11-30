@@ -1,7 +1,7 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.Model.UI;
-using System.Windows;
 
 namespace IMClient.ViewModels
 {
@@ -17,7 +17,7 @@ namespace IMClient.ViewModels
         private string participantId = string.Empty;
 
         [ObservableProperty]
-        private bool isGroup = false; // 是否为群聊
+        private bool isGroup; // 是否为群聊
 
         private readonly ChatParticipantViewModel _participant;
 

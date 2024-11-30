@@ -1,6 +1,6 @@
-﻿using IMClient.Model.UI;
+﻿using System.Windows.Controls;
+using IMClient.Model.UI;
 using IMClient.ViewModels;
-using System.Windows.Controls;
 
 namespace IMClient.View
 {

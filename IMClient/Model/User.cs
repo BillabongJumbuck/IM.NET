@@ -29,7 +29,7 @@ namespace IMClient.Model
 
             if (!AreSetsEqual(FriendList!, friendList))
             {
-                List<FriendDataBase> newFriendList = new List<FriendDataBase>(FriendList.Select(f =>
+                List<FriendDataBase> newFriendList = new List<FriendDataBase>(FriendList!.Select(f =>
                     new FriendDataBase
                     {
                         UserId = UserId!, FriendId = f.UserId, FriendName = f.UserName, FriendAvatar = f.Avatar!,
@@ -48,10 +48,10 @@ namespace IMClient.Model
             
             if (!AreSetsEqual(GroupList!, groupList))
             {
-                List<GroupDataBase> newGroupList = new List<GroupDataBase>(GroupList.Select(g =>
+                List<GroupDataBase> newGroupList = new List<GroupDataBase>(GroupList!.Select(g =>
                     new GroupDataBase
                     {
-                        UserId = UserId!, GroupId = g.GroupId, GroupName = g.GroupName, GroupAvatar = g.Avatar!,
+                        UserId = UserId!, GroupId = g.GroupId!, GroupName = g.GroupName!, GroupAvatar = g.Avatar!,
                         LastUpdateTime = DateTime.Now
                     }));
                 

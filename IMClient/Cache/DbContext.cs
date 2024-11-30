@@ -1,18 +1,18 @@
-
-using Microsoft.Data.Sqlite;
 using System.IO;
+using Microsoft.Data.Sqlite;
 
 namespace IMClient.Cache
 {
     public sealed class DbContext : IDisposable
     {
         private static readonly string AppDataPath = Path.Combine(
-         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-         "IMClient"
-     );
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "IMClient"
+        );
+
         private static readonly DbContext _instance = new DbContext();
         private readonly SqliteConnection _connection;
-     
+
 
         // 私有构造函数，防止外部实例化
         private DbContext()
@@ -25,7 +25,7 @@ namespace IMClient.Cache
 
             string dbPath = Path.Combine(AppDataPath, "imclient.db");
             string connectionString = $"Data Source={dbPath}";
-            
+
             _connection = new SqliteConnection(connectionString);
             _connection.Open();
             CreateTables();

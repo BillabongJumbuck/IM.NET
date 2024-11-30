@@ -1,6 +1,6 @@
 ﻿using System.Windows;
-using IMClient.ViewModels;
 using System.Windows.Input;
+using IMClient.ViewModels;
 
 namespace IMClient.View
 {
@@ -29,20 +29,20 @@ namespace IMClient.View
         {
             LoginWindow loginWindow = new LoginWindow();
             loginWindow.Show();
-            this.Close();
+            Close();
         }
 
-        private void Border_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState == MouseButtonState.Pressed)
             {
-                this.DragMove(); // 拖动窗口
+                DragMove(); // 拖动窗口
             }
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            Close();
         }
     }
 }

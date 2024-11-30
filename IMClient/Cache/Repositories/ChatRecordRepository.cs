@@ -1,8 +1,8 @@
-﻿using IMClient.Model.UI;
-using IMClient.Model.Message;
-using IMClient.Model;
+﻿using System.Data;
 using System.Data.Common;
-using System.Data;
+using IMClient.Model;
+using IMClient.Model.Message;
+using IMClient.Model.UI;
 
 namespace IMClient.Cache.Repositories
 {

@@ -27,7 +27,7 @@ namespace IMClient.View
                 EasingFunction = new QuadraticEase() // 使用平滑效果
             };
 
-            SlidingTextBlock.BeginAnimation(TextBlock.MarginProperty, animation);
+            SlidingTextBlock.BeginAnimation(MarginProperty, animation);
 
             // 更新按钮状态
             FriendButton.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#07c160"));
@@ -48,7 +48,7 @@ namespace IMClient.View
                 EasingFunction = new QuadraticEase() // 使用平滑效果
             };
 
-            SlidingTextBlock.BeginAnimation(TextBlock.MarginProperty, animation);
+            SlidingTextBlock.BeginAnimation(MarginProperty, animation);
 
             // 更新按钮状态
             GroupButton.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#07c160"));

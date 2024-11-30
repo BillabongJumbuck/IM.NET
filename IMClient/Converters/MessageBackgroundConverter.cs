@@ -2,7 +2,6 @@
 using System.Windows.Data;
 using System.Windows.Media;
 
-
 namespace IMClient.Converters
 {
     public class MessageBackgroundConverter : IValueConverter

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace IMClient.Model.Message
 {
@@ -22,11 +23,11 @@ namespace IMClient.Model.Message
             var options = new JsonSerializerOptions
             {
                 WriteIndented = false,
-                DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
-                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                Converters = { new JsonStringEnumConverter() }
             };
 
-            return JsonSerializer.Serialize(this, this.GetType(), options);
+            return JsonSerializer.Serialize(this, GetType(), options);
         }
 
     }

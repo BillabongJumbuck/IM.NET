@@ -1,15 +1,18 @@
+using System.IO;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
-using System.Windows.Media.Imaging;
-using System.Windows;
-using System.Net.Http;
-using System.IO;
+using IMClient.Config;
 using IMClient.Model;
+using IMClient.Model.DTO;
 using IMClient.View;
 using IMClient.WebSocketService;
-using IMClient.Config;
-using IMClient.Model.DTO;
+using Microsoft.Win32;
+using Newtonsoft.Json.Linq;
 
 namespace IMClient.ViewModels
 {
@@ -69,7 +72,7 @@ namespace IMClient.ViewModels
                     var avatarBytes = await File.ReadAllBytesAsync(AvatarPath);
                     var avatarContent = new ByteArrayContent(avatarBytes);
                     avatarContent.Headers.ContentType =
-                        new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
+                        new MediaTypeHeaderValue("image/jpeg");
                     formData.Add(avatarContent, "Avatar", Path.GetFileName(AvatarPath));
                 }
 
@@ -80,7 +83,7 @@ namespace IMClient.ViewModels
                     var json = await response.Content.ReadAsStringAsync();
 
                     // 解析 JSON
-                    var jsonObject = Newtonsoft.Json.Linq.JObject.Parse(json);
+                    var jsonObject = JObject.Parse(json);
                     
                     string userId = jsonObject["data"]?["userId"]?.ToString() ?? String.Empty;
                     string userName = jsonObject["data"]?["userName"]?.ToString() ?? String.Empty;
@@ -148,7 +151,7 @@ namespace IMClient.ViewModels
                 HasPasswordError = true;
                 isValid = false;
             }
-            else if (!System.Text.RegularExpressions.Regex.IsMatch(Password, @"^[a-zA-Z0-9_]+$"))
+            else if (!Regex.IsMatch(Password, @"^[a-zA-Z0-9_]+$"))
             {
                 PasswordError = "密码只能包含字母、数字和下划线";
                 HasPasswordError = true;

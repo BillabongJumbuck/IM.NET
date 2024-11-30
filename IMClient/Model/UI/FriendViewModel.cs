@@ -1,6 +1,4 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using System.Collections.ObjectModel;
-using IMClient.Model.Message;
 
 namespace IMClient.Model.UI
 {

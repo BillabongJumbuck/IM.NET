@@ -1,15 +1,15 @@
 ﻿using System.Collections.ObjectModel;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using IMClient.Model;
-using IMClient.WebSocketService;
-using System.Net.Http;
-using System.Net.Http.Json;
 using IMClient.Config;
+using IMClient.Model;
 using IMClient.Model.DTO;
-using IMClient.Model.UI;
 using IMClient.Model.Message;
+using IMClient.Model.UI;
+using IMClient.WebSocketService;
 
 namespace IMClient.ViewModels
 {

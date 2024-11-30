@@ -1,7 +1,6 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using System.Data;
 using IMClient.Model.Message;
-using IMClient.Model;
-using System.Data;
+using Microsoft.Data.Sqlite;
 
 namespace IMClient.Cache.Repositories
 {
@@ -196,7 +195,7 @@ namespace IMClient.Cache.Repositories
             return new GroupChatMessage
             {
                 GroupId = reader.GetString(0),
-                GroupAvatar = reader.IsDBNull(1) ? null : reader.GetString(1),
+                GroupAvatar = (reader.IsDBNull(1) ? null : reader.GetString(1))!,
                 ChatType = reader.GetString(2),
                 ContentType = reader.GetString(3),
                 SenderId = reader.GetString(4),

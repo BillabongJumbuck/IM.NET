@@ -1,9 +1,11 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Net.Http;
 using System.Text;
 using System.Text.Json;
-using System.Net.Http;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using IMClient.Config;
 using IMClient.Model;
 using IMClient.Model.UI;
@@ -22,7 +24,7 @@ namespace IMClient.ViewModels
 
         [ObservableProperty] private string errorMessage = string.Empty;
 
-        [ObservableProperty] private bool hasError = false;
+        [ObservableProperty] private bool hasError;
 
         public AddFriendWindowViewModel()
         {
@@ -30,20 +32,20 @@ namespace IMClient.ViewModels
             {
                 BaseAddress = new Uri(NetWorkConfig.BaseUrl)
             };
-            this.PropertyChanged += AddFriendWindowViewModel_PropertyChanged;
+            PropertyChanged += AddFriendWindowViewModel_PropertyChanged;
         }
 
         private async void AddFriendWindowViewModel_PropertyChanged(object? sender,
-            System.ComponentModel.PropertyChangedEventArgs e)
+            PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(SearchText))
             {
                 // 添加调试输出
-                System.Diagnostics.Debug.WriteLine($"SearchText changed: {SearchText}, Length: {SearchText.Length}");
+                Debug.WriteLine($"SearchText changed: {SearchText}, Length: {SearchText.Length}");
 
                 if (SearchText?.Length == 10)
                 {
-                    System.Diagnostics.Debug.WriteLine("Triggering search...");
+                    Debug.WriteLine("Triggering search...");
                     await SearchFriend(SearchText);
                 }
                 else
@@ -113,7 +115,7 @@ namespace IMClient.ViewModels
             {
                 HasError = true;
                 ErrorMessage = $"搜索失败：{ex.Message}";
-                System.Diagnostics.Debug.WriteLine($"搜索失败：{ex}");
+                Debug.WriteLine($"搜索失败：{ex}");
             }
         }
 

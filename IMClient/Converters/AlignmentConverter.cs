@@ -2,7 +2,6 @@
 using System.Windows;
 using System.Windows.Data;
 
-
 namespace IMClient.Converters
 {
     public class AlignmentConverter : IValueConverter

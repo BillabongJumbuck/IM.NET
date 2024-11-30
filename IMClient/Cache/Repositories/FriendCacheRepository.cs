@@ -1,5 +1,6 @@
-using Microsoft.Data.Sqlite;
+using System.Data;
 using IMClient.Model.DataBase;
+using Microsoft.Data.Sqlite;
 
 namespace IMClient.Cache.Repositories
 {
@@ -92,7 +93,7 @@ namespace IMClient.Cache.Repositories
         // 确保数据库连接已打开
         private async Task EnsureConnectionOpenAsync()
         {
-            if (_connection.State != System.Data.ConnectionState.Open)
+            if (_connection.State != ConnectionState.Open)
             {
                 await _connection.OpenAsync();
             }

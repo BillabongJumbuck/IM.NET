@@ -61,8 +61,8 @@ namespace IMServer.WebSocketServices
                 if (chatMessage is GroupChatMessage groupMessage)
                 {
                     var group = await GroupDbService.Instance.GetGroupByIdAsync(groupMessage.GroupId);
-                    var groupMembers=group.Members.ToList();
-                    foreach (var memberId in groupMembers)
+                    var groupMembers = group.Members.ToList();
+                    foreach (var memberId in groupMembers.Where(memberId => memberId != groupMessage.SenderId))
                     {
                         var isSuccess = await WebSocketManager.Instance.SendMessageToUserAsync(
                             memberId,
@@ -73,6 +73,7 @@ namespace IMServer.WebSocketServices
                         {
                             Console.WriteLine($"Message sent to group member {memberId}");
                         }
+
                         // 存储消息到数据库
                         await MessageBoxDbService.Instance.InsertMessageAsync(
                             memberId,
@@ -83,7 +84,8 @@ namespace IMServer.WebSocketServices
                 else if (chatMessage is ChatMessage privateMessage)
                 {
                     //不知道为什么这样就能正常跑
-                    chatMessage = JsonSerializer.Deserialize<GroupChatMessage>(message);
+                    chatMessage = JsonSerializer.Deserialize<GroupChatMessage>(message) ??
+                                  throw new InvalidOperationException();
 
                     var isSuccess = await WebSocketManager.Instance.SendMessageToUserAsync(
                         privateMessage.ReceiverId,
@@ -94,20 +96,18 @@ namespace IMServer.WebSocketServices
                     {
                         Console.WriteLine($"Message sent to user {privateMessage.ReceiverId}");
                     }
+
                     // 存储消息到数据库
                     await MessageBoxDbService.Instance.InsertMessageAsync(
                         privateMessage.ReceiverId,
                         privateMessage
                     );
                 }
-
-
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error handling message: {ex.Message}");
             }
         }
-
     }
 }

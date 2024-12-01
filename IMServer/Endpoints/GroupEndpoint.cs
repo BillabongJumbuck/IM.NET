@@ -82,6 +82,71 @@ public static class GroupEndpoint
                 });
             }
         });
+
+        //根据群组ID获取群组信息,包括群组信息和群组成员信息
+        group.MapPost("/groupinfo", async (HttpContext context) =>
+        {
+            try 
+            {
+                // 直接解析 JSON 数据为动态类型
+                var requestGroup = await context.Request.ReadFromJsonAsync<Group>();
+                var groupId = requestGroup?.GroupId;
+                
+                if (string.IsNullOrEmpty(groupId))
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1201", 
+                        message = "群组ID不能为空" 
+                    });
+                }
+
+                var group = await GroupDbService.Instance.GetGroupByIdAsync(groupId);
+                
+                if (group == null)
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1104", 
+                        message = "群组不存在" 
+                    });
+                }
+
+                var members = await UserDbService.Instance.GetUsersByIdsAsync(group.Members);
+
+                return Results.Json(new
+                {
+                    code = "0000",
+                    message = "获取成功",
+                    data = new 
+                    { 
+                        group = new
+                        {
+                            groupId = group.GroupId,
+                            groupName = group.GroupName,
+                            avatar = group.Avatar,
+                            creator = group.Creator,
+                            adminId = group.AdminId,
+                            members = group.Members
+                        },
+                        members = members?.Select(m => new 
+                        {
+                            userId = m.UserId,
+                            userName = m.UserName,
+                            avatar = m.Avatar
+                        })
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return Results.Json(new
+                {
+                    code = "5101",
+                    message = $"数据库查询错误: {ex.Message}"
+                });
+            }
+        });
         return group;
     }
 }

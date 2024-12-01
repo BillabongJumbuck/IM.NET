@@ -146,5 +146,14 @@ namespace IMServer.Services
             var update = Builders<User>.Update.AddToSet(x => x.Groups, groupId);
             await _usersCollection.UpdateOneAsync(x => x.UserId == userId, update);
         }
+
+        public async Task<IEnumerable<User>> GetUsersByIdsAsync(IEnumerable<string> userIds)
+        {
+            if (_usersCollection == null)
+                throw new InvalidOperationException("Database not initialized");
+            
+            var filter = Builders<User>.Filter.In(x => x.UserId, userIds);
+            return await _usersCollection.Find(filter).ToListAsync();
+        }
     }
 }

@@ -78,6 +78,7 @@ namespace IMClient.Cache
                     group_id TEXT NOT NULL,
                     group_name TEXT NOT NULL,
                     group_avatar TEXT,
+                    creator TEXT NOT NULL,
                     last_update_time TEXT NOT NULL,
                     PRIMARY KEY (user_id, group_id)
                 );

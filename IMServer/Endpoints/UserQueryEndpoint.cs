@@ -63,7 +63,8 @@ namespace IMServer.Endpoints
                         {
                             g.GroupId,
                             g.GroupName,
-                            g.Avatar
+                            g.Avatar,
+                            g.Creator
                         });
 
                     return Results.Json(new
@@ -115,7 +116,12 @@ namespace IMServer.Endpoints
                     {
                         Code = "0000",
                         Message = "获取成功",
-                        Data = user
+                        Data = new
+                        {
+                            user.UserId,
+                            user.UserName,
+                            user.Avatar
+                        }
                     });
                 }
                 catch (Exception ex)

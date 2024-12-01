@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Input;
 using IMClient.ViewModels;
+using IMClient.WebSocketService;
 
 namespace IMClient.View
 {
@@ -23,9 +24,14 @@ namespace IMClient.View
             }
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private async void Button_Click(object sender, RoutedEventArgs e)
         {
             Close();
+            // 关闭 WebSocket 连接
+            if (WebSocketConnection.WS != null)
+            {
+                await WebSocketConnection.WS.CloseAsync(System.Net.WebSockets.WebSocketCloseStatus.NormalClosure, "Window closing", CancellationToken.None);
+            }
         }
     }
 }

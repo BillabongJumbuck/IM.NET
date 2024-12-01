@@ -5,6 +5,7 @@ namespace IMServer.Models.Message
 {
     [BsonDiscriminator(RootClass = true)]
     [BsonKnownTypes(typeof(ChatMessage))]
+    [BsonKnownTypes(typeof(GroupChatMessage))]
     public abstract class BaseMessage
     {
         [BsonId]

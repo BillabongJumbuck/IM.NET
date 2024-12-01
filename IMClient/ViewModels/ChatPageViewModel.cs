@@ -78,7 +78,7 @@ public partial class ChatPageViewModel : ObservableObject
         else if (participant is GroupViewModel group)
         {
             // 处理群聊聊天记录
-            var messages = await _chatHistoryRepository.GetGroupChatMessagesAsync(User.UserId ?? string.Empty, group.GroupId, limit: 30);
+            var messages = await _chatHistoryRepository.GetGroupChatMessagesAsync(User.UserId ?? string.Empty, group.Id, limit: 30);
             ChatHistory = new ObservableCollection<ChatMessage>(messages);
         }
 
@@ -94,7 +94,7 @@ public partial class ChatPageViewModel : ObservableObject
             return;
 
         ChatMessage chatMessage;
-        string participantId = SelectedParticipant is FriendViewModel ? SelectedParticipant.Id : ((GroupViewModel)SelectedParticipant).GroupId;
+        string participantId = SelectedParticipant is FriendViewModel ? SelectedParticipant.Id : ((GroupViewModel)SelectedParticipant).Id;
 
         if (SelectedParticipant is FriendViewModel friend)
         {
@@ -132,7 +132,7 @@ public partial class ChatPageViewModel : ObservableObject
                 ContentType = "text",
                 Timestamp = DateTime.UtcNow,
                 IsSentByUser = true,
-                GroupId = group.GroupId,
+                GroupId = group.Id,
                 GroupAvatar = group.Avatar,
             };
             ChatHistory.Add(groupMessage);
@@ -220,7 +220,7 @@ public partial class ChatPageViewModel : ObservableObject
                 // 找到对应的聊天参与者
                 var participant = isPrivateChat
                     ? ChatParticipants.FirstOrDefault(p => p is FriendViewModel f && f.Id == chatMessage.SenderId)
-                    : ChatParticipants.FirstOrDefault(p => p is GroupViewModel g && g.GroupId == groupId);
+                    : ChatParticipants.FirstOrDefault(p => p is GroupViewModel g && g.Id == groupId);
 
                 if (participant != null)
                 {
@@ -266,7 +266,7 @@ public partial class ChatPageViewModel : ObservableObject
                     {
                         var group = new GroupViewModel
                         {
-                            GroupId = groupId!,
+                            Id = groupId!,
                             Avatar= groupAvatar!,
                             Name = chatMessage.SenderName,
                             LastMessage = chatMessage.Content,

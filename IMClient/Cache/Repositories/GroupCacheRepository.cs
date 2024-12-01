@@ -23,22 +23,24 @@ namespace IMClient.Cache.Repositories
 
         public async Task CacheGroupAsync(string userId, GroupDataBase group)
         {
-            await EnsureConnectionOpenAsync(); // 确保连接已打开
+            await EnsureConnectionOpenAsync();
 
             var command = _connection.CreateCommand();
             command.CommandText = @"
-                INSERT INTO group_cache (user_id, group_id, group_name, group_avatar, last_update_time)
-                VALUES (@userId, @groupId, @groupName, @groupAvatar, @lastUpdateTime)
+                INSERT INTO group_cache (user_id, group_id, group_name, group_avatar, creator, last_update_time)
+                VALUES (@userId, @groupId, @groupName, @groupAvatar, @creator, @lastUpdateTime)
                 ON CONFLICT(user_id, group_id) 
                 DO UPDATE SET 
                     group_name = @groupName,
                     group_avatar = @groupAvatar,
+                    creator = @creator,
                     last_update_time = @lastUpdateTime";
 
             command.Parameters.AddWithValue("@userId", userId);
             command.Parameters.AddWithValue("@groupId", group.GroupId);
             command.Parameters.AddWithValue("@groupName", group.GroupName);
             command.Parameters.AddWithValue("@groupAvatar", group.GroupAvatar);
+            command.Parameters.AddWithValue("@creator", group.Creator);
             command.Parameters.AddWithValue("@lastUpdateTime", group.LastUpdateTime.ToString("yyyy-MM-dd HH:mm:ss"));
 
             await command.ExecuteNonQueryAsync();
@@ -66,12 +68,12 @@ namespace IMClient.Cache.Repositories
 
         public async Task<List<GroupDataBase>> GetCachedGroupsAsync(string userId)
         {
-            await EnsureConnectionOpenAsync(); // 确保连接已打开
+            await EnsureConnectionOpenAsync();
 
             var groups = new List<GroupDataBase>();
             var command = _connection.CreateCommand();
             command.CommandText = @"
-                SELECT group_id, group_name, group_avatar, last_update_time 
+                SELECT group_id, group_name, group_avatar, creator, last_update_time 
                 FROM group_cache 
                 WHERE user_id = @userId";
             command.Parameters.AddWithValue("@userId", userId);
@@ -85,7 +87,8 @@ namespace IMClient.Cache.Repositories
                     GroupId = reader.GetString(0),
                     GroupName = reader.GetString(1),
                     GroupAvatar = reader.GetString(2),
-                    LastUpdateTime = DateTime.Parse(reader.GetString(3))
+                    Creator = reader.GetString(3),
+                    LastUpdateTime = DateTime.Parse(reader.GetString(4))
                 });
             }
 

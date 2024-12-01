@@ -26,7 +26,6 @@ namespace IMClient.ViewModels
         public ContactsPageFriendsListViewModel() 
         {
             _friendRepository = FriendCacheRepository.Instance;
-            new HttpClient();
             FriendsList = new ObservableCollection<FriendViewModel>();
             
             // 监听好友列表更新事件
@@ -46,7 +45,7 @@ namespace IMClient.ViewModels
                 // 触发事件或逻辑以通知外部显示好友详情视图
                 CurrentViewChanged?.Invoke(new FriendDetailsView
                 {
-                    DataContext = new ParticipantDetailsViewModel(SelectedFriend)
+                    DataContext = new FriendDetailsViewModel(SelectedFriend)
                 });
             }
         }
@@ -81,7 +80,7 @@ namespace IMClient.ViewModels
                     {
                         Id = friend.FriendId,
                         Name = friend.FriendName,
-                        Avatar = friend.FriendAvatar ?? string.Empty,
+                        Avatar = friend.FriendAvatar,
                         IsFriend = true,
                         ButtonText = "已是好友"
                     });

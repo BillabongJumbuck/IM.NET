@@ -42,11 +42,23 @@ namespace IMClient.ViewModels
         {
             if (SelectedGroup != null)
             {
-                // 触发事件或逻辑以通知外部显示好友详情视图
-                CurrentViewChanged?.Invoke(new FriendDetailsView
+                // 根据是否为群主显示不同的视图
+                if (SelectedGroup.IsCreator)
                 {
-                    DataContext = new ParticipantDetailsViewModel(SelectedGroup)
-                });
+                    // 显示群主管理视图
+                    CurrentViewChanged?.Invoke(new GroupCreatorManagerView
+                    {
+                        DataContext = new GroupCreatorManagerViewModel(SelectedGroup)
+                    });
+                }
+                else
+                {
+                    // 显示普通成员视图
+                    CurrentViewChanged?.Invoke(new GroupDetailsView
+                    {
+                        DataContext = new GroupDetailsViewModel(SelectedGroup)
+                    });
+                }
             }
         }
 
@@ -78,9 +90,10 @@ namespace IMClient.ViewModels
                 {
                     GroupsList.Add(new GroupViewModel
                     {
-                        GroupId=group.GroupId,
-                        Name=group.GroupName,
-                        Avatar=group.GroupAvatar
+                        Id = group.GroupId,
+                        Name = group.GroupName,
+                        Avatar = group.GroupAvatar,
+                        IsCreator = group.Creator == User.UserId
                     });
                 }
 

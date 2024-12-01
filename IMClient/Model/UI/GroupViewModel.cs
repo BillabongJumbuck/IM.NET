@@ -5,6 +5,6 @@ namespace IMClient.Model.UI
     public partial class GroupViewModel : ChatParticipantViewModel
     {
         [ObservableProperty]
-        private string groupId = string.Empty;
+        private bool isCreator;
     }
 }

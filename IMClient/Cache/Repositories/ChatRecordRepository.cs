@@ -27,7 +27,7 @@ namespace IMClient.Cache.Repositories
             await EnsureConnectionOpenAsync(connection); // 确保连接已打开
             using var transaction = await connection.BeginTransactionAsync();
 
-            string participantId = participant is FriendViewModel ? participant.Id : ((GroupViewModel)participant).GroupId;
+            string participantId = participant is FriendViewModel ? participant.Id : ((GroupViewModel)participant).Id;
             string participantType = participant is FriendViewModel ? "friend" : "group";
             string participantName = participant.Name;
             string participantAvatar = participant.Avatar;
@@ -110,7 +110,7 @@ namespace IMClient.Cache.Repositories
                 {
                     chatRecords.Add(new GroupViewModel
                     {
-                        GroupId = participantId,
+                        Id = participantId,
                         Name = participantName,
                         Avatar = participantAvatar,
                         LastMessage = lastMessage,

@@ -19,14 +19,11 @@ namespace IMClient.ViewModels
         [ObservableProperty]
         private bool isGroup; // 是否为群聊
 
-        private readonly ChatParticipantViewModel _participant;
-
         public ParticipantDetailsViewModel(ChatParticipantViewModel participant)
         {
-            _participant = participant;
             Name = participant.Name;
             Avatar = participant.Avatar;
-            ParticipantId = participant is GroupViewModel group ? group.GroupId : participant.Id;
+            ParticipantId = participant is GroupViewModel group ? group.Id : participant.Id;
             IsGroup = participant is GroupViewModel;
         }
 
@@ -42,7 +39,7 @@ namespace IMClient.ViewModels
             // 查找是否已存在该聊天项
             var existingParticipant = chatViewModel.ChatParticipants
                 .FirstOrDefault(p => (p is FriendViewModel friend && friend.Id == ParticipantId) ||
-                                     (p is GroupViewModel group && group.GroupId == ParticipantId));
+                                     (p is GroupViewModel group && group.Id == ParticipantId));
 
             if (existingParticipant == null)
             {
@@ -52,7 +49,7 @@ namespace IMClient.ViewModels
                 {
                     newParticipant = new GroupViewModel
                     {
-                        GroupId = ParticipantId,
+                        Id = ParticipantId,
                         Name = Name,
                         Avatar = Avatar,
                         LastMessage = string.Empty,

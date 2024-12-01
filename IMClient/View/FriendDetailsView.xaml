@@ -33,7 +33,7 @@
                                Margin="0,0,0,10"/>
 
                     <!-- 用户ID -->
-                    <TextBlock Text="{Binding FriendId, StringFormat=微信号：{0}}"
+                    <TextBlock Text="{Binding FriendId, StringFormat=用户ID：{0}}"
                                FontSize="14"
                                Foreground="#666666"
                                HorizontalAlignment="Center"

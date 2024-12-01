@@ -51,7 +51,11 @@ namespace IMClient.Model
                 List<GroupDataBase> newGroupList = new List<GroupDataBase>(GroupList!.Select(g =>
                     new GroupDataBase
                     {
-                        UserId = UserId!, GroupId = g.GroupId!, GroupName = g.GroupName!, GroupAvatar = g.Avatar!,
+                        UserId = UserId!,
+                        GroupId = g.GroupId!,
+                        GroupName = g.GroupName!,
+                        GroupAvatar = g.Avatar!,
+                        Creator = g.Creator!,
                         LastUpdateTime = DateTime.Now
                     }));
                 

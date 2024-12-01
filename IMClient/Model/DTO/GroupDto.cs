@@ -15,6 +15,7 @@ namespace IMClient.Model.DTO
         [JsonPropertyName("avatar")]
         public string Avatar { get; set; } = "https://im-net.oss-cn-wuhan-lr.aliyuncs.com/group_default.png";
 
+        [JsonPropertyName("creator")]
         public string Creator { get; set; } = null!;  // 群主
         
         public string[] AdminId { get; set; } = Array.Empty<string>();

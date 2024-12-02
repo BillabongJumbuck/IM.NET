@@ -1,14 +1,15 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using IMClient.Config;
-using IMClient.Model;
 using IMClient.Model.UI;
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.Windows;
+using IMClient.Model;
+using IMClient.Model.Message;
 
 namespace IMClient.ViewModels
 {
@@ -17,11 +18,8 @@ namespace IMClient.ViewModels
         private readonly HttpClient _httpClient;
 
         [ObservableProperty] private string searchText = string.Empty;
-
         [ObservableProperty] private ObservableCollection<GroupViewModel> groupsList = new();
-
         [ObservableProperty] private string errorMessage = string.Empty;
-
         [ObservableProperty] private bool hasError;
 
         public AddGroupWindowViewModel()
@@ -35,83 +33,58 @@ namespace IMClient.ViewModels
 
         private async void AddGroupWindowViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(SearchText))
+            if (e.PropertyName == nameof(SearchText) && SearchText.Length == 10)
             {
-                Debug.WriteLine($"SearchText changed: {SearchText}, Length: {SearchText.Length}");
-
-                if (!string.IsNullOrWhiteSpace(SearchText))
-                {
-                    Debug.WriteLine("Triggering group search...");
-                    await SearchGroup(SearchText);
-                }
-                else
-                {
-                    GroupsList.Clear();
-                    HasError = false;
-                    ErrorMessage = "";
-                }
+                await SearchGroup(SearchText);
             }
         }
 
         private async Task SearchGroup(string searchText)
         {
-            //try
-            //{
-            //     HasError = false;
-            //     ErrorMessage = string.Empty;
-            //     GroupsList.Clear();
+            try
+            {
+                HasError = false;
+                ErrorMessage = string.Empty;
+                GroupsList.Clear();
 
-            //     var requestData = new { GroupId = searchText };
-            //     var jsonContent = JsonSerializer.Serialize(requestData);
-            //     var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+                var requestData = new { GroupId = searchText };
+                var jsonContent = JsonSerializer.Serialize(requestData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-            //     var response = await _httpClient.PostAsync("/group/query/groupinfo", content);
-            //     var jsonResponse = await response.Content.ReadAsStringAsync();
+                var response = await _httpClient.PostAsync("/group/groupinfo", content);
+                var jsonResponse = await response.Content.ReadAsStringAsync();
 
-            //     var apiResponse = JsonSerializer.Deserialize<ApiResponse>(jsonResponse);
+                using var document = JsonDocument.Parse(jsonResponse);
+                var root = document.RootElement;
+                
+                var code = root.GetProperty("code").GetString();
+                
+                if (code == "0000")
+                {
+                    var groupData = root.GetProperty("data").GetProperty("group");
+                    var members = root.GetProperty("data").GetProperty("members").EnumerateArray();
 
-            //     if (apiResponse == null)
-            //     {
-            //         HasError = true;
-            //         ErrorMessage = "服务器响应异常";
-            //         return;
-            //     }
-
-            //     switch (apiResponse.Code)
-            //     {
-            //         case "0000":
-            //             if (apiResponse.Data != null)
-            //             {
-            //                 var group = new GroupViewModel
-            //                 {
-            //                     Id = searchText,
-            //                     Name = apiResponse.Data.GroupName,
-            //                     Avatar = apiResponse.Data.Avatar,
-            //                     MemberCount = apiResponse.Data.MemberCount,
-            //                     IsJoined = false,
-            //                     ButtonText = "加入群组"
-            //                 };
-            //                 GroupsList.Add(group);
-            //             }
-            //             break;
-
-            //         case "1102":
-            //             HasError = true;
-            //             ErrorMessage = "群组不存在";
-            //             break;
-
-            //         default:
-            //             HasError = true;
-            //             ErrorMessage = apiResponse.Message;
-            //             break;
-            //     }
-            // }
-            // catch (Exception ex)
-            // {
-            //     HasError = true;
-            //     ErrorMessage = $"搜索失败：{ex.Message}";
-            //     Debug.WriteLine($"搜索失败：{ex}");
-            // }
+                    var group = new GroupViewModel
+                    {
+                        Id = groupData.GetProperty("groupId").GetString()!,
+                        Name = groupData.GetProperty("groupName").GetString()!,
+                        Avatar = groupData.GetProperty("avatar").GetString()!,
+                        MemberCount = members.Count(),
+                        ButtonText = "加入"
+                    };
+                    GroupsList.Add(group);
+                }
+                else
+                {
+                    HasError = true;
+                    ErrorMessage = root.GetProperty("message").GetString() ?? "未知错误";
+                }
+            }
+            catch (Exception ex)
+            {
+                HasError = true;
+                ErrorMessage = $"搜索失败：{ex.Message}";
+            }
         }
 
         [RelayCommand]
@@ -119,54 +92,64 @@ namespace IMClient.ViewModels
         {
             try
             {
-                // var requestData = new
-                // {
-                //     userId = User.UserId,
-                //     groupId = group.Id,
-                //     message = "请求加入群组"
-                // };
+                HasError = false;
+                ErrorMessage = string.Empty;
 
-                // var jsonContent = JsonSerializer.Serialize(requestData);
-                // var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+                var requestData = new JoinGroupRequest
+                {
+                    GroupId = group.Id,
+                    GroupName = group.Name,
+                    SenderId = User.UserId,
+                    SenderName = User.UserName,
+                    SenderAvatar = User.UserAvatar,
+                    Description = "申请加入群组"  // 可以后续添加输入框让用户填写申请理由
+                };
 
-                // var response = await _httpClient.PostAsync("/group/join", content);
-                // var jsonResponse = await response.Content.ReadAsStringAsync();
-                // var apiResponse = JsonSerializer.Deserialize<ApiResponse>(jsonResponse);
+                var jsonContent = JsonSerializer.Serialize(requestData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-                // if (apiResponse?.Code == "0000")
-                // {
-                //     HasError = false;
-                //     ErrorMessage = string.Empty;
-                //     group.IsJoined = true;
-                //     group.ButtonText = "已申请";
+                var response = await _httpClient.PostAsync("/group/joinapply", content);
+                var jsonResponse = await response.Content.ReadAsStringAsync();
 
-                //     // 更新群组通知
-                //     var contactsViewModel = ChatWindowViewModel.Instance.GetContactsViewModel();
-                //     var groupNotificationViewModel = contactsViewModel?.GetGroupNotificationViewModel();
+                using var document = JsonDocument.Parse(jsonResponse);
+                var root = document.RootElement;
+                
+                var code = root.GetProperty("code").GetString();
+                var message = root.GetProperty("message").GetString();
 
-                //     groupNotificationViewModel?.AddGroupRequest(new GroupNotification
-                //     {
-                //         Name = group.Name,
-                //         Avatar = group.Avatar,
-                //         GroupId = group.Id,
-                //         Action = "群组申请",
-                //         Time = DateTime.Now.ToString("yyyy/MM/dd"),
-                //         Message = "我：请求加入群组",
-                //         Status = "等待验证",
-                //         RequestMessageId = String.Empty
-                //     });
-                //     contactsViewModel?.CheckGroupNotification();
-                // }
-                // else
-                // {
-                //     HasError = true;
-                //     ErrorMessage = apiResponse?.Message ?? "加入群组失败";
-                // }
+                if (code == "0000")
+                {
+                    group.ButtonText = "已申请";
+                    group.IsJoined = true;
+                    
+                    // 更新群组通知
+                    // 创建群组通知
+                    var notification = new GroupNotification
+                    {
+                        Name = group.Name,
+                        Avatar = group.Avatar,
+                        GroupId = group.Id,
+                        Action = "申请加入群组",
+                        Time = DateTime.Now.ToString("yyyy-MM-dd"),
+                        Message = "我：申请加入群组",
+                        Status = "Pending"
+                    };
+                    
+                    var contactsViewModel = ChatWindowViewModel.Instance.GetContactsViewModel();
+                    var notificationViewModel = contactsViewModel?.GetGroupNotificationViewModel();
+                    
+                    notificationViewModel?.JoinGroupRequest(notification);
+                }
+                else
+                {
+                    HasError = true;
+                    ErrorMessage = message ?? "未知错误";
+                }
             }
             catch (Exception ex)
             {
                 HasError = true;
-                ErrorMessage = $"加入群组失败：{ex.Message}";
+                ErrorMessage = $"申请失败：{ex.Message}";
             }
         }
     }

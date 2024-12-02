@@ -117,6 +117,12 @@ namespace IMClient.ViewModels
         {
             return _friendNotificationViewModel;
         }
+        
+        // 返回群组通知ViewModel
+        public GroupNotificationViewModel GetGroupNotificationViewModel()
+        {
+            return _groupNotificationViewModel;
+        }
 
         [RelayCommand]
         private void ShowFriends()

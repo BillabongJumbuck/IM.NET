@@ -32,7 +32,7 @@ namespace IMClient.ViewModels
         // TODO: 正式版须移除，仅用于测试
         public LoginViewModel()
         {
-            LoginUserId = "8415574576";
+            LoginUserId = "7749440632";
             Password = "123456";
         }
         [RelayCommand]

@@ -6,5 +6,14 @@ namespace IMClient.Model.UI
     {
         [ObservableProperty]
         private bool isCreator;
+
+        [ObservableProperty]
+        private int memberCount;
+
+        [ObservableProperty]
+        private bool isJoined;
+
+        [ObservableProperty]
+        private string buttonText = string.Empty;
     }
 }

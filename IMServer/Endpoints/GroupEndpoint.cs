@@ -1,5 +1,6 @@
 ﻿using IMServer.Models;
 using IMServer.Services;
+using IMServer.Models.Message;
 
 namespace IMServer.Endpoints;
 
@@ -311,6 +312,74 @@ public static class GroupEndpoint
                 {
                     code = "5200",
                     message = $"修改群头像失败: {ex.Message}"
+                });
+            }
+        });
+
+        group.MapPost("/joinapply", async (HttpContext context) =>
+        {
+            try
+            {
+                var joinGroupReq = await context.Request.ReadFromJsonAsync<JoinGroupRequest>();
+                if (joinGroupReq == null)
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1201",
+                        message = "无效的请求体"
+                    });
+                }
+
+                // 验证群组是否存在
+                var group = await GroupDbService.Instance.GetGroupByIdAsync(joinGroupReq.GroupId);
+                if (group == null)
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1104",
+                        message = "群组不存在"
+                    });
+                }
+
+                // 验证用户是否已经在群组中
+                if (group.Members.Contains(joinGroupReq.SenderId))
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1205",
+                        message = "您已经是群成员"
+                    });
+                }
+
+                joinGroupReq.GenerateMessageId();
+                joinGroupReq.Content = $"{joinGroupReq.SenderName} 请求加入群组 {group.GroupName}";
+                joinGroupReq.ReceiverId = group.Creator; // 设置接收者为群主
+                joinGroupReq.GroupName = group.GroupName;
+
+                // 通过WebSocket发送消息给群主
+                var success = await WebSocketManager.Instance.SendMessageToUserAsync(
+                    group.Creator,
+                    joinGroupReq.ToJson()
+                );
+
+                // 将请求存入群主的待处理消息箱
+                await PendingRequestBoxesDbService.Instance.InsertPendingRequestAsync(
+                    group.Creator,
+                    joinGroupReq
+                );
+
+                return Results.Json(new 
+                { 
+                    code = "0000",
+                    message = success ? "入群请求已发送" : "入群请求已保存，群主当前不在线"
+                });
+            }
+            catch (Exception ex)
+            {
+                return Results.Json(new
+                {
+                    code = "5200",
+                    message = $"申请加入群组失败: {ex.Message}"
                 });
             }
         });

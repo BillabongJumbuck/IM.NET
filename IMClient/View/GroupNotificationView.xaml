@@ -60,7 +60,7 @@
         <Border Background="White" 
             BorderBrush="#E6E6E6" 
             BorderThickness="0,0,0,1">
-            <TextBlock Text="好友通知" 
+            <TextBlock Text="群组通知" 
                  VerticalAlignment="Center"
                  Margin="20,0"
                  FontSize="16"

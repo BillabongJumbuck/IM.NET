@@ -11,6 +11,8 @@ namespace IMClient.Model.Message;
 
 [JsonDerivedType(typeof(AddFriendRequest), typeDiscriminator: "AddFriendRequest")]
 [JsonDerivedType(typeof(AddFriendResponse), typeDiscriminator: "AddFriendResponse")]
+[JsonDerivedType(typeof(JoinGroupRequest), typeDiscriminator: "JoinGroupRequest")]
+[JsonDerivedType(typeof(JoinGroupResponse), typeDiscriminator: "JoinGroupResponse")]
 public class MsgTypeConverter : JsonConverter<SystemMessage>
 {
     public override SystemMessage Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -27,6 +29,10 @@ public class MsgTypeConverter : JsonConverter<SystemMessage>
                 case "AddFriendResponse":
                     return JsonSerializer.Deserialize<AddFriendResponse>(root.GetRawText(), options) ?? throw new
                         InvalidOperationException();
+                case "JoinGroupRequest":
+                    return JsonSerializer.Deserialize<JoinGroupRequest>(root.GetRawText(), options) ?? throw new InvalidOperationException();
+                case "JoinGroupResponse":
+                    return JsonSerializer.Deserialize<JoinGroupResponse>(root.GetRawText(), options) ?? throw new InvalidOperationException();
                 default:
                     throw new JsonException($"Unknown SystemType: {systemType}");
             }

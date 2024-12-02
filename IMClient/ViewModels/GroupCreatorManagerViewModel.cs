@@ -255,11 +255,11 @@ public partial class GroupCreatorManagerViewModel : ObservableObject
                     Avatar = avatarPath;
                     _originalAvatar = Avatar;
 
-                    GroupAvatarUpdated?.Invoke(GroupId, newAvatarPath);
+                    GroupAvatarUpdated?.Invoke(GroupId, newAvatarPath!);
 
 
-                    await _groupRepository.UpdateGroupAvatarAsync(User.UserId, GroupId, newAvatarPath);
-                    await _chatRecordRepository.UpdateGroupAvatarAsync(GroupId, newAvatarPath, User.UserId);
+                    await _groupRepository.UpdateGroupAvatarAsync(User.UserId, GroupId, newAvatarPath!);
+                    await _chatRecordRepository.UpdateGroupAvatarAsync(GroupId, newAvatarPath!, User.UserId);
 
                     MessageBox.Show("群头像修改成功！", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
                 }

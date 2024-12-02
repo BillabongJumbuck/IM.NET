@@ -147,6 +147,182 @@ public static class GroupEndpoint
                 });
             }
         });
+
+        group.MapPost("/updatename", async (HttpContext context) =>
+        {
+            try
+            {
+                // 解析请求体
+                var request = await context.Request.ReadFromJsonAsync<UpdateGroupNameRequest>();
+                
+                if (request == null || string.IsNullOrEmpty(request.UserId) || 
+                    string.IsNullOrEmpty(request.GroupId) || string.IsNullOrEmpty(request.NewGroupName))
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1201", 
+                        message = "请求参数错误" 
+                    });
+                }
+
+                // 获取群组信息
+                var group = await GroupDbService.Instance.GetGroupByIdAsync(request.GroupId);
+                if (group == null)
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1104", 
+                        message = "群组不存在" 
+                    });
+                }
+
+                // 检查用户是否为群主
+                if (group.Creator != request.UserId)
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1301", 
+                        message = "您不是群主" 
+                    });
+                }
+
+                // 更新群组名称
+                var success = await GroupDbService.Instance.UpdateGroupAsync(request.GroupId, request.NewGroupName);
+                if (!success)
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1302", 
+                        message = "修改群组名称失败" 
+                    });
+                }
+
+                return Results.Json(new
+                {
+                    code = "0000",
+                    message = "修改成功",
+                    data = new { groupName = request.NewGroupName }
+                });
+            }
+            catch (Exception ex)
+            {
+                return Results.Json(new
+                {
+                    code = "5200",
+                    message = $"修改群组名称失败: {ex.Message}"
+                });
+            }
+        });
+
+        group.MapPost("/updateavatar", async (HttpContext context) =>
+        {
+            try
+            {
+                if (!context.Request.HasFormContentType)
+                {
+                    return Results.Json(new
+                    {
+                        code = "1001",
+                        message = "Content type必须是multipart/form-data"
+                    });
+                }
+
+                var form = await context.Request.ReadFormAsync();
+
+                // 验证必要字段
+                if (string.IsNullOrEmpty(form["UserId"]) || string.IsNullOrEmpty(form["GroupId"]))
+                {
+                    return Results.Json(new
+                    {
+                        code = "1201",
+                        message = "UserId和GroupId不能为空"
+                    });
+                }
+
+                var userId = form["UserId"].ToString();
+                var groupId = form["GroupId"].ToString();
+
+                // 获取群组信息
+                var group = await GroupDbService.Instance.GetGroupByIdAsync(groupId);
+                if (group == null)
+                {
+                    return Results.Json(new
+                    {
+                        code = "1104",
+                        message = "群组不存在"
+                    });
+                }
+
+                // 检查用户是否为群主
+                if (group.Creator != userId)
+                {
+                    return Results.Json(new
+                    {
+                        code = "1301",
+                        message = "只有群主才能修改群头像"
+                    });
+                }
+
+                // 处理头像文件
+                var avatarFile = form.Files.GetFile("Avatar");
+                if (avatarFile == null)
+                {
+                    return Results.Json(new
+                    {
+                        code = "1202",
+                        message = "请上传头像文件"
+                    });
+                }
+
+                // 验证文件类型
+                if (!avatarFile.ContentType.StartsWith("image/"))
+                {
+                    return Results.Json(new
+                    {
+                        code = "1203",
+                        message = "只允许上传图片文件"
+                    });
+                }
+
+                // 上传到OSS并获取URL
+                string avatarUrl = await OssService.Instance.UploadFileAsync(avatarFile);
+
+                // 更新群组头像
+                var success = await GroupDbService.Instance.UpdateGroupAsync(groupId, avatar: avatarUrl);
+                if (!success)
+                {
+                    return Results.Json(new
+                    {
+                        code = "1302",
+                        message = "修改群头像失败"
+                    });
+                }
+
+                return Results.Json(new
+                {
+                    code = "0000",
+                    message = "修改成功",
+                    newAvatar = avatarUrl
+                });
+            }
+            catch (Exception ex)
+            {
+                return Results.Json(new
+                {
+                    code = "5200",
+                    message = $"修改群头像失败: {ex.Message}"
+                });
+            }
+        });
+
         return group;
+    }
+    
+
+    public class UpdateGroupNameRequest
+    {
+        public string UserId { get; set; } = null!;
+        public string GroupId { get; set; } = null!;
+        public string NewGroupName { get; set; } = null!;
     }
 }

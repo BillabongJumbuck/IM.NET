@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IMClient.Model.UI;
 using IMClient.Model.DTO;
+using IMClient.Model;
 using IMClient.Config;
 using System.Collections.ObjectModel;
 using System.Net.Http;
@@ -167,44 +168,49 @@ public partial class GroupCreatorManagerViewModel : ObservableObject
 
         if (result == MessageBoxResult.OK)
         {
-            // TODO: 修改群名称
-            // try
-            // {
-            //     var request = new HttpRequestMessage(HttpMethod.Post, $"{NetWorkConfig.BaseUrl}/group/update");
-            //     var content = new StringContent(
-            //         JsonSerializer.Serialize(new { 
-            //             groupId = GroupId,
-            //             groupName = Name
-            //         }), 
-            //         Encoding.UTF8, 
-            //         "application/json");
-            //     request.Content = content;
+            try
+            {
+                var request = new HttpRequestMessage(HttpMethod.Post, $"{NetWorkConfig.BaseUrl}/group/updatename");
+                var content = new StringContent(
+                    JsonSerializer.Serialize(new { 
+                        userId = User.UserId,
+                        groupId = GroupId,
+                        newGroupName = Name
+                    }), 
+                    Encoding.UTF8, 
+                    "application/json");
+                request.Content = content;
 
-            //     var response = await _httpClient.SendAsync(request);
-            //     if (response.IsSuccessStatusCode)
-            //     {
-            //         var jsonResponse = await response.Content.ReadAsStringAsync();
-            //         var updateResult = JsonSerializer.Deserialize<BaseResponseDto>(jsonResponse);
+                var response = await _httpClient.SendAsync(request);
+                if (response.IsSuccessStatusCode)
+                {
+                    var jsonResponse = await response.Content.ReadAsStringAsync();
+                    var updateResult = JsonDocument.Parse(jsonResponse).RootElement;
+                    var code = updateResult.GetProperty("code").GetString();
 
-            //         if (updateResult?.Code == "0000")
-            //         {
-            //             _originalName = Name;
-            //             MessageBox.Show("群名称修改成功！", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
-            //             return true;
-            //         }
-            //     }
+                    if (code == "0000")
+                    {
+                        _originalName = Name;
+                        MessageBox.Show("群名称修改成功！", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
+                        return true;
+                    }
+                    else
+                    {
+                        var message = updateResult.GetProperty("message").GetString();
+                        MessageBox.Show($"群名称修改失败：{message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
                 
-            //     MessageBox.Show("群名称修改失败，请稍后重试。", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-            //     Name = _originalName;
-            //     return false;
-            // }
-            // catch (Exception ex)
-            // {
-            //     MessageBox.Show($"修改群名称时发生错误: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-            //     Name = _originalName;
-            //     return false;
-            // }
-            return false;
+                MessageBox.Show("群名称修改失败，请稍后重试。", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                Name = _originalName;
+                return false;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"修改群名称时发生错误: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                Name = _originalName;
+                return false;
+            }
         }
         else
         {
@@ -217,37 +223,41 @@ public partial class GroupCreatorManagerViewModel : ObservableObject
     {
         try
         {
-            // using var formData = new MultipartFormDataContent();
-            // formData.Add(new StringContent(GroupId), "groupId");
+            using var formData = new MultipartFormDataContent();
+            formData.Add(new StringContent(User.UserId), "UserId");
+            formData.Add(new StringContent(GroupId), "GroupId");
 
-            // var avatarBytes = await File.ReadAllBytesAsync(avatarPath);
-            // var avatarContent = new ByteArrayContent(avatarBytes);
-            // avatarContent.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
-            // formData.Add(avatarContent, "groupAvatar", Path.GetFileName(avatarPath));
+            var avatarBytes = await File.ReadAllBytesAsync(avatarPath);
+            var avatarContent = new ByteArrayContent(avatarBytes);
+            avatarContent.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+            formData.Add(avatarContent, "Avatar", Path.GetFileName(avatarPath));
 
-            // var response = await _httpClient.PostAsync($"{ApiConfig.BaseUrl}/group/updateavatar", formData);
+            var response = await _httpClient.PostAsync($"{NetWorkConfig.BaseUrl}/group/updateavatar", formData);
             
-            // if (response.IsSuccessStatusCode)
-            // {
-            //     var jsonResponse = await response.Content.ReadAsStringAsync();
-            //     var updateResult = JsonSerializer.Deserialize<BaseResponseDto>(jsonResponse);
+            if (response.IsSuccessStatusCode)
+            {
+                var jsonResponse = await response.Content.ReadAsStringAsync();
+                var updateResult = JsonDocument.Parse(jsonResponse).RootElement;
+                var code = updateResult.GetProperty("code").GetString();
 
-            //     if (updateResult?.Code == "0000")
-            //     {
-            //         _originalAvatar = Avatar;
-            //         MessageBox.Show("群头像修改成功！", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
-            //     }
-            //     else
-            //     {
-            //         MessageBox.Show("群头像修改失败，请稍后重试。", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-            //         Avatar = _originalAvatar;
-            //     }
-            // }
-            // else
-            // {
-            //     MessageBox.Show("群头像修改失败，请稍后重试。", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-            //     Avatar = _originalAvatar;
-            // }
+                if (code == "0000")
+                {
+                    Avatar = avatarPath;
+                    _originalAvatar = Avatar;
+                    MessageBox.Show("群头像修改成功！", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    var message = updateResult.GetProperty("message").GetString();
+                    MessageBox.Show($"群头像修改失败：{message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    Avatar = _originalAvatar;
+                }
+            }
+            else
+            {
+                MessageBox.Show("群头像修改失败，请稍后重试。", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                Avatar = _originalAvatar;
+            }
         }
         catch (Exception ex)
         {

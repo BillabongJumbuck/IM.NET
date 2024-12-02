@@ -95,6 +95,25 @@ namespace IMClient.Cache.Repositories
             return groups;
         }
 
+        public async Task UpdateGroupAvatarAsync(string userId, string groupId, string newAvatar)
+        {
+            await EnsureConnectionOpenAsync();
+
+            var command = _connection.CreateCommand();
+            command.CommandText = @"
+            UPDATE group_cache
+            SET group_avatar = @newAvatar,
+                last_update_time = @lastUpdateTime
+            WHERE user_id = @userId AND group_id = @groupId";
+
+            command.Parameters.AddWithValue("@newAvatar", newAvatar);
+            command.Parameters.AddWithValue("@lastUpdateTime", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            command.Parameters.AddWithValue("@userId", userId);
+            command.Parameters.AddWithValue("@groupId", groupId);
+
+            await command.ExecuteNonQueryAsync();
+        }
+
         // 确保数据库连接已打开
         private async Task EnsureConnectionOpenAsync()
         {

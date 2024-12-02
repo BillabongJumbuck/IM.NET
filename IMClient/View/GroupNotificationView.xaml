@@ -1,0 +1,165 @@
+﻿<UserControl x:Class="IMClient.View.GroupNotificationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+               xmlns:converters="clr-namespace:IMClient.Converters"
+             mc:Ignorable="d">
+    
+    <UserControl.Resources>
+        <!-- 转换器实例 -->
+        <converters:StatusToVisibilityConverter x:Key="StatusToVisibilityConverter"/>
+        <converters:PendingStatusToVisibilityConverter x:Key="PendingStatusToVisibilityConverter"/>
+        <converters:StatusToColorConverter x:Key="StatusToColorConverter"/>
+        <converters:NonPendingStatusToVisibilityConverter x:Key="NonPendingStatusToVisibilityConverter"/>
+
+        <!-- 按钮样式 -->
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Width" Value="70"/>
+            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                        VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 接受按钮样式 -->
+        <Style x:Key="AcceptButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+            <Setter Property="Background" Value="#07C160"/>
+            <Setter Property="BorderBrush" Value="#07C160"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- 拒绝按钮样式 -->
+        <Style x:Key="RejectButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#DDDDDD"/>
+            <Setter Property="Foreground" Value="#666666"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="#F5F5F5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题栏 -->
+        <Border Background="White" 
+            BorderBrush="#E6E6E6" 
+            BorderThickness="0,0,0,1">
+            <TextBlock Text="好友通知" 
+                 VerticalAlignment="Center"
+                 Margin="20,0"
+                 FontSize="16"
+                 FontWeight="Medium"/>
+        </Border>
+
+        <!-- 好友通知列表 -->
+        <ListView Grid.Row="1" 
+              ItemsSource="{Binding NotificationList}"
+              BorderThickness="0"
+              Background="Transparent"
+              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="White" 
+                        Margin="0,0,0,1" 
+                        Padding="20,15">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 头像 -->
+                            <Border Width="45" 
+                                Height="45" 
+                                CornerRadius="4"
+                                Margin="0,0,15,0">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding Avatar}" 
+                                          Stretch="UniformToFill"/>
+                                </Border.Background>
+                            </Border>
+
+                            <!-- 用户信息 -->
+                            <StackPanel Grid.Column="1" 
+                                  VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" 
+                                     FontSize="14"
+                                     FontWeight="Medium"/>
+                                <TextBlock Text="{Binding Message}" 
+                                     Foreground="#666666"
+                                     FontSize="13"
+                                     Margin="0,5,0,0"/>
+                                <TextBlock Text="{Binding Time}" 
+                                     Foreground="#999999"
+                                     FontSize="12"
+                                     Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <!-- 状态/操作按钮 -->
+                            <StackPanel Grid.Column="2" 
+                                  Orientation="Horizontal"
+                                  VerticalAlignment="Center">
+                                <!-- 待处理状态显示按钮 -->
+                                <StackPanel Orientation="Horizontal"
+                                      Visibility="{Binding Status, Converter={StaticResource PendingStatusToVisibilityConverter}}">
+                                    <Button Content="接受" 
+                                        Style="{StaticResource AcceptButtonStyle}"
+                                        Command="{Binding DataContext.AcceptFriendRequestCommand, 
+                                                  RelativeSource={RelativeSource AncestorType=ListView}}"
+                                        CommandParameter="{Binding}"/>
+                                    <Button Content="拒绝" 
+                                        Style="{StaticResource RejectButtonStyle}"
+                                        Command="{Binding DataContext.RejectFriendRequestCommand, 
+                                                  RelativeSource={RelativeSource AncestorType=ListView}}"
+                                        CommandParameter="{Binding}"/>
+                                </StackPanel>
+
+                                <!-- 已处理或等待验证状态显示文本 -->
+                                <TextBlock Text="{Binding Status}"
+                                       Foreground="{Binding Status, Converter={StaticResource StatusToColorConverter}}"
+                                       VerticalAlignment="Center"
+                                       Visibility="{Binding Status, 
+                                                  Converter={StaticResource NonPendingStatusToVisibilityConverter}}"
+                                       Margin="10,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+
+            <!-- ListViewItem 样式 -->
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListViewItem">
+                                <ContentPresenter/>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListView.ItemContainerStyle>
+        </ListView>
+    </Grid>
+</UserControl>

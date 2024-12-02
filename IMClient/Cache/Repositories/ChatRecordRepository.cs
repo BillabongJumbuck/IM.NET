@@ -132,6 +132,22 @@ namespace IMClient.Cache.Repositories
 
             return chatRecords;
         }
+        public async Task UpdateGroupAvatarAsync(string groupId, string newAvatar, string userId)
+        {
+            using var connection = _dbContext.GetConnection();
+            await EnsureConnectionOpenAsync(connection); // 确保连接已打开
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+            UPDATE chat_records
+            SET friend_avatar = $newAvatar
+            WHERE friend_id = $groupId AND user_id = $userId AND type = 'group'";
+            command.Parameters.AddWithValue("$newAvatar", newAvatar);
+            command.Parameters.AddWithValue("$groupId", groupId);
+            command.Parameters.AddWithValue("$userId", userId);
+
+            await command.ExecuteNonQueryAsync();
+        }
 
         // 确保数据库连接已打开
         private static async Task EnsureConnectionOpenAsync(DbConnection connection)

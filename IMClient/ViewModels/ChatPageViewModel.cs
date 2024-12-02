@@ -35,11 +35,13 @@ public partial class ChatPageViewModel : ObservableObject
 
     private const int PageSize = 30;
 
+
     public ChatPageViewModel()
     {
         _chatHistoryRepository = new ChatHistoryRepository();
         _chatRecordRepository = new ChatRecordRepository();
         WebSocketConnection.OnMessageReceived += OnMessageReceived;
+        GroupCreatorManagerViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
         FilteredParticipants = new ObservableCollection<ChatParticipantViewModel>();
         FilterParticipants(string.Empty);
         LoadChatRecordsFromDatabaseAsync();
@@ -291,6 +293,21 @@ public partial class ChatPageViewModel : ObservableObject
                 }
             }
         });
+    }
+    private void OnGroupAvatarUpdated(string groupId, string newAvatar)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            // 查找对应的群
+            var group = ChatParticipants.OfType<GroupViewModel>().FirstOrDefault(g => g.Id == groupId);
+            if (group != null)
+            {
+                group.Avatar = newAvatar; // 更新头像
+                FilterParticipants(string.Empty);
+            }
+        });
+
+
     }
 
 

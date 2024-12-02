@@ -16,6 +16,8 @@ namespace IMClient.ViewModels
 
         private readonly FriendNotificationViewModel _friendNotificationViewModel;
 
+        private readonly GroupNotificationViewModel _groupNotificationViewModel;
+
         [ObservableProperty] private object? currentView; // 当前视图（用于切换显示的内容）
 
         [ObservableProperty] private object? friendsOrGroupsList;
@@ -30,11 +32,17 @@ namespace IMClient.ViewModels
         {
             _friendRepository = FriendCacheRepository.Instance;
             _friendNotificationViewModel = new FriendNotificationViewModel();
+            _groupNotificationViewModel=new GroupNotificationViewModel();
             _friendsListViewModel = new ContactsPageFriendsListViewModel();
             _groupsListViewModel = new ContactsPageGroupsListViewModel();
 
             _friendsListViewModel.CurrentViewChanged += HandleCurrentViewChanged;
             _groupsListViewModel.CurrentViewChanged += HandleCurrentViewChanged;
+
+            _groupsListViewModel.GroupsListUpdated += () =>
+            {
+                UpdateFriendsAndGroupsList(SearchContent); // 刷新群组和好友显示
+            };
 
             ShowFriends();
         }
@@ -73,6 +81,12 @@ namespace IMClient.ViewModels
         public void CheckFriendNotification()
         {
             CurrentView = new FriendNotificationView { DataContext = _friendNotificationViewModel };
+        }
+
+        [RelayCommand]
+        public void CheckGroupNotification()
+        {
+            CurrentView = new GroupNotificationView { DataContext = _groupNotificationViewModel };
         }
 
         public async Task AddFriendAccept(string userId, FriendViewModel friendViewModel)
@@ -127,7 +141,7 @@ namespace IMClient.ViewModels
             UpdateFriendsAndGroupsList(value);
         }
 
-        private void UpdateFriendsAndGroupsList(string searchContent)
+        private async void UpdateFriendsAndGroupsList(string searchContent)
         {
             // 如果是好友列表
             if (_friendsListViewModel.FriendsList != null)

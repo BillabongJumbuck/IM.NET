@@ -128,7 +128,7 @@
                         <ControlTemplate TargetType="ScrollBar">
                             <Grid>
                                 <!-- 滑动条背景 -->
-                                <Rectangle Fill="White" />
+                                <Rectangle Fill="Transparent" />
                                 <Track Name="PART_Track"
                                        IsDirectionReversed="true"
                            Maximum="{TemplateBinding Maximum}"

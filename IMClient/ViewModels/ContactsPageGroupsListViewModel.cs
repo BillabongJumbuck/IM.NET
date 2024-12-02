@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using IMClient.Cache.Repositories;
 using IMClient.Model;
 using IMClient.Model.DataBase;
+using IMClient.Model.DTO;
 using IMClient.Model.UI;
 using IMClient.View;
 
@@ -25,12 +26,15 @@ namespace IMClient.ViewModels
         private readonly GroupCacheRepository _groupRepository;
 
         public event Action<object>? CurrentViewChanged;
+        public event Action? GroupsListUpdated;
         public ContactsPageGroupsListViewModel()
         {
             _groupRepository = GroupCacheRepository.Instance;
             new HttpClient();
             GroupsList = new ObservableCollection<GroupViewModel>();
             filteredGroups=new ObservableCollection<GroupViewModel>();
+
+            GroupCreatorManagerViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
 
             // 监听好友列表更新事件
             User.OnGroupListUpdated += () =>
@@ -113,6 +117,20 @@ namespace IMClient.ViewModels
                 if (FilteredGroups.Count > 0)
                 {
                     SelectedGroup = FilteredGroups[0];
+                }
+            });
+        }
+        private void OnGroupAvatarUpdated(string groupId, string newAvatar)
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                // 查找对应的群
+                var group = GroupsList.FirstOrDefault(g => g.Id == groupId);
+                if (group != null)
+                {
+                    group.Avatar = newAvatar; // 更新头像
+
+                    GroupsListUpdated?.Invoke();
                 }
             });
         }

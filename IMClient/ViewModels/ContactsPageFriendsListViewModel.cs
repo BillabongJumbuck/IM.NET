@@ -17,6 +17,9 @@ namespace IMClient.ViewModels
         private ObservableCollection<FriendViewModel> friendsList;
 
         [ObservableProperty]
+        private ObservableCollection<FriendViewModel> filteredFriends;
+
+        [ObservableProperty]
         private FriendViewModel? selectedFriend; // 当前选中的好友
 
 
@@ -27,7 +30,8 @@ namespace IMClient.ViewModels
         {
             _friendRepository = FriendCacheRepository.Instance;
             FriendsList = new ObservableCollection<FriendViewModel>();
-            
+            filteredFriends=new ObservableCollection<FriendViewModel>();
+
             // 监听好友列表更新事件
             User.OnFriendListUpdated += () =>
             {
@@ -74,6 +78,7 @@ namespace IMClient.ViewModels
             Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 FriendsList.Clear();
+                FilteredFriends.Clear();
                 foreach (var friend in friends)
                 {
                     FriendsList.Add(new FriendViewModel
@@ -84,11 +89,19 @@ namespace IMClient.ViewModels
                         IsFriend = true,
                         ButtonText = "已是好友"
                     });
+                    FilteredFriends.Add(new FriendViewModel
+                    {
+                        Id = friend.FriendId,
+                        Name = friend.FriendName,
+                        Avatar = friend.FriendAvatar,
+                        IsFriend = true,
+                        ButtonText = "已是好友"
+                    });
                 }
 
-                if (FriendsList.Count > 0)
+                if (FilteredFriends.Count > 0)
                 {
-                    SelectedFriend = FriendsList[0];
+                    SelectedFriend = FilteredFriends[0];
                 }
             });
         }

@@ -8,7 +8,7 @@
                       d:DesignHeight="300" d:DesignWidth="290">
     <Grid>
         <ScrollViewer >
-            <ListView ItemsSource="{Binding GroupsList}" 
+            <ListView ItemsSource="{Binding FilteredGroups}" 
 SelectedItem="{Binding SelectedGroup}" 
 SelectionChanged="ListView_SelectionChanged"
 BorderThickness="0" 

@@ -111,5 +111,48 @@ namespace IMClient.ViewModels
         {
             CurrentView = newView;
         }
+
+        partial void OnSearchContentChanged(string value)
+        {
+            UpdateFriendsAndGroupsList(value);
+        }
+
+        private void UpdateFriendsAndGroupsList(string searchContent)
+        {
+            // 如果是好友列表
+            if (_friendsListViewModel.FriendsList != null)
+            {
+                var filteredFriends = _friendsListViewModel.FriendsList
+                    .Where(friend => friend.Name.Contains(searchContent, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    _friendsListViewModel.FilteredFriends.Clear();
+                    foreach (var friend in filteredFriends)
+                    {
+                        _friendsListViewModel.FilteredFriends.Add(friend);
+                    }
+                });
+            }
+
+            // 如果是群组列表
+            if (_groupsListViewModel.GroupsList != null)
+            {
+                var filteredGroups = _groupsListViewModel.GroupsList
+                    .Where(group => group.Name.Contains(searchContent, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    _groupsListViewModel.FilteredGroups.Clear();
+                    foreach (var group in filteredGroups)
+                    {
+                        _groupsListViewModel.FilteredGroups.Add(group);
+                    }
+                });
+            }
+        }
+
     }
 }

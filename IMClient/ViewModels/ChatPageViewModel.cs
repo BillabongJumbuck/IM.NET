@@ -134,6 +134,7 @@ public partial class ChatPageViewModel : ObservableObject
                 IsSentByUser = true,
                 GroupId = group.Id,
                 GroupAvatar = group.Avatar,
+                GroupName = group.Name,
             };
             ChatHistory.Add(groupMessage);
 
@@ -164,6 +165,11 @@ public partial class ChatPageViewModel : ObservableObject
         {
             FilteredParticipants.Add(participant);
         }
+    }
+
+    partial void OnSearchContentChanged(string value)
+    {
+        FilterParticipants(value);
     }
 
     private async void LoadChatRecordsFromDatabaseAsync()
@@ -203,10 +209,13 @@ public partial class ChatPageViewModel : ObservableObject
 
                 string? groupId = null;
                 string? groupAvatar = null;
+                string? groupName = null;
+
                 if (!isPrivateChat && message is GroupChatMessage groupChatMessage)
                 {
                     groupId = groupChatMessage.GroupId;
                     groupAvatar= groupChatMessage.GroupAvatar;
+                    groupName=groupChatMessage.GroupName;
                     await _chatHistoryRepository.SaveGroupChatMessageAsync(User.UserId, groupChatMessage);
                 }
 
@@ -234,13 +243,15 @@ public partial class ChatPageViewModel : ObservableObject
                     {
                         friend.LastMessage = chatMessage.Content;
                         friend.LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm");
-                        friend.UnreadCount++;
+                        if(SelectedParticipant!=participant)
+                            friend.UnreadCount++;
                     }
                     else if (participant is GroupViewModel group)
                     {
                         group.LastMessage = chatMessage.Content;
                         group.LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm");
-                        group.UnreadCount++;
+                        if(SelectedParticipant!=participant)
+                            group.UnreadCount++;
                     }
 
                     await _chatRecordRepository.SaveChatRecordAsync(chatMessage, participant, User.UserId ?? string.Empty);
@@ -268,7 +279,7 @@ public partial class ChatPageViewModel : ObservableObject
                         {
                             Id = groupId!,
                             Avatar= groupAvatar!,
-                            Name = chatMessage.SenderName,
+                            Name = groupName!,
                             LastMessage = chatMessage.Content,
                             LastMessageTime = chatMessage.Timestamp.ToLocalTime().ToString("HH:mm"),
                             UnreadCount = 1
@@ -276,6 +287,7 @@ public partial class ChatPageViewModel : ObservableObject
                         ChatParticipants.Add(group);
                         FilteredParticipants.Add(group);
                     }
+                    await _chatRecordRepository.SaveChatRecordAsync(chatMessage, participant, User.UserId ?? string.Empty);
                 }
             }
         });

@@ -17,6 +17,9 @@ namespace IMClient.ViewModels
         private ObservableCollection<GroupViewModel> groupsList;
 
         [ObservableProperty]
+        private ObservableCollection<GroupViewModel> filteredGroups;
+
+        [ObservableProperty]
         private GroupViewModel? selectedGroup;
 
         private readonly GroupCacheRepository _groupRepository;
@@ -27,6 +30,7 @@ namespace IMClient.ViewModels
             _groupRepository = GroupCacheRepository.Instance;
             new HttpClient();
             GroupsList = new ObservableCollection<GroupViewModel>();
+            filteredGroups=new ObservableCollection<GroupViewModel>();
 
             // 监听好友列表更新事件
             User.OnGroupListUpdated += () =>
@@ -86,6 +90,7 @@ namespace IMClient.ViewModels
             Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 GroupsList.Clear();
+                FilteredGroups.Clear();
                 foreach (var group in groups)
                 {
                     GroupsList.Add(new GroupViewModel
@@ -95,11 +100,19 @@ namespace IMClient.ViewModels
                         Avatar = group.GroupAvatar,
                         IsCreator = group.Creator == User.UserId
                     });
+                    FilteredGroups.Add(new GroupViewModel
+                    {
+                        Id = group.GroupId,
+                        Name = group.GroupName,
+                        Avatar = group.GroupAvatar,
+                        IsCreator = group.Creator == User.UserId
+                    });
                 }
 
-                if (GroupsList.Count > 0)
+                
+                if (FilteredGroups.Count > 0)
                 {
-                    SelectedGroup = GroupsList[0];
+                    SelectedGroup = FilteredGroups[0];
                 }
             });
         }

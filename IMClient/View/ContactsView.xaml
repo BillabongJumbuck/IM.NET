@@ -115,8 +115,14 @@
                                           Width="16" Height="16" Margin="5,0,0,0"/>
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="添加好友/群" 
+                            <MenuItem Header="添加好友" 
                                       Command="{Binding AddFriendCommand}" Width="300">
+                                <MenuItem.Icon>
+                                    <Path Data="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm.5-5a.5.5 0 0 0-1 0v1h-1a.5.5 0 0 0 0 1h1v1a.5.5 0 0 0 1 0v-1h1a.5.5 0 0 0 0-1h-1v-1Zm-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="添加群聊" 
+                                      Command="{Binding AddGroupCommand}" Width="300">
                                 <MenuItem.Icon>
                                     <Path Data="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm.5-5a.5.5 0 0 0-1 0v1h-1a.5.5 0 0 0 0 1h1v1a.5.5 0 0 0 1 0v-1h1a.5.5 0 0 0 0-1h-1v-1Zm-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
                                 </MenuItem.Icon>

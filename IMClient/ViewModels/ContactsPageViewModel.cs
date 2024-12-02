@@ -60,6 +60,16 @@ namespace IMClient.ViewModels
         }
 
         [RelayCommand]
+        private void AddGroup()
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                var window = new AddGroupWindow();
+                window.ShowDialog();
+            });
+        }
+
+        [RelayCommand]
         public void CheckFriendNotification()
         {
             CurrentView = new FriendNotificationView { DataContext = _friendNotificationViewModel };

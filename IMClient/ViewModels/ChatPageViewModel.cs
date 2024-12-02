@@ -166,6 +166,11 @@ public partial class ChatPageViewModel : ObservableObject
         }
     }
 
+    partial void OnSearchContentChanged(string value)
+    {
+        FilterParticipants(value);
+    }
+
     private async void LoadChatRecordsFromDatabaseAsync()
     {
         if (string.IsNullOrEmpty(User.UserId))

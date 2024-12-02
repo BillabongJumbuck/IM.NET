@@ -8,6 +8,9 @@ public partial class GroupNotification : ObservableObject
 
     [ObservableProperty]
     private string? avatar;
+    
+    [ObservableProperty]
+    private string? senderId;
 
     [ObservableProperty]
     private string? groupId;

@@ -100,9 +100,9 @@ namespace IMClient.ViewModels
                     GroupId = group.Id,
                     GroupName = group.Name,
                     SenderId = User.UserId,
-                    SenderName = User.UserName,
+                    SenderName = User.UserName!,
                     SenderAvatar = User.UserAvatar,
-                    Description = "申请加入群组"  // 可以后续添加输入框让用户填写申请理由
+                    Description = $"申请加入群组{group.Name}"  // 可以后续添加输入框让用户填写申请理由
                 };
 
                 var jsonContent = JsonSerializer.Serialize(requestData);

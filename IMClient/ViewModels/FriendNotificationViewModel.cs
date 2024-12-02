@@ -51,7 +51,7 @@ namespace IMClient.ViewModels
                 {
                     var notification = NotificationList.FirstOrDefault(n =>
                         n.SenderId == friendResponse.SenderId &&
-                        n.Status == "等待验证");
+                        n.Status == "Pending");
 
                     if (notification != null)
                     {

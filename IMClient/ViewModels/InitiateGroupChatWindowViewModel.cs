@@ -72,8 +72,7 @@ namespace IMClient.ViewModels
                 });
             }
         }
-
-        // TODO:
+        
         [RelayCommand]
         private async Task CreatedGroupAsync()
         {

@@ -15,5 +15,7 @@ namespace IMClient.Model.UI
 
         [ObservableProperty]
         private string buttonText = string.Empty;
+
+        public string? Creator { get; set; } = null;
     }
 }

@@ -13,6 +13,8 @@ namespace IMClient.ViewModels
     public partial class ContactsPageViewModel : ObservableObject
     {
         private readonly FriendCacheRepository _friendRepository;
+        
+        private readonly GroupCacheRepository _groupRepository;
 
         private readonly FriendNotificationViewModel _friendNotificationViewModel;
 
@@ -31,6 +33,7 @@ namespace IMClient.ViewModels
         public ContactsPageViewModel()
         {
             _friendRepository = FriendCacheRepository.Instance;
+            _groupRepository = GroupCacheRepository.Instance;
             _friendNotificationViewModel = new FriendNotificationViewModel();
             _groupNotificationViewModel=new GroupNotificationViewModel();
             _friendsListViewModel = new ContactsPageFriendsListViewModel();
@@ -109,6 +112,30 @@ namespace IMClient.ViewModels
             User.FriendList?.Add(new FriendDto
             {
                 UserId = friendViewModel.Id, UserName = friendViewModel.Name, Avatar = friendViewModel.Avatar
+            });
+        }
+
+        public async Task JoinGroupAccept(string userId, GroupViewModel groupViewModel)
+        {
+            // 添加待UI
+            _groupsListViewModel.GroupsList.Add(groupViewModel);
+            // 从数据库加载群组列表
+            var cachedGroups = await _groupRepository.GetCachedGroupsAsync(userId);
+            cachedGroups.Add(new GroupDataBase
+            {
+                UserId = userId,
+                GroupId = groupViewModel.Id,
+                GroupName = groupViewModel.Name,
+                GroupAvatar = groupViewModel.Avatar,
+                Creator = groupViewModel.Creator!,
+                LastUpdateTime = DateTime.Now
+            });
+            // 更新数据库
+            await _groupRepository.CacheGroupsAsync(userId, cachedGroups);
+            // 更新User
+            User.GroupList?.Add(new GroupDto
+            {
+                GroupId = groupViewModel.Id, GroupName = groupViewModel.Name, Avatar = groupViewModel.Avatar
             });
         }
 

@@ -145,7 +145,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="60"/>
                 <RowDefinition/>
-                <RowDefinition Height="150"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- 顶部标题栏 -->
@@ -220,42 +220,103 @@
                 </ItemsControl>
             </ScrollViewer>
 
-
             <!-- 底部输入区域 -->
-            <Grid Grid.Row="2" Background="#F5F5F5">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="40"/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
+            <Grid Grid.Row="2" Background="White">
+                <!-- 分隔线 -->
+                <Border BorderBrush="#E6E6E6" 
+                        BorderThickness="0,1,0,0" 
+                        Height="1" 
+                        VerticalAlignment="Top"/>
+                
+                <Grid Margin="0,1,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="30"/>
+                        <RowDefinition Height="80"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <!-- 工具栏 -->
-                <StackPanel Orientation="Horizontal" Margin="10,0">
-                    <Button Style="{StaticResource MenuButtonStyle}" Width="40">
-                        <Image Source="/Assets/emoji.png" Width="20"/>
-                    </Button>
-                </StackPanel>
+                    <!-- 工具栏 -->
+                    <StackPanel Grid.Row="0" 
+                                Orientation="Horizontal" 
+                                Margin="10,0" 
+                                Background="White">
+                        <Button Style="{StaticResource MenuButtonStyle}" Width="30" Margin="2,0">
+                            <Image Source="/Assets/emoji.png" Width="24"/>
+                        </Button>
+                        <Button Style="{StaticResource MenuButtonStyle}" Width="30" Margin="2,0">
+                            <Image Source="/Assets/folder.png" Width="24"/>
+                        </Button>
+                        <Button Style="{StaticResource MenuButtonStyle}" Width="30" Margin="2,0">
+                            <Image Source="/Assets/cut.png" Width="24"/>
+                        </Button>
+                    </StackPanel>
 
-                <!-- 输入框和发送按钮 -->
-                <Grid Grid.Row="1" Margin="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <TextBox Text="{Binding NewMessage, UpdateSourceTrigger=PropertyChanged}"
+                    <!-- 输入框 -->
+                    <TextBox Grid.Row="1" 
+                             Text="{Binding NewMessage, UpdateSourceTrigger=PropertyChanged}"
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
                              BorderThickness="0"
                              Background="White"
-                             Padding="10"/>
+                             Margin="5,0,5,5"
+                             Padding="10"
+                             Height="80"
+                             FontSize="14"
+                             VerticalScrollBarVisibility="Auto"
+                             VerticalContentAlignment="Top">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderThickness="0">
+                                                <ScrollViewer x:Name="PART_ContentHost" 
+                                                    Margin="{TemplateBinding Padding}"
+                                                    VerticalScrollBarVisibility="Auto"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
 
-                    <Button Grid.Column="1"
+                    <!-- 发送按钮 -->
+                    <Button Grid.Row="2"
                             Content="发送(S)"
                             Width="80"
-                            Height="30"
-                            Margin="10,0,0,10"
-                            VerticalAlignment="Bottom"
-                            Command="{Binding SendMessageCommand}"/>
+                            Height="32"
+                            Margin="0,0,10,10"
+                            HorizontalAlignment="Right"
+                            Command="{Binding SendMessageCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="#07C160"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    CornerRadius="4">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#06AE56"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter Property="Background" Value="#059B4C"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                 </Grid>
             </Grid>
         </Grid>

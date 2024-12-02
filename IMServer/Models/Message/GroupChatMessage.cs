@@ -8,6 +8,9 @@ namespace IMServer.Models.Message
         [BsonElement("groupId")]
         public string GroupId { get; set; } = null!;
 
+        [BsonElement("groupName")]
+        public string GroupName { get; set; } = null!;
+
         [BsonElement("groupAvatar")]
         public string GroupAvatar { get; set; } = null!;
 
@@ -22,10 +25,11 @@ namespace IMServer.Models.Message
                 SenderAvatar,
                 ReceiverId,
                 GroupId,
+                GroupName,
+                GroupAvatar,
                 Content,
                 MessageType,
                 Timestamp,
-                GroupAvatar,
                 IsRead
             };
             return System.Text.Json.JsonSerializer.Serialize(messageData);

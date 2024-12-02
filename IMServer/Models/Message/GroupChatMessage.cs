@@ -11,6 +11,8 @@ namespace IMServer.Models.Message
         [BsonElement("groupAvatar")]
         public string GroupAvatar { get; set; } = null!;
 
+        [BsonElement("groupName")]
+        public string GroupName { get; set; } = null!;
         public  override string ToJson()
         {
             var messageData = new
@@ -26,7 +28,8 @@ namespace IMServer.Models.Message
                 MessageType,
                 Timestamp,
                 GroupAvatar,
-                IsRead
+                IsRead,
+                GroupName
             };
             return System.Text.Json.JsonSerializer.Serialize(messageData);
         }

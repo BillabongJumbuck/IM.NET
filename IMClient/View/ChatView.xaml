@@ -90,12 +90,12 @@
                     <DataTemplate>
                         <Grid Margin="0,5,0,0">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="65"/>
+                                <ColumnDefinition Width="200"/>
                             </Grid.ColumnDefinitions>
 
                             <!-- 头像 -->
-                            <Border Width="40" Height="40" CornerRadius="3" Margin="10,0,10,0">
+                            <Border Width="40" Height="40" CornerRadius="3" Margin="10,0,10,5">
                                 <Image Source="{Binding Avatar}" Stretch="UniformToFill"/>
                             </Border>
 
@@ -104,9 +104,24 @@
                                 <TextBlock Text="{Binding Name}" 
                                          FontWeight="SemiBold"
                                          Margin="0,3,0,5"/>
-                                <TextBlock Text="{Binding LastMessage}" 
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding LastMessage}" 
+                                               Width="150"
                                          Foreground="#666666"
-                                         FontSize="12"/>
+                                            FontSize="12"/>
+                                    <Grid Margin="5,5,0,0"
+              Visibility="{Binding UnreadCount, Converter={StaticResource NumberToVisibilityConverter}}">
+                                        <!-- 红色圆形背景 -->
+                                        <Ellipse Fill="Red" Width="20" Height="20" />
+                                        <!-- 未读数量文本 -->
+                                        <TextBlock Text="{Binding UnreadCount}" 
+                       Foreground="White"
+                       FontSize="12"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+                                    </Grid>
+                                </StackPanel>
+                                
                             </StackPanel>
                         </Grid>
                     </DataTemplate>

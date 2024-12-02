@@ -287,7 +287,7 @@ public partial class ChatPageViewModel : ObservableObject
                         ChatParticipants.Add(group);
                         FilteredParticipants.Add(group);
                     }
-                    await _chatRecordRepository.SaveChatRecordAsync(chatMessage, participant, User.UserId ?? string.Empty);
+                    await _chatRecordRepository.SaveChatRecordAsync(chatMessage, participant!, User.UserId ?? string.Empty);
                 }
             }
         });

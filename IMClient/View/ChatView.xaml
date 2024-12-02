@@ -90,25 +90,29 @@
                     <DataTemplate>
                         <Grid Margin="0,5,0,0">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="65"/>
-                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="50"/>
+                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- 头像 -->
-                            <Border Width="40" Height="40" CornerRadius="3" Margin="10,0,10,5">
-                                <Image Source="{Binding Avatar}" Stretch="UniformToFill"/>
+                            <!-- 头像 - 修改为正方形 -->
+                            <Border Width="40" Height="40" 
+                                    CornerRadius="20"
+                                    Margin="5,0,5,5">
+                                <Image Source="{Binding Avatar}" 
+                                       Stretch="UniformToFill"/>
                             </Border>
 
                             <!-- 名称和最后消息 -->
-                            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                            <StackPanel Grid.Column="1" Margin="0,0,5,0">
                                 <TextBlock Text="{Binding Name}" 
                                          FontWeight="SemiBold"
                                          Margin="0,3,0,5"/>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding LastMessage}" 
-                                               Width="150"
-                                         Foreground="#666666"
-                                            FontSize="12"/>
+                                               TextTrimming="CharacterEllipsis"
+                                               Width="Auto"
+                                               Foreground="#666666"
+                                               FontSize="12"/>
                                     <Grid Margin="5,5,0,0"
               Visibility="{Binding UnreadCount, Converter={StaticResource NumberToVisibilityConverter}}">
                                         <!-- 红色圆形背景 -->

@@ -12,6 +12,7 @@ using System.Text.Json;
 using Microsoft.Win32;
 using System.IO;
 using System.Net.Http.Headers;
+using IMClient.Cache.Repositories;
 
 namespace IMClient.ViewModels;
 
@@ -20,6 +21,11 @@ public partial class GroupCreatorManagerViewModel : ObservableObject
     private readonly HttpClient _httpClient;
     private string _originalName = string.Empty;
     private string _originalAvatar = string.Empty;
+
+    public static event Action<string, string>? GroupAvatarUpdated;
+
+    private readonly GroupCacheRepository _groupRepository;
+    private readonly ChatRecordRepository _chatRecordRepository;
 
     [ObservableProperty]
     private string name = string.Empty;
@@ -42,7 +48,10 @@ public partial class GroupCreatorManagerViewModel : ObservableObject
         GroupId = group.Id;
         GroupMembers = new ObservableCollection<FriendViewModel>();
         _originalName = group.Name;
-        
+
+        _chatRecordRepository = new ChatRecordRepository();
+        _groupRepository = GroupCacheRepository.Instance;
+
         // 加载群成员信息
         _ = LoadGroupMembersAsync();
     }
@@ -239,11 +248,19 @@ public partial class GroupCreatorManagerViewModel : ObservableObject
                 var jsonResponse = await response.Content.ReadAsStringAsync();
                 var updateResult = JsonDocument.Parse(jsonResponse).RootElement;
                 var code = updateResult.GetProperty("code").GetString();
+                var newAvatarPath= updateResult.GetProperty("newAvatar").GetString();
 
                 if (code == "0000")
                 {
                     Avatar = avatarPath;
                     _originalAvatar = Avatar;
+
+                    GroupAvatarUpdated?.Invoke(GroupId, newAvatarPath);
+
+
+                    await _groupRepository.UpdateGroupAvatarAsync(User.UserId, GroupId, newAvatarPath);
+                    await _chatRecordRepository.UpdateGroupAvatarAsync(GroupId, newAvatarPath, User.UserId);
+
                     MessageBox.Show("群头像修改成功！", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else

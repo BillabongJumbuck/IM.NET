@@ -1,4 +1,6 @@
-﻿using System.Windows.Controls;
+﻿using IMClient.ViewModels;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace IMClient.View
 {

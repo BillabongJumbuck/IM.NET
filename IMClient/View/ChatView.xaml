@@ -69,7 +69,7 @@
             </Grid.RowDefinitions>
             
             <!-- 搜索框 -->
-            <Grid Background="White">
+            <Border Background="White" BorderBrush="#EBE8E7" BorderThickness="0,0,2,2">
                 <TextBox Style="{StaticResource RoundedTextBoxStyle}" 
                          Text="{Binding SearchContent, UpdateSourceTrigger=PropertyChanged}"
                          FontSize="13"
@@ -78,14 +78,16 @@
                          Margin="10"
                          Padding="0,6,0,0"
                          Background="#F0F0F0"/>
-            </Grid>
+   
+            </Border>
 
             <!-- 聊天列表 -->
-            <ListView Grid.Row="1" 
+            <ListView Grid.Row="1"  BorderBrush="#EBE8E7"
+                      Margin="1,1,0,0"
                  ItemsSource="{Binding FilteredParticipants}"
                 SelectedItem="{Binding SelectedParticipant}"
                 Background="Transparent"
-                      BorderThickness="0">
+                      BorderThickness="0,0,2,0">
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <Grid Margin="0,5,0,0">
@@ -247,7 +249,7 @@
                         Height="1" 
                         VerticalAlignment="Top"/>
                 
-                <Grid Margin="0,1,0,0">
+                <Grid Margin="0,1,0,0" >
                     <Grid.RowDefinitions>
                         <RowDefinition Height="30"/>
                         <RowDefinition Height="80"/>
@@ -270,37 +272,38 @@
                         </Button>
                     </StackPanel>
 
-                    <!-- 输入框 -->
-                    <TextBox Grid.Row="1" 
-                             Text="{Binding NewMessage, UpdateSourceTrigger=PropertyChanged}"
-                             AcceptsReturn="True"
-                             TextWrapping="Wrap"
-                             BorderThickness="0"
-                             Background="White"
-                             Margin="5,0,5,5"
-                             Padding="10"
-                             Height="80"
-                             FontSize="14"
-                             VerticalScrollBarVisibility="Auto"
-                             VerticalContentAlignment="Top">
-                        <TextBox.Style>
-                            <Style TargetType="TextBox">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="TextBox">
-                                            <Border Background="{TemplateBinding Background}"
-                                                    BorderThickness="0">
-                                                <ScrollViewer x:Name="PART_ContentHost" 
-                                                    Margin="{TemplateBinding Padding}"
-                                                    VerticalScrollBarVisibility="Auto"/>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </TextBox.Style>
-                    </TextBox>
-
+                    <Grid Grid.Row="1">
+                        <!-- 输入框 -->
+                        <TextBox
+                                Text="{Binding NewMessage, UpdateSourceTrigger=PropertyChanged}"
+                                AcceptsReturn="True"
+                                TextWrapping="Wrap"
+                                Background="White"
+                                Margin="0,0,0,5"
+                                Padding="3,3,0,0"
+                                Height="80"
+                                FontSize="14"
+                                VerticalScrollBarVisibility="Auto"
+                                VerticalContentAlignment="Top">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <Border Background="{TemplateBinding Background}"
+                       BorderThickness="0">
+                                                    <ScrollViewer x:Name="PART_ContentHost" 
+                       Margin="{TemplateBinding Padding}"
+                       VerticalScrollBarVisibility="Auto"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </Grid>
+                    
                     <!-- 发送按钮 -->
                     <Button Grid.Row="2"
                             Content="发送(S)"

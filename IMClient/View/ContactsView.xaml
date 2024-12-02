@@ -22,121 +22,137 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="60"/>  <!-- 搜索栏 -->
                 <RowDefinition Height="50"/>  <!-- 好友通知按钮 -->
+                <RowDefinition Height="50"/>  <!-- 好友通知按钮 -->
                 <RowDefinition Height="50"/>  <!-- 好友与群聊切换 -->
                 <RowDefinition Height="*"/>   <!-- 好友列表 -->
             </Grid.RowDefinitions>
-            
-            <!--搜索栏和添加好友按钮-->
-            <Grid Background="#F5F5F5" Height="60" VerticalAlignment="Top">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
 
-                <!-- 搜索框 -->
-                <Border Background="White" 
-                        CornerRadius="4" 
+            <Border BorderBrush="#EBE8E7" BorderThickness="0,0,2,0">
+                <!--搜索栏和添加好友按钮-->
+                <Grid Background="#F5F5F5" Height="60" VerticalAlignment="Top" >
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 搜索框 -->
+                    <Border Background="White" 
+                  CornerRadius="4" 
+                  Margin="10,0,0,0"
+
+                  Width="220"
+                  Height="36">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <!--搜索图标-->
+                            <Path Data="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+                        Fill="#666666"
+                        Width="16"
+                        Height="16"
                         Margin="10,0,0,0"
-                        Width="220"
-                        Height="36">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-                        <!--搜索图标-->
-                        <Path Data="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
-                              Fill="#666666"
-                              Width="16"
-                              Height="16"
-                              Margin="10,0,0,0"
-                              Stretch="Uniform"/>
-                        <TextBox Grid.Column="1"
-                                 Text="{Binding SearchContent, UpdateSourceTrigger=PropertyChanged}"
-                                 BorderThickness="0"
-                                 Background="Transparent"
-                                 VerticalAlignment="Center"
-                                 Margin="8,0,0,0"
-                                 FontSize="15"
-                                 Foreground="#666666"/>
-                    </Grid>
-                </Border>
-                    
-                <!--添加按钮-->
-                <Button Grid.Column="1"
-                        Width="36" 
-                        Height="36" 
-                        Margin="10,0,10,0"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Click="Add_Button_Click">
-                    <Path Data="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"
-                          Fill="#666666"
-                          Width="16"
-                          Height="16"
-                          Stretch="Uniform"/>
-                    <Button.ContextMenu>
-                        <ContextMenu DataContext="{Binding Data, Source={StaticResource BindingProxy}}">
-                            <ContextMenu.Resources>
-                                <!-- 菜单项样式 -->
-                                <Style TargetType="MenuItem">
-                                    <Setter Property="Height" Value="36"/>
-                                    <Setter Property="Padding" Value="12,0"/>
-                                    <Setter Property="Background" Value="White"/>
-                                    <Setter Property="Foreground" Value="#333333"/>
-                                    <Setter Property="FontSize" Value="14"/>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#F5F5F5"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ContextMenu.Resources>
-                            
-                            <ContextMenu.Template>
-                                <ControlTemplate TargetType="ContextMenu">
-                                    <Border Background="White"
-                                            Width="150"
-                                            BorderBrush="#E6E6E6"
-                                            BorderThickness="3"
-                                            CornerRadius="4"
-                                            Padding="0,4"
-                                            >
-                                        <StackPanel IsItemsHost="True"/>
-                                    </Border>
-                                </ControlTemplate>
-                            </ContextMenu.Template>
+                        Stretch="Uniform"/>
+                            <TextBox Grid.Column="1"
+                           Text="{Binding SearchContent, UpdateSourceTrigger=PropertyChanged}"
+                           BorderThickness="0"
+                           Background="Transparent"
+                           VerticalAlignment="Center"
+                           Margin="8,0,0,0"
+                           FontSize="15"
+                           Foreground="#666666"/>
+                        </Grid>
+                    </Border>
 
-                            <MenuItem Header="发起群聊"
-                                      Command="{Binding InitiateGroupChatCommand}" Width="200">
-                                <MenuItem.Icon>
-                                    <Path Data="M12,5.5A3.5,3.5 0 0,1 15.5,9A3.5,3.5 0 0,1 12,12.5A3.5,3.5 0 0,1 8.5,9A3.5,3.5 0 0,1 12,5.5M5,8C5.56,8 6.08,8.15 6.53,8.42C6.38,9.85 6.8,11.27 7.66,12.38C7.16,13.34 6.16,14 5,14A3,3 0 0,1 2,11A3,3 0 0,1 5,8M19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14C17.84,14 16.84,13.34 16.34,12.38C17.2,11.27 17.62,9.85 17.47,8.42C17.92,8.15 18.44,8 19,8M5.5,18.25C5.5,16.18 8.41,14.5 12,14.5C15.59,14.5 18.5,16.18 18.5,18.25V20H5.5V18.25M0,20V18.5C0,17.11 1.89,15.94 4.45,15.6C3.86,16.28 3.5,17.22 3.5,18.25V20H0M24,20H20.5V18.25C20.5,17.22 20.14,16.28 19.55,15.6C22.11,15.94 24,17.11 24,18.5V20Z"
-                                          Fill="#666666"
-                                          Width="16" Height="16" Margin="5,0,0,0"/>
-                                </MenuItem.Icon>
-                            </MenuItem>
-                            <MenuItem Header="添加好友" 
-                                      Command="{Binding AddFriendCommand}" Width="300">
-                                <MenuItem.Icon>
-                                    <Path Data="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm.5-5a.5.5 0 0 0-1 0v1h-1a.5.5 0 0 0 0 1h1v1a.5.5 0 0 0 1 0v-1h1a.5.5 0 0 0 0-1h-1v-1Zm-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
-                                </MenuItem.Icon>
-                            </MenuItem>
-                            <MenuItem Header="添加群聊" 
-                                      Command="{Binding AddGroupCommand}" Width="300">
-                                <MenuItem.Icon>
-                                    <Path Data="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm.5-5a.5.5 0 0 0-1 0v1h-1a.5.5 0 0 0 0 1h1v1a.5.5 0 0 0 1 0v-1h1a.5.5 0 0 0 0-1h-1v-1Zm-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
-                                </MenuItem.Icon>
-                            </MenuItem>
-                        </ContextMenu>
-                    </Button.ContextMenu>
-                </Button>
-            </Grid>
+                    <!--添加按钮-->
+                    <Button Grid.Column="1"
+                  Width="36" 
+                  Height="36" 
+                  Margin="10,0,10,0"
+                  Background="Transparent"
+                  BorderThickness="0"
+                  Click="Add_Button_Click">
+                        <Path Data="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"
+                    Fill="#666666"
+                    Width="16"
+                    Height="16"
+                    Stretch="Uniform"/>
+                        <Button.ContextMenu>
+                            <ContextMenu DataContext="{Binding Data, Source={StaticResource BindingProxy}}">
+                                <ContextMenu.Resources>
+                                    <!-- 菜单项样式 -->
+                                    <Style TargetType="MenuItem">
+                                        <Setter Property="Height" Value="36"/>
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="Background" Value="White"/>
+                                        <Setter Property="Foreground" Value="#333333"/>
+                                        <Setter Property="FontSize" Value="14"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#F5F5F5"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ContextMenu.Resources>
+
+                                <ContextMenu.Template>
+                                    <ControlTemplate TargetType="ContextMenu">
+                                        <Border Background="White"
+                                      Width="160"
+                                      BorderBrush="#E6E6E6"
+                                      BorderThickness="3"
+                                      CornerRadius="4"
+                                      Padding="0,4"
+                                      >
+                                            <StackPanel IsItemsHost="True"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ContextMenu.Template>
+
+                                <MenuItem Header="发起群聊"
+                                Command="{Binding InitiateGroupChatCommand}" Width="200">
+                                    <MenuItem.Icon>
+                                        <Path Data="M12,5.5A3.5,3.5 0 0,1 15.5,9A3.5,3.5 0 0,1 12,12.5A3.5,3.5 0 0,1 8.5,9A3.5,3.5 0 0,1 12,5.5M5,8C5.56,8 6.08,8.15 6.53,8.42C6.38,9.85 6.8,11.27 7.66,12.38C7.16,13.34 6.16,14 5,14A3,3 0 0,1 2,11A3,3 0 0,1 5,8M19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14C17.84,14 16.84,13.34 16.34,12.38C17.2,11.27 17.62,9.85 17.47,8.42C17.92,8.15 18.44,8 19,8M5.5,18.25C5.5,16.18 8.41,14.5 12,14.5C15.59,14.5 18.5,16.18 18.5,18.25V20H5.5V18.25M0,20V18.5C0,17.11 1.89,15.94 4.45,15.6C3.86,16.28 3.5,17.22 3.5,18.25V20H0M24,20H20.5V18.25C20.5,17.22 20.14,16.28 19.55,15.6C22.11,15.94 24,17.11 24,18.5V20Z"
+                                    Fill="#666666"
+                                     Margin="0,-5,-10,-10"
+                                    />
+
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="添加好友" 
+                                Command="{Binding AddFriendCommand}" Width="200">
+                                    <MenuItem.Icon>
+                                        <Path Data="M12,6C10.34,6 9,7.34 9,9C9,10.66 10.34,12 12,12C13.66,12 15,10.66 15,9C15,7.34 13.66,6 12,6ZM12,14C9.33,14 4,15.34 4,18V20H20V18C20,15.34 14.67,14 12,14ZM18,9V7H16V9H14V11H16V13H18V11H20V9H18Z"
+                                    Fill="#666666"
+                                      Margin="0,-5,-10,-10"
+                                    />
+
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="添加群聊" 
+                                Command="{Binding AddGroupCommand}" Width="200">
+                                    <MenuItem.Icon>
+                                        <Path Data="M12,6C10.34,6 9,7.34 9,9C9,10.66 10.34,12 12,12C13.66,12 15,10.66 15,9C15,7.34 13.66,6 12,6ZM7,9C5.9,9 5,9.9 5,11C5,12.1 5.9,13 7,13C8.1,13 9,12.1 9,11C9,9.9 8.1,9 7,9ZM12,14C9.33,14 4,15.34 4,18V20H20V18C20,15.34 14.67,14 12,14ZM18,7H16V9H14V11H16V13H18V11H20V9H18V7Z"
+Fill="#666666"
+
+                                    Margin="0,-5,-10,-10"
+                                    />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </Grid>
+            </Border>
+            
 
             <!--好友通知按钮-->
             <Border Grid.Row="1" Background="White">
                 <Button Command="{Binding CheckFriendNotificationCommand}"
                         Background="Transparent"
-                        BorderThickness="0"
+                        BorderThickness="0,0,2,0"
+                        BorderBrush="#EBE8E7"
                         HorizontalContentAlignment="Stretch"
                         Height="50"
                         Padding="20,0">
@@ -162,8 +178,38 @@
                 </Button>
             </Border>
 
-            <!--好友与群聊切换按钮-->
             <Border Grid.Row="2" Background="White">
+                <Button Command="{Binding CheckGroupNotificationCommand}"
+            Background="Transparent"
+                        BorderBrush="#EBE8E7"
+           BorderThickness="0,0,2,0"
+            HorizontalContentAlignment="Stretch"
+            Height="50"
+            Padding="20,0">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="群组通知"
+                      VerticalAlignment="Center"
+                      FontSize="14"
+                      Foreground="#333333"/>
+
+                        <!--右箭头-->
+                        <Path Grid.Column="1"
+                  Data="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"
+                  Fill="#666666"
+                  Width="16"
+                  Height="16"
+                  VerticalAlignment="Center"/>
+                    </Grid>
+                </Button>
+            </Border>
+            
+            <!--好友与群聊切换按钮-->
+            <Border Grid.Row="3" Background="White" BorderBrush="#EBE8E7" BorderThickness="0,0,2,0">
                 <Border Height="35" Width="250" Background="#f5f5f5" CornerRadius="10">
                     <Grid>
                         <!-- 两个按钮 -->
@@ -182,7 +228,7 @@
             </Border>
             
             <!--好友列表-->
-            <Grid Grid.Row="3">
+            <Grid Grid.Row="4">
                 <ContentControl Content="{Binding FriendsOrGroupsList}"/>
             </Grid>
             <!---->

@@ -55,14 +55,13 @@ namespace IMClient.ViewModels
                 Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     var notification = NotificationList.FirstOrDefault(n =>
-                        n.SenderId == joinGroupResponse.SenderId &&
-                        n.Status == "Pending");
+                        n.SenderId == joinGroupResponse.SenderId);
 
                     if (notification != null)
                     {
-                        notification.Status = joinGroupResponse.Content.Contains("同意") ? "对方已同意" : "对方已拒绝";
+                        notification.Status = joinGroupResponse.Accepted ? "对方已同意" : "对方已拒绝";
 
-                        if (joinGroupResponse.Content.Contains("同意"))
+                        if (joinGroupResponse.Accepted)
                         {
                             ChatWindowViewModel.Instance.GetContactsViewModel()?.JoinGroupAccept(
                                 User.UserId ?? throw new InvalidOperationException(),
@@ -123,20 +122,6 @@ namespace IMClient.ViewModels
                 {
                     // 更新UI状态
                     notification.Status = accepted ? "已同意" : "已拒绝";
-
-                    // 如果接受请求且成功，触发好友列表刷新
-                    if (accepted)
-                    {
-                        ChatWindowViewModel.Instance.GetContactsViewModel()?.JoinGroupAccept(User.UserId,
-                            new GroupViewModel
-                            {
-                                Id = notification.SenderId,
-                                Name = notification.Name ?? throw new InvalidOperationException("Name为空"),
-                                Avatar = notification.Avatar ?? throw new InvalidOperationException("Avatar为空"),
-                                Creator = notification.GroupCreator,
-                                IsJoined = true
-                            });
-                    }
                 }
                 else
                 {

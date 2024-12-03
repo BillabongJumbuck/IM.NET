@@ -50,14 +50,13 @@ namespace IMClient.ViewModels
                 Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     var notification = NotificationList.FirstOrDefault(n =>
-                        n.SenderId == friendResponse.SenderId &&
-                        n.Status == "Pending");
+                        n.SenderId == friendResponse.SenderId);
 
                     if (notification != null)
                     {
-                        notification.Status = friendResponse.Content.Contains("同意") ? "对方已同意" : "对方已拒绝";
+                        notification.Status = friendResponse.Accepted ? "对方已同意" : "对方已拒绝";
 
-                        if (friendResponse.Content.Contains("同意"))
+                        if (friendResponse.Accepted)
                         {
                             ChatWindowViewModel.Instance.GetContactsViewModel()?.AddFriendAccept(
                                 User.UserId ?? throw new InvalidOperationException(),

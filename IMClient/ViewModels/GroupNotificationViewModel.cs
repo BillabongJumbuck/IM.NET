@@ -71,8 +71,8 @@ namespace IMClient.ViewModels
                                 {
                                     Id = joinGroupResponse.GroupId,
                                     Name = joinGroupResponse.GroupName,
-                                    Creator = joinGroupResponse.GroupAvatar,
-                                    Avatar = joinGroupResponse.GroupName
+                                    Creator = joinGroupResponse.GroupCreator,
+                                    Avatar = joinGroupResponse.GroupAvatar
                                 });
                         }
                     }

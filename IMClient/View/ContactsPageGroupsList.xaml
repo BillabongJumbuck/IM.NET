@@ -7,12 +7,13 @@
              mc:Ignorable="d" 
                       d:DesignHeight="300" d:DesignWidth="290">
     <Grid>
-        <ScrollViewer >
+        <ScrollViewer Width="317">
             <ListView ItemsSource="{Binding FilteredGroups}" 
 SelectedItem="{Binding SelectedGroup}" 
 SelectionChanged="ListView_SelectionChanged"
-BorderThickness="0" 
-Background="Transparent">
+ BorderThickness="0,0,2,0" 
+Background="Transparent"
+                      BorderBrush="#EBE8E7">
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <Grid Margin="0,5,0,0">

@@ -23,6 +23,7 @@ public partial class GroupCreatorManagerViewModel : ObservableObject
     private string _originalAvatar = string.Empty;
 
     public static event Action<string, string>? GroupAvatarUpdated;
+    public static event Action<string, string>? GroupNameUpdated;
 
     private readonly GroupCacheRepository _groupRepository;
     private readonly ChatRecordRepository _chatRecordRepository;
@@ -200,6 +201,12 @@ public partial class GroupCreatorManagerViewModel : ObservableObject
                     if (code == "0000")
                     {
                         _originalName = Name;
+
+                        GroupNameUpdated?.Invoke(GroupId, Name!);
+
+                        await _groupRepository.UpdateGroupNameAsync(User.UserId, GroupId, Name!);
+                        await _chatRecordRepository.UpdateGroupNameAsync(GroupId, Name!, User.UserId);
+
                         MessageBox.Show("群名称修改成功！", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
                         return true;
                     }

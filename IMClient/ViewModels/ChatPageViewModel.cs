@@ -42,6 +42,7 @@ public partial class ChatPageViewModel : ObservableObject
         _chatRecordRepository = new ChatRecordRepository();
         WebSocketConnection.OnMessageReceived += OnMessageReceived;
         GroupCreatorManagerViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
+        GroupCreatorManagerViewModel.GroupNameUpdated += OnGroupNameUpdated;
         FilteredParticipants = new ObservableCollection<ChatParticipantViewModel>();
         FilterParticipants(string.Empty);
         LoadChatRecordsFromDatabaseAsync();
@@ -64,18 +65,22 @@ public partial class ChatPageViewModel : ObservableObject
         {
             // 处理好友聊天记录
             var messages = await _chatHistoryRepository.GetChatMessagesAsync(User.UserId ?? string.Empty, friend.Id, limit: 30);
+            var chatHistorys = new ObservableCollection<ChatMessage>();
             foreach (var message in messages)
             {
-                if (message.SenderId == User.UserId)
+                if (message.SenderId == User.UserId&&message.IsSentByUser)
                 {
                     message.IsSentByUser = true;
+                    chatHistorys.Add(message);
                 }
-                else
+                else if (message.SenderId != User.UserId && !message.IsSentByUser)
                 {
                     message.IsSentByUser = false;
+                    chatHistorys.Add(message);
                 }
+                
             }
-            ChatHistory = new ObservableCollection<ChatMessage>(messages);
+            ChatHistory = new ObservableCollection<ChatMessage>(chatHistorys);
         }
         else if (participant is GroupViewModel group)
         {
@@ -227,7 +232,7 @@ public partial class ChatPageViewModel : ObservableObject
                 if (isPrivateChat)
                 {
                     chatMessage.IsSentByUser = false;
-                    //await _chatHistoryRepository.SaveChatMessageAsync(User.UserId ?? string.Empty, chatMessage);
+                    await _chatHistoryRepository.SaveChatMessageAsync(User.UserId ?? string.Empty, chatMessage);
                 }
 
 
@@ -277,7 +282,7 @@ public partial class ChatPageViewModel : ObservableObject
                             UnreadCount = 1
                         };
                         ChatParticipants.Add(friend);
-                        FilteredParticipants.Add(friend);
+                        FilterParticipants(SearchContent);
                     }
                     else
                     {
@@ -291,7 +296,7 @@ public partial class ChatPageViewModel : ObservableObject
                             UnreadCount = 1
                         };
                         ChatParticipants.Add(group);
-                        FilteredParticipants.Add(group);
+                        FilterParticipants(SearchContent);
                     }
                     await _chatRecordRepository.SaveChatRecordAsync(chatMessage, participant!, User.UserId ?? string.Empty);
                 }
@@ -310,9 +315,19 @@ public partial class ChatPageViewModel : ObservableObject
                 FilterParticipants(string.Empty);
             }
         });
-
-
     }
-
+    private void OnGroupNameUpdated(string groupId, string newName)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            // 查找对应的群
+            var group = ChatParticipants.OfType<GroupViewModel>().FirstOrDefault(g => g.Id == groupId);
+            if (group != null)
+            {
+                group.Name = newName; // 更新头像
+                FilterParticipants(string.Empty);
+            }
+        });
+    }
 
 }

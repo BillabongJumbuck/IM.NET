@@ -34,6 +34,7 @@ namespace IMClient.ViewModels
             filteredGroups=new ObservableCollection<GroupViewModel>();
 
             GroupCreatorManagerViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
+            GroupCreatorManagerViewModel.GroupNameUpdated += OnGroupNameUpdated;
 
             // 监听好友列表更新事件
             User.OnGroupListUpdated += () =>
@@ -128,6 +129,21 @@ namespace IMClient.ViewModels
                 if (group != null)
                 {
                     group.Avatar = newAvatar; // 更新头像
+
+                    GroupsListUpdated?.Invoke();
+                }
+            });
+        }
+
+        private void OnGroupNameUpdated(string groupId, string newName)
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                // 查找对应的群
+                var group = GroupsList.FirstOrDefault(g => g.Id == groupId);
+                if (group != null)
+                {
+                    group.Name = newName; // 更新头像
 
                     GroupsListUpdated?.Invoke();
                 }

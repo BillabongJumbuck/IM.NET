@@ -42,9 +42,13 @@ namespace IMClient.ViewModels
         [RelayCommand]
         public void NavigateToContacts()
         {
-            CurrentPage = CurrentPage is ContactsView
-                ? CurrentPage
-                : new ContactsView { DataContext = _contactsPageViewModel };
+            if (!(CurrentPage is ContactsView))
+            {
+                CurrentPage = new ContactsView { DataContext = _contactsPageViewModel };
+            }
+
+            // 调用第二个类的 ShowFriends 方法
+            _contactsPageViewModel.ShowFriendsCommand.Execute(null);
         }
 
         public ChatPageViewModel? GetChatPageViewModel()

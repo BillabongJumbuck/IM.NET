@@ -55,7 +55,7 @@ namespace IMClient.ViewModels
                 Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     var notification = NotificationList.FirstOrDefault(n =>
-                        n.SenderId == joinGroupResponse.SenderId);
+                        n.GroupId == joinGroupResponse.GroupId);
 
                     if (notification != null)
                     {

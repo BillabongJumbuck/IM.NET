@@ -68,6 +68,7 @@ public static class GroupEndpoint
                     data = new { 
                         groupId = createdGroup.GroupId , 
                         groupName = createdGroup.GroupName,
+                        groupAvatar = createdGroup.Avatar,
                         creator = createdGroup.Creator,
                         adminId = createdGroup.AdminId,
                         members = createdGroup.Members

@@ -400,8 +400,8 @@ public static class GroupEndpoint
                 }
 
                 // 验证群组是否存在
-                var group = await GroupDbService.Instance.GetGroupByIdAsync(response.GroupId);
-                if (group == null)
+                var _group = await GroupDbService.Instance.GetGroupByIdAsync(response.GroupId);
+                if (_group == null)
                 {
                     return Results.Json(new 
                     { 
@@ -411,7 +411,7 @@ public static class GroupEndpoint
                 }
 
                 // 验证是否为群主操作
-                if (group.Creator != response.SenderId)
+                if (_group.Creator != response.SenderId)
                 {
                     return Results.Json(new 
                     { 

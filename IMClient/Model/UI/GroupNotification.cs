@@ -14,6 +14,12 @@ public partial class GroupNotification : ObservableObject
 
     [ObservableProperty]
     private string groupId = null!;
+    
+    [ObservableProperty]
+    private string groupName = null!;
+    
+    [ObservableProperty]
+    private string? groupAvatar;
 
     [ObservableProperty] 
     private string groupCreator = null!;

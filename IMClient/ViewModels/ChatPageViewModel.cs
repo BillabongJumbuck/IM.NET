@@ -22,7 +22,7 @@ public partial class ChatPageViewModel : ObservableObject
     private ObservableCollection<ChatParticipantViewModel> filteredParticipants;
 
     [ObservableProperty]
-    private ObservableCollection<ChatMessage> chatHistory = new ObservableCollection<ChatMessage>();
+    private ObservableCollection<ChatMessage> chatHistory = new();
 
     [ObservableProperty]
     private string searchContent = "";
@@ -33,8 +33,8 @@ public partial class ChatPageViewModel : ObservableObject
     private readonly ChatHistoryRepository _chatHistoryRepository;
     private readonly ChatRecordRepository _chatRecordRepository;
 
-    private const int PageSize = 30;
-
+    // 添加新的事件
+    public event EventHandler? ScrollToBottomRequested;
 
     public ChatPageViewModel()
     {
@@ -87,6 +87,7 @@ public partial class ChatPageViewModel : ObservableObject
         // 清空未读消息计数
         participant.UnreadCount = 0;
         
+        ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]
@@ -113,6 +114,7 @@ public partial class ChatPageViewModel : ObservableObject
                 ReceiverId = participantId
             };
             ChatHistory.Add(chatMessage);
+            ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);
 
             await _chatHistoryRepository.SaveChatMessageAsync(User.UserId, chatMessage);
 
@@ -139,6 +141,7 @@ public partial class ChatPageViewModel : ObservableObject
                 GroupName = group.Name,
             };
             ChatHistory.Add(groupMessage);
+            ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);
 
             await _chatHistoryRepository.SaveGroupChatMessageAsync(User.UserId, groupMessage);
             group.LastMessage = NewMessage;
@@ -238,6 +241,7 @@ public partial class ChatPageViewModel : ObservableObject
                     if(SelectedParticipant == participant)
                     {
                         ChatHistory.Add(chatMessage);
+                        ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);
                     }
 
                     // 更新最后一条消息

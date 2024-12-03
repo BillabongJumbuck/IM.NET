@@ -13,6 +13,12 @@ namespace IMServer.Models.Message
         [BsonElement("groupName")]
         public string GroupName { get; set; } = null!;
 
+        [BsonElement("groupAvatar")]
+        public string GroupAvatar { get; set; } = null!;
+
+        [BsonElement("groupCreator")]
+        public string GroupCreator { get; set; } = null!;
+
         public override string ToJson()
         {
             var responseData = new
@@ -27,6 +33,8 @@ namespace IMServer.Models.Message
                 SystemType,      // JoinGroupResponse
                 GroupId,         // 群组ID
                 GroupName,       // 群组名称
+                GroupAvatar,     // 群组头像
+                GroupCreator,    // 群主ID
                 Accepted,        // 是否同意加入
                 RequestMessageId // 原请求消息ID
             };

@@ -13,6 +13,12 @@ namespace IMServer.Models.Message
         [BsonElement("groupName")]
         public string GroupName { get; set; } = null!;
 
+        [BsonElement("groupAvatar")]
+        public string GroupAvatar { get; set; } = null!;
+
+        [BsonElement("groupCreator  ")]
+        public string GroupCreator { get; set; } = null!;
+
         [BsonElement("description")]
         public string Description { get; set; } = string.Empty;
 
@@ -30,6 +36,8 @@ namespace IMServer.Models.Message
                 SystemType,      // JoinGroupRequest
                 GroupId,         // 群组ID
                 GroupName,       // 群组名称
+                GroupAvatar,     // 群组头像
+                GroupCreator,    // 群主ID
                 Description     // 申请描述
             };
             return JsonSerializer.Serialize(requestData);

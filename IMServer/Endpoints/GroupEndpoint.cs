@@ -384,6 +384,97 @@ public static class GroupEndpoint
             }
         });
 
+        group.MapPost("/joinresponse", async (HttpContext context) =>
+        {
+            try 
+            {
+                var response = await context.Request.ReadFromJsonAsync<JoinGroupResponse>();
+                if (response == null)
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1201",
+                        message = "无效的请求体"
+                    });
+                }
+
+                // 验证群组是否存在
+                var group = await GroupDbService.Instance.GetGroupByIdAsync(response.GroupId);
+                if (group == null)
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1104",
+                        message = "群组不存在"
+                    });
+                }
+
+                // 验证是否为群主操作
+                if (group.Creator != response.SenderId)
+                {
+                    return Results.Json(new 
+                    { 
+                        code = "1301",
+                        message = "只有群主可以处理入群申请"
+                    });
+                }
+
+                response.GenerateMessageId();
+                
+                // 如果同意加入群组
+                if (response.Accepted)
+                {
+                    // 将用户添加到群组成员列表
+                    var addToGroupSuccess = await GroupDbService.Instance.AddMemberAsync(response.GroupId, response.ReceiverId);
+                    // 将群组添加到用户的群组列表
+                    var addToUserSuccess = await UserDbService.Instance.JoinGroupAsync(response.ReceiverId, response.GroupId);
+                    
+                    if (!addToGroupSuccess || !addToUserSuccess)
+                    {
+                        return Results.Json(new 
+                        { 
+                            code = "1302",
+                            message = "添加群组成员失败"
+                        });
+                    }
+
+                    response.Content = $"群主已同意您加入群组 {response.GroupName}";
+                }
+                else
+                {
+                    response.Content = $"群主已拒绝您加入群组 {response.GroupName}";
+                }
+
+                // 通过WebSocket发送响应消息给申请人
+                var success = await WebSocketManager.Instance.SendMessageToUserAsync(
+                    response.ReceiverId,
+                    response.ToJson()
+                );
+
+                // 将响应存入申请人的待处理消息箱
+                await PendingRequestBoxesDbService.Instance.InsertPendingRequestAsync(
+                    response.ReceiverId,
+                    response
+                );
+
+                return Results.Json(new 
+                { 
+                    code = "0000",
+                    message = success ? 
+                        (response.Accepted ? "已同意入群申请" : "已拒绝入群申请") : 
+                        "响应已保存，申请人当前不在线"
+                });
+            }
+            catch (Exception ex)
+            {
+                return Results.Json(new
+                {
+                    code = "5200",
+                    message = $"处理入群申请失败: {ex.Message}"
+                });
+            }
+        });
+
         return group;
     }
     

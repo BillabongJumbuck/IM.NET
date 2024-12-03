@@ -177,13 +177,13 @@ namespace IMClient.ViewModels
         private async void UpdateFriendsAndGroupsList(string searchContent)
         {
             // 如果是好友列表
-            if (_friendsListViewModel.FriendsList != null)
+            if (_friendsListViewModel.FriendsList.Count != 0)
             {
                 var filteredFriends = _friendsListViewModel.FriendsList
                     .Where(friend => friend.Name.Contains(searchContent, StringComparison.OrdinalIgnoreCase))
                     .ToList();
 
-                Application.Current.Dispatcher.Invoke(() =>
+                await Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     _friendsListViewModel.FilteredFriends.Clear();
                     foreach (var friend in filteredFriends)
@@ -194,13 +194,13 @@ namespace IMClient.ViewModels
             }
 
             // 如果是群组列表
-            if (_groupsListViewModel.GroupsList != null)
+            if (_groupsListViewModel.GroupsList.Count != 0)
             {
                 var filteredGroups = _groupsListViewModel.GroupsList
                     .Where(group => group.Name.Contains(searchContent, StringComparison.OrdinalIgnoreCase))
                     .ToList();
 
-                Application.Current.Dispatcher.Invoke(() =>
+                await Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     _groupsListViewModel.FilteredGroups.Clear();
                     foreach (var group in filteredGroups)

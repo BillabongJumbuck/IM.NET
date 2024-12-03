@@ -4,10 +4,13 @@ using IMClient.Model.Message;
 using IMClient.Model.UI;
 using System.Collections.ObjectModel;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
+using IMClient.Config;
 using IMClient.Model;
+using IMClient.Model.DTO;
 using IMClient.WebSocketService;
 
 namespace IMClient.ViewModels
@@ -15,10 +18,9 @@ namespace IMClient.ViewModels
     public partial class GroupNotificationViewModel : ObservableObject
     {
         private readonly HttpClient _httpClient;
-        
-        [ObservableProperty] 
-        private ObservableCollection<GroupNotification> notificationList = new();
-        
+
+        [ObservableProperty] private ObservableCollection<GroupNotification> notificationList = new();
+
         public GroupNotificationViewModel()
         {
             _httpClient = new HttpClient();
@@ -39,6 +41,7 @@ namespace IMClient.ViewModels
                         SenderId = joinGroupRequest.SenderId,
                         Action = $"请求加入{joinGroupRequest.GroupName}群组",
                         GroupId = joinGroupRequest.GroupId,
+                        GroupCreator = joinGroupRequest.GroupCreator,
                         Time = DateTime.Now.ToString("yyyy/MM/dd"),
                         Message = $"留言：{joinGroupRequest.Description}",
                         Status = "待处理",
@@ -61,59 +64,95 @@ namespace IMClient.ViewModels
 
                         if (joinGroupResponse.Content.Contains("同意"))
                         {
-                            // TODO:显示新群组
                             ChatWindowViewModel.Instance.GetContactsViewModel()?.JoinGroupAccept(
                                 User.UserId ?? throw new InvalidOperationException(),
                                 new GroupViewModel
                                 {
                                     Id = joinGroupResponse.GroupId,
                                     Name = joinGroupResponse.GroupName,
-                                    // Creator = joinGroupResponse.Creator,
-                                    // Avatar = joinGroupResponse.Avatar
+                                    Creator = joinGroupResponse.GroupAvatar,
+                                    Avatar = joinGroupResponse.GroupName
                                 });
                         }
                     }
                 });
             }
         }
+
         [RelayCommand]
-        private async Task AcceptGroupRequest(GroupNotification notification)
+        private async Task AcceptJoinGroupRequest(GroupNotification notification)
+        {
+            await HandleJoinGroupRequest(notification, true);
+        }
+
+        [RelayCommand]
+        private async Task RejectJoinGroupRequest(GroupNotification notification)
+        {
+            await HandleJoinGroupRequest(notification, false);
+        }
+
+        private async Task HandleJoinGroupRequest(GroupNotification notification, bool accepted)
         {
             try
             {
-                var requestData = new
+                // 构造请求体
+                var requestData = new JoinGroupResponse
                 {
-                    MessageId = notification.RequestMessageId,
-                    GroupId = notification.GroupId,
-                    SenderId = notification.SenderId,
-                    Status = "accepted"
+                    SenderId = User.UserId ?? throw new InvalidOperationException(),
+                    SenderName = User.UserName ?? throw new InvalidOperationException(),
+                    SenderAvatar = User.UserAvatar,
+                    ReceiverId = notification.SenderId!,
+                    Content = accepted ? $"已同意加入{notification.Name}群组" : $"已拒绝加入{notification.Name}群组",
+                    GroupId = notification.GroupId!,
+                    GroupName = notification.Name!,
+                    GroupAvatar = notification.Avatar!,
+                    GroupCreator = notification.GroupCreator,
+                    RequestMessageId = notification.RequestMessageId,
+                    Accepted = accepted,
                 };
 
                 var jsonContent = JsonSerializer.Serialize(requestData);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-                var response = await _httpClient.PostAsync("/group/handlerequest", content);
-                var jsonResponse = await response.Content.ReadAsStringAsync();
+                var response = await _httpClient.PostAsync(
+                    $"{NetWorkConfig.BaseUrl}/group/joinresponse",
+                    content
+                );
 
-                using var document = JsonDocument.Parse(jsonResponse);
-                var root = document.RootElement;
-                
-                if (root.GetProperty("code").GetString() == "0000")
+                if (response.IsSuccessStatusCode)
                 {
-                    notification.Status = "已同意";
-                    MessageBox.Show("已同意加入群组请求", "提示");
+                    // 更新UI状态
+                    notification.Status = accepted ? "已同意" : "已拒绝";
+
+                    // 如果接受请求且成功，触发好友列表刷新
+                    if (accepted)
+                    {
+                        ChatWindowViewModel.Instance.GetContactsViewModel()?.JoinGroupAccept(User.UserId,
+                            new GroupViewModel
+                            {
+                                Id = notification.SenderId,
+                                Name = notification.Name ?? throw new InvalidOperationException("Name为空"),
+                                Avatar = notification.Avatar ?? throw new InvalidOperationException("Avatar为空"),
+                                Creator = notification.GroupCreator,
+                                IsJoined = true
+                            });
+                    }
                 }
                 else
                 {
-                    MessageBox.Show($"处理群组请求失败：{root.GetProperty("message").GetString()}", "错误");
+                    var error = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+                    throw new Exception(error?.Message ?? "处理群组请求失败");
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"处理群组请求失败：{ex.Message}", "错误");
+                MessageBox.Show($"处理群组请求失败：{ex.Message}");
+                // 可能需要回滚UI状态
+                notification.Status = "待处理";
             }
         }
-        
+
+
         // 将主动请求添加群组通知
         public void JoinGroupRequest(GroupNotification notification)
         {

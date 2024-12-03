@@ -7,8 +7,9 @@ namespace IMClient.Model.Message
         public override string SystemType => "JoinGroupResponse";
         
         public string GroupId { get; set; } = null!;
-        
         public string GroupName { get; set; } = null!;
+        public string GroupAvatar { get; set; } = null!;
+        public string GroupCreator { get; set; } = null!;
 
         public override string ToJson()
         {
@@ -24,6 +25,8 @@ namespace IMClient.Model.Message
                 SystemType,      // JoinGroupResponse
                 GroupId,         // 群组ID
                 GroupName,       // 群组名称
+                GroupAvatar,     // 群组头像
+                GroupCreator,    // 群主
                 Accepted,        // 是否同意加入
                 RequestMessageId // 原请求消息ID
             };

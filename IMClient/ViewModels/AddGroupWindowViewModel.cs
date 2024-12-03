@@ -7,7 +7,6 @@ using IMClient.Config;
 using IMClient.Model.UI;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Windows;
 using IMClient.Model;
 using IMClient.Model.Message;
 
@@ -99,6 +98,8 @@ namespace IMClient.ViewModels
                 {
                     GroupId = group.Id,
                     GroupName = group.Name,
+                    GroupAvatar = group.Avatar,
+                    GroupCreator = group.Creator!,
                     SenderId = User.UserId,
                     SenderName = User.UserName!,
                     SenderAvatar = User.UserAvatar,
@@ -129,6 +130,7 @@ namespace IMClient.ViewModels
                         Name = group.Name,
                         Avatar = group.Avatar,
                         GroupId = group.Id,
+                        GroupCreator = group.Creator!,
                         Action = "申请加入群组",
                         Time = DateTime.Now.ToString("yyyy-MM-dd"),
                         Message = "我：申请加入群组",
@@ -139,6 +141,7 @@ namespace IMClient.ViewModels
                     var notificationViewModel = contactsViewModel?.GetGroupNotificationViewModel();
                     
                     notificationViewModel?.JoinGroupRequest(notification);
+                    contactsViewModel?.CheckGroupNotification();
                 }
                 else
                 {

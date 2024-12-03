@@ -10,10 +10,13 @@ public partial class GroupNotification : ObservableObject
     private string? avatar;
     
     [ObservableProperty]
-    private string? senderId;
+    private string senderId = null!;
 
     [ObservableProperty]
-    private string? groupId;
+    private string groupId = null!;
+
+    [ObservableProperty] 
+    private string groupCreator = null!;
 
     [ObservableProperty]
     private string? action;

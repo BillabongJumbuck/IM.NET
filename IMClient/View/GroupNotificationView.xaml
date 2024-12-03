@@ -121,12 +121,12 @@
                                       Visibility="{Binding Status, Converter={StaticResource PendingStatusToVisibilityConverter}}">
                                     <Button Content="接受" 
                                         Style="{StaticResource AcceptButtonStyle}"
-                                        Command="{Binding DataContext.AcceptFriendRequestCommand, 
+                                        Command="{Binding DataContext.AcceptJoinGroupRequestCommand, 
                                                   RelativeSource={RelativeSource AncestorType=ListView}}"
                                         CommandParameter="{Binding}"/>
                                     <Button Content="拒绝" 
                                         Style="{StaticResource RejectButtonStyle}"
-                                        Command="{Binding DataContext.RejectFriendRequestCommand, 
+                                        Command="{Binding DataContext.RejectJoinGroupRequestCommand, 
                                                   RelativeSource={RelativeSource AncestorType=ListView}}"
                                         CommandParameter="{Binding}"/>
                                 </StackPanel>

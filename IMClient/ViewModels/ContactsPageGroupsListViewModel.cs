@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Input;
 using IMClient.Cache.Repositories;
 using IMClient.Model;
 using IMClient.Model.DataBase;
-using IMClient.Model.DTO;
 using IMClient.Model.UI;
 using IMClient.View;
 

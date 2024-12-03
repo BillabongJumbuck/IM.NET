@@ -68,7 +68,7 @@ namespace IMClient.ViewModels
                 {
                     Id = friend.FriendId,
                     Name = friend.FriendName,
-                    Avatar = friend.FriendAvatar ?? string.Empty,
+                    Avatar = friend.FriendAvatar,
                 });
             }
         }
@@ -86,7 +86,7 @@ namespace IMClient.ViewModels
             {
                 var group = new GroupDto
                 {
-                    Creator = User.UserId!,
+                    Creator = User.UserId,
                     Members = SelectedFriends.Select(f => f.Id).ToArray(),
                 };
 
@@ -106,6 +106,15 @@ namespace IMClient.ViewModels
                     {
                         MessageBox.Show("创建群聊成功", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                         Application.Current.Windows.OfType<InitiateGroupChatWindow>().FirstOrDefault()?.Close();
+                        // 更新群组聊天页表
+                        var contactsViewModel = ChatWindowViewModel.Instance.GetContactsViewModel();
+                        contactsViewModel?.JoinGroupAccept(User.UserId, new GroupViewModel
+                        {
+                            Id = result.Data!.GroupId,
+                            Name = result.Data!.GroupName,
+                            Avatar = result.Data!.GroupAvatar,
+                            Creator = result.Data!.Creator
+                        });
                     }
                     else
                     {
@@ -132,18 +141,6 @@ namespace IMClient.ViewModels
             if (SelectedFriends.Contains(friend))
             {
                 SelectedFriends.Remove(friend);
-            }
-        }
-
-        public void UpdateSelection(FriendViewModel friend, bool isSelected)
-        {
-            if (isSelected)
-            {
-                AddToSelectedFriends(friend);
-            }
-            else
-            {
-                RemoveFromSelectedFriends(friend);
             }
         }
 

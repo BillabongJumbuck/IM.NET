@@ -57,6 +57,9 @@ namespace IMClient.Model
 
         [JsonPropertyName("groupName")]
         public string GroupName { get; set; } = "";
+        
+        [JsonPropertyName("groupAvatar")]
+        public string GroupAvatar { get; set; } = "";
 
         [JsonPropertyName("creator")]
         public string Creator { get; set; } = "";

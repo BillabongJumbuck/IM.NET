@@ -65,4 +65,5 @@ app.MapGroup("/message").MapMessageApi();
 app.MapGroup("/group").MapGroupApi();
 
 // Specify the port to listen on port 8080
-app.Run("http://localhost:8080");
+// app.Run("http://localhost:8080");
+app.Run("http://0.0.0.0:8080");

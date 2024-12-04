@@ -7,6 +7,15 @@ namespace IMClient.ViewModels
 {
     public partial class ChatWindowViewModel : ObservableObject
     {
+        [ObservableProperty] 
+        private string userAvatar =User.UserAvatar;
+
+        [ObservableProperty] 
+        private string userName =User.UserName;
+
+        [ObservableProperty]
+        private string userId = User.UserId;
+
         // 使用 Lazy<T> 进行懒加载, 确保在第一次使用时才创建实例
         private static readonly Lazy<ChatWindowViewModel> _lazyInstance =
             new Lazy<ChatWindowViewModel>(() => new ChatWindowViewModel());
@@ -60,5 +69,27 @@ namespace IMClient.ViewModels
         {
             return Instance._contactsPageViewModel;
         }
+
+        [RelayCommand]
+        public void ShowUserDetail()
+        {
+            var mousePosition = System.Windows.Input.Mouse.GetPosition(System.Windows.Application.Current.MainWindow);
+
+            var detailWindow = new UserDetailWindow
+            {
+                DataContext = new
+                {
+                    Avatar = UserAvatar,
+                    Name = UserName,
+                    Id = $"用户id:{UserId}"
+                }
+            };
+
+            detailWindow.Left = System.Windows.Application.Current.MainWindow.Left + mousePosition.X;
+            detailWindow.Top = System.Windows.Application.Current.MainWindow.Top + mousePosition.Y;
+
+            detailWindow.Show();
+        }
+
     }
 }

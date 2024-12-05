@@ -30,6 +30,8 @@ namespace IMClient.ViewModels
 
         private readonly ContactsPageGroupsListViewModel _groupsListViewModel;
 
+        public static event Action<ChatParticipantViewModel>? ParticipantAdded;
+
         public ContactsPageViewModel()
         {
             _friendRepository = FriendCacheRepository.Instance;
@@ -97,6 +99,8 @@ namespace IMClient.ViewModels
             // 添加到UI
             _friendsListViewModel.FriendsList.Add(friendViewModel);
             _friendsListViewModel.FilteredFriends.Add(friendViewModel);
+
+            
             // 从数据库加载好友列表
             var cachedFriends = await _friendRepository.GetCachedFriendsAsync(userId);
             cachedFriends.Add(new FriendDataBase
@@ -114,6 +118,7 @@ namespace IMClient.ViewModels
             {
                 UserId = friendViewModel.Id, UserName = friendViewModel.Name, Avatar = friendViewModel.Avatar
             });
+            ParticipantAdded?.Invoke(friendViewModel);
         }
 
         public async Task JoinGroupAccept(string userId, GroupViewModel groupViewModel)
@@ -121,6 +126,8 @@ namespace IMClient.ViewModels
             // 添加待UI
             _groupsListViewModel.GroupsList.Add(groupViewModel);
             _groupsListViewModel.FilteredGroups.Add(groupViewModel);
+
+            
             // 从数据库加载群组列表
             var cachedGroups = await _groupRepository.GetCachedGroupsAsync(userId);
             cachedGroups.Add(new GroupDataBase
@@ -139,6 +146,7 @@ namespace IMClient.ViewModels
             {
                 GroupId = groupViewModel.Id, GroupName = groupViewModel.Name, Avatar = groupViewModel.Avatar
             });
+            ParticipantAdded?.Invoke(groupViewModel);
         }
 
         // 返回好友通知ViewModel

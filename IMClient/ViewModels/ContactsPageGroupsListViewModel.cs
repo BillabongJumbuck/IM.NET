@@ -35,7 +35,7 @@ namespace IMClient.ViewModels
 
             GroupCreatorManagerViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
             GroupCreatorManagerViewModel.GroupNameUpdated += OnGroupNameUpdated;
-
+            ContactsPageViewModel.ParticipantAdded += OnGroupAdded;
             // 监听好友列表更新事件
             User.OnGroupListUpdated += () =>
             {
@@ -149,5 +149,11 @@ namespace IMClient.ViewModels
                 }
             });
         }
+
+        private async void OnGroupAdded(ChatParticipantViewModel model)
+        {
+            await LoadGroupsAsync();
+        }
+
     }
 }

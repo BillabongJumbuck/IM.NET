@@ -34,7 +34,10 @@ public partial class GroupDetailsViewModel : ObservableObject
         Avatar = group.Avatar;
         GroupId = group.Id;
         GroupMembers = new ObservableCollection<FriendViewModel>();
-        
+
+        GroupNotificationViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
+        GroupNotificationViewModel.GroupNameUpdated += OnGroupNameUpdated;
+
         // 加载群成员信息
         _ = LoadGroupMembersAsync();
     }
@@ -124,5 +127,21 @@ public partial class GroupDetailsViewModel : ObservableObject
     private void DeleteGroup()
     {
         MessageBox.Show("删除群聊功能待实现");
+    }
+
+    private void OnGroupAvatarUpdated(string groupId, string newAvatar)
+    {
+        if (GroupId == groupId)
+        {
+            Avatar = newAvatar;
+        }
+
+    }
+    public void OnGroupNameUpdated(string groupId, string newName)
+    {
+        if (GroupId == groupId)
+        {
+            Name = newName;
+        }
     }
 }

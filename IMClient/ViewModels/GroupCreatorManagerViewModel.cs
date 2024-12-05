@@ -207,6 +207,7 @@ public partial class GroupCreatorManagerViewModel : ObservableObject
                         await _groupRepository.UpdateGroupNameAsync(User.UserId, GroupId, Name!);
                         await _chatRecordRepository.UpdateGroupNameAsync(GroupId, Name!, User.UserId);
 
+
                         MessageBox.Show("群名称修改成功！", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
                         return true;
                     }

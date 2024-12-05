@@ -77,6 +77,17 @@ namespace IMClient.ViewModels
                         }
                     }
                 });
+            }else if (message is InitialGroupNotification initialGroupNotification){
+                Application.Current.Dispatcher.BeginInvoke(() => {ChatWindowViewModel.Instance.GetContactsViewModel()?.JoinGroupAccept(
+                    User.UserId ?? throw new InvalidOperationException(),
+                    new GroupViewModel
+                    {
+                        Id = initialGroupNotification.GroupId,
+                        Name = initialGroupNotification.GroupName,
+                        Creator = initialGroupNotification.Creator,
+                        Avatar = initialGroupNotification.GroupAvatar
+                    });
+                });
             }
         }
 

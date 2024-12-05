@@ -2,7 +2,7 @@
 
 namespace IMClient.Model.Message
 {
-    [JsonConverter(typeof(MsgTypeConverter))]
+    [JsonConverter(typeof(SystemMessageJsonDerivedTypeConverter))]
     public abstract class SystemMessage : BaseMessage
     {
         public abstract string SystemType { get; } 

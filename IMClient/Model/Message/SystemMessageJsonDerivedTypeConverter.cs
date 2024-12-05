@@ -13,7 +13,10 @@ namespace IMClient.Model.Message;
 [JsonDerivedType(typeof(AddFriendResponse), typeDiscriminator: "AddFriendResponse")]
 [JsonDerivedType(typeof(JoinGroupRequest), typeDiscriminator: "JoinGroupRequest")]
 [JsonDerivedType(typeof(JoinGroupResponse), typeDiscriminator: "JoinGroupResponse")]
-public class MsgTypeConverter : JsonConverter<SystemMessage>
+[JsonDerivedType(typeof(InitialGroupNotification), typeDiscriminator: "InitialGroupNotification")]
+[JsonDerivedType(typeof(GroupNameUpdateNotification), typeDiscriminator: "GroupNameUpdateNotification")]
+[JsonDerivedType(typeof(GroupAvatarUpdateNotification), typeDiscriminator: "GroupAvatarUpdateNotification")]
+public class SystemMessageJsonDerivedTypeConverter : JsonConverter<SystemMessage>
 {
     public override SystemMessage Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
@@ -33,6 +36,12 @@ public class MsgTypeConverter : JsonConverter<SystemMessage>
                     return JsonSerializer.Deserialize<JoinGroupRequest>(root.GetRawText(), options) ?? throw new InvalidOperationException();
                 case "JoinGroupResponse":
                     return JsonSerializer.Deserialize<JoinGroupResponse>(root.GetRawText(), options) ?? throw new InvalidOperationException();
+                case "InitialGroupNotification":
+                    return JsonSerializer.Deserialize<InitialGroupNotification>(root.GetRawText(), options) ?? throw new InvalidOperationException();
+                case "GroupNameUpdateNotification":
+                    return JsonSerializer.Deserialize<GroupNameUpdateNotification>(root.GetRawText(), options) ?? throw new InvalidOperationException();
+                case "GroupAvatarUpdateNotification":
+                    return JsonSerializer.Deserialize<GroupAvatarUpdateNotification>(root.GetRawText(), options) ?? throw new InvalidOperationException();
                 default:
                     throw new JsonException($"Unknown SystemType: {systemType}");
             }

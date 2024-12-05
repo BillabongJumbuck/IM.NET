@@ -22,10 +22,10 @@ namespace IMServer.Models
         public string Creator { get; set; } = null!;  // 群主
         
         [BsonElement("adminId")]
-        public string[] AdminId { get; set; } = Array.Empty<string>();
+        public string[] AdminId { get; set; } = [];
 
         [BsonElement("members")]
-        public string[] Members { get; set; } = Array.Empty<string>();
+        public string[] Members { get; set; } = [];
 
         public void GenerateGroupId()
         {
@@ -40,7 +40,7 @@ namespace IMServer.Models
         // 获取群组成员列表
         public string[] GetMembers()
         {
-            return Members ?? Array.Empty<string>();
+            return Members ?? [];
         }
 
         // 检查用户是否是群组成员

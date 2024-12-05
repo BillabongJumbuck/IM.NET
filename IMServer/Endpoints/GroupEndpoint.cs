@@ -16,12 +16,12 @@ public static class GroupEndpoint
 
                 if (group == null)
                 {
-                    return Results.Json(new 
-                    { 
-                        code = "1201", 
-                        message = "请求参数错误" 
+                    return Results.Json(new
+                    {
+                        code = "1201",
+                        message = "请求参数错误"
                     });
-                }   
+                }
 
                 if (group.Members == null || group.Members.Length < 3)
                 {
@@ -40,7 +40,7 @@ public static class GroupEndpoint
                         message = "群组创建者必须在成员列表中"
                     });
                 }
-                
+
                 if (!await group.GenerateGroupName())
                 {
                     return Results.Json(new
@@ -48,25 +48,44 @@ public static class GroupEndpoint
                         code = "1207",
                         message = "生成群组名称失败"
                     });
-                }   
+                }
 
                 group.GenerateGroupId();
 
-                
+
                 var createdGroup = await GroupDbService.Instance.CreateGroupAsync(group);
 
                 // 将群组ID添加到每个成员的Groups中
                 foreach (var member in createdGroup.Members)
                 {
                     await UserDbService.Instance.AddGroupToUserAsync(member, createdGroup.GroupId);
+                    if (member != createdGroup.Creator)
+                    {
+                        // 发送初始化群组通知
+                        var initialGroupNotification = new InitialGroupNotification
+                        {
+                            MessageId = Guid.NewGuid().ToString(),
+                            SenderId = "0000000000",
+                            SenderName = "系统",
+                            SenderAvatar = "",
+                            ReceiverId = member,
+                            GroupId = createdGroup.GroupId,
+                            GroupName = createdGroup.GroupName,
+                            GroupAvatar = createdGroup.Avatar,
+                            Creator = createdGroup.Creator
+                        };
+                        await WebSocketManager.Instance.SendMessageToUserAsync(member,
+                            initialGroupNotification.ToJson());
+                    }
                 }
 
                 return Results.Json(new
                 {
                     code = "0000",
                     message = "创建成功",
-                    data = new { 
-                        groupId = createdGroup.GroupId , 
+                    data = new
+                    {
+                        groupId = createdGroup.GroupId,
                         groupName = createdGroup.GroupName,
                         groupAvatar = createdGroup.Avatar,
                         creator = createdGroup.Creator,
@@ -88,29 +107,29 @@ public static class GroupEndpoint
         //根据群组ID获取群组信息,包括群组信息和群组成员信息
         group.MapPost("/groupinfo", async (HttpContext context) =>
         {
-            try 
+            try
             {
                 // 直接解析 JSON 数据为动态类型
                 var requestGroup = await context.Request.ReadFromJsonAsync<Group>();
                 var groupId = requestGroup?.GroupId;
-                
+
                 if (string.IsNullOrEmpty(groupId))
                 {
-                    return Results.Json(new 
-                    { 
-                        code = "1201", 
-                        message = "群组ID不能为空" 
+                    return Results.Json(new
+                    {
+                        code = "1201",
+                        message = "群组ID不能为空"
                     });
                 }
 
                 var group = await GroupDbService.Instance.GetGroupByIdAsync(groupId);
-                
+
                 if (group == null)
                 {
-                    return Results.Json(new 
-                    { 
-                        code = "1104", 
-                        message = "群组不存在" 
+                    return Results.Json(new
+                    {
+                        code = "1104",
+                        message = "群组不存在"
                     });
                 }
 
@@ -120,8 +139,8 @@ public static class GroupEndpoint
                 {
                     code = "0000",
                     message = "获取成功",
-                    data = new 
-                    { 
+                    data = new
+                    {
                         group = new
                         {
                             groupId = group.GroupId,
@@ -131,7 +150,7 @@ public static class GroupEndpoint
                             adminId = group.AdminId,
                             members = group.Members
                         },
-                        members = members?.Select(m => new 
+                        members = members?.Select(m => new
                         {
                             userId = m.UserId,
                             userName = m.UserName,
@@ -156,14 +175,14 @@ public static class GroupEndpoint
             {
                 // 解析请求体
                 var request = await context.Request.ReadFromJsonAsync<UpdateGroupNameRequest>();
-                
-                if (request == null || string.IsNullOrEmpty(request.UserId) || 
+
+                if (request == null || string.IsNullOrEmpty(request.UserId) ||
                     string.IsNullOrEmpty(request.GroupId) || string.IsNullOrEmpty(request.NewGroupName))
                 {
-                    return Results.Json(new 
-                    { 
-                        code = "1201", 
-                        message = "请求参数错误" 
+                    return Results.Json(new
+                    {
+                        code = "1201",
+                        message = "请求参数错误"
                     });
                 }
 
@@ -171,20 +190,20 @@ public static class GroupEndpoint
                 var group = await GroupDbService.Instance.GetGroupByIdAsync(request.GroupId);
                 if (group == null)
                 {
-                    return Results.Json(new 
-                    { 
-                        code = "1104", 
-                        message = "群组不存在" 
+                    return Results.Json(new
+                    {
+                        code = "1104",
+                        message = "群组不存在"
                     });
                 }
 
                 // 检查用户是否为群主
                 if (group.Creator != request.UserId)
                 {
-                    return Results.Json(new 
-                    { 
-                        code = "1301", 
-                        message = "您不是群主" 
+                    return Results.Json(new
+                    {
+                        code = "1301",
+                        message = "您不是群主"
                     });
                 }
 
@@ -192,19 +211,45 @@ public static class GroupEndpoint
                 var success = await GroupDbService.Instance.UpdateGroupAsync(request.GroupId, request.NewGroupName);
                 if (!success)
                 {
-                    return Results.Json(new 
-                    { 
-                        code = "1302", 
-                        message = "修改群组名称失败" 
+                    return Results.Json(new
+                    {
+                        code = "1302",
+                        message = "修改群组名称失败"
                     });
                 }
 
-                return Results.Json(new
+                // 先返回成功消息
+                var response = Results.Json(new
                 {
                     code = "0000",
                     message = "修改成功",
                     data = new { groupName = request.NewGroupName }
                 });
+
+                // 异步发送通知
+                _ = Task.Run(async () =>
+                {
+                    foreach (var member in group.Members)
+                    {
+                        if (member != request.UserId)
+                        {
+                            var updateGroupNameNotification = new GroupNameUpdateNotification
+                            {
+                                MessageId = Guid.NewGuid().ToString(),
+                                SenderName = "系统",
+                                SenderId = "0000000000",
+                                SenderAvatar = "",
+                                ReceiverId = member,
+                                GroupId = request.GroupId,
+                                GroupName = request.NewGroupName
+                            };
+                            await WebSocketManager.Instance.SendMessageToUserAsync(member,
+                                updateGroupNameNotification.ToJson());
+                        }
+                    }
+                });
+
+                return response;
             }
             catch (Exception ex)
             {
@@ -300,12 +345,38 @@ public static class GroupEndpoint
                     });
                 }
 
-                return Results.Json(new
+                // 返回成功消息
+                var response = Results.Json(new
                 {
                     code = "0000",
                     message = "修改成功",
                     newAvatar = avatarUrl
                 });
+
+                // 发送群头像修改通知
+                _ = Task.Run(async () =>
+                {
+                    foreach (var member in group.Members)
+                    {
+                        if (member != userId)
+                        {
+                            var updateGroupAvatarNotification = new GroupAvatarUpdateNotification
+                            {
+                                MessageId = Guid.NewGuid().ToString(),
+                                SenderName = "系统",
+                                SenderId = "0000000000",
+                                SenderAvatar = "",
+                                ReceiverId = member,
+                                GroupId = groupId,
+                                GroupAvatar = avatarUrl
+                            };
+                            await WebSocketManager.Instance.SendMessageToUserAsync(member,
+                                updateGroupAvatarNotification.ToJson());
+                        }
+                    }
+                });
+
+                return response;
             }
             catch (Exception ex)
             {
@@ -324,8 +395,8 @@ public static class GroupEndpoint
                 var joinGroupReq = await context.Request.ReadFromJsonAsync<JoinGroupRequest>();
                 if (joinGroupReq == null)
                 {
-                    return Results.Json(new 
-                    { 
+                    return Results.Json(new
+                    {
                         code = "1201",
                         message = "无效的请求体"
                     });
@@ -335,8 +406,8 @@ public static class GroupEndpoint
                 var group = await GroupDbService.Instance.GetGroupByIdAsync(joinGroupReq.GroupId);
                 if (group == null)
                 {
-                    return Results.Json(new 
-                    { 
+                    return Results.Json(new
+                    {
                         code = "1104",
                         message = "群组不存在"
                     });
@@ -345,8 +416,8 @@ public static class GroupEndpoint
                 // 验证用户是否已经在群组中
                 if (group.Members.Contains(joinGroupReq.SenderId))
                 {
-                    return Results.Json(new 
-                    { 
+                    return Results.Json(new
+                    {
                         code = "1205",
                         message = "您已经是群成员"
                     });
@@ -369,8 +440,8 @@ public static class GroupEndpoint
                     joinGroupReq
                 );
 
-                return Results.Json(new 
-                { 
+                return Results.Json(new
+                {
                     code = "0000",
                     message = success ? "入群请求已发送" : "入群请求已保存，群主当前不在线"
                 });
@@ -387,13 +458,13 @@ public static class GroupEndpoint
 
         group.MapPost("/joinresponse", async (HttpContext context) =>
         {
-            try 
+            try
             {
                 var response = await context.Request.ReadFromJsonAsync<JoinGroupResponse>();
                 if (response == null)
                 {
-                    return Results.Json(new 
-                    { 
+                    return Results.Json(new
+                    {
                         code = "1201",
                         message = "无效的请求体"
                     });
@@ -403,8 +474,8 @@ public static class GroupEndpoint
                 var _group = await GroupDbService.Instance.GetGroupByIdAsync(response.GroupId);
                 if (_group == null)
                 {
-                    return Results.Json(new 
-                    { 
+                    return Results.Json(new
+                    {
                         code = "1104",
                         message = "群组不存在"
                     });
@@ -413,27 +484,29 @@ public static class GroupEndpoint
                 // 验证是否为群主操作
                 if (_group.Creator != response.SenderId)
                 {
-                    return Results.Json(new 
-                    { 
+                    return Results.Json(new
+                    {
                         code = "1301",
                         message = "只有群主可以处理入群申请"
                     });
                 }
 
                 response.GenerateMessageId();
-                
+
                 // 如果同意加入群组
                 if (response.Accepted)
                 {
                     // 将用户添加到群组成员列表
-                    var addToGroupSuccess = await GroupDbService.Instance.AddMemberAsync(response.GroupId, response.ReceiverId);
+                    var addToGroupSuccess =
+                        await GroupDbService.Instance.AddMemberAsync(response.GroupId, response.ReceiverId);
                     // 将群组添加到用户的群组列表
-                    var addToUserSuccess = await UserDbService.Instance.JoinGroupAsync(response.ReceiverId, response.GroupId);
-                    
+                    var addToUserSuccess =
+                        await UserDbService.Instance.JoinGroupAsync(response.ReceiverId, response.GroupId);
+
                     if (!addToGroupSuccess || !addToUserSuccess)
                     {
-                        return Results.Json(new 
-                        { 
+                        return Results.Json(new
+                        {
                             code = "1302",
                             message = "添加群组成员失败"
                         });
@@ -458,12 +531,10 @@ public static class GroupEndpoint
                     response
                 );
 
-                return Results.Json(new 
-                { 
+                return Results.Json(new
+                {
                     code = "0000",
-                    message = success ? 
-                        (response.Accepted ? "已同意入群申请" : "已拒绝入群申请") : 
-                        "响应已保存，申请人当前不在线"
+                    message = success ? (response.Accepted ? "已同意入群申请" : "已拒绝入群申请") : "响应已保存，申请人当前不在线"
                 });
             }
             catch (Exception ex)
@@ -478,7 +549,8 @@ public static class GroupEndpoint
 
         return group;
     }
-    
+
+
 
     public class UpdateGroupNameRequest
     {

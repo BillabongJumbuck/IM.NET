@@ -43,6 +43,10 @@ public partial class ChatPageViewModel : ObservableObject
         WebSocketConnection.OnMessageReceived += OnMessageReceived;
         GroupCreatorManagerViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
         GroupCreatorManagerViewModel.GroupNameUpdated += OnGroupNameUpdated;
+
+        GroupNotificationViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
+        GroupNotificationViewModel.GroupNameUpdated += OnGroupNameUpdated;
+
         ContactsPageViewModel.ParticipantAdded+= OnParticipantAdded;
         FilteredParticipants = new ObservableCollection<ChatParticipantViewModel>();
         FilterParticipants(string.Empty);
@@ -317,7 +321,7 @@ public partial class ChatPageViewModel : ObservableObject
             }
         });
     }
-    private void OnGroupNameUpdated(string groupId, string newName)
+    public void OnGroupNameUpdated(string groupId, string newName)
     {
         Application.Current.Dispatcher.Invoke(() =>
         {
@@ -331,7 +335,7 @@ public partial class ChatPageViewModel : ObservableObject
         });
     }
 
-    private async void OnParticipantAdded(ChatParticipantViewModel chatParticipantViewModel)
+    public async void OnParticipantAdded(ChatParticipantViewModel chatParticipantViewModel)
     {
         ChatParticipants.Add(chatParticipantViewModel);
         ChatMessage chatMessage = new ChatMessage()

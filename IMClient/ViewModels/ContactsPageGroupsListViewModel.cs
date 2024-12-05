@@ -35,6 +35,10 @@ namespace IMClient.ViewModels
 
             GroupCreatorManagerViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
             GroupCreatorManagerViewModel.GroupNameUpdated += OnGroupNameUpdated;
+
+            GroupNotificationViewModel.GroupAvatarUpdated += OnGroupAvatarUpdated;
+            GroupNotificationViewModel.GroupNameUpdated += OnGroupNameUpdated;
+
             ContactsPageViewModel.ParticipantAdded += OnGroupAdded;
             // 监听好友列表更新事件
             User.OnGroupListUpdated += () =>
@@ -120,7 +124,8 @@ namespace IMClient.ViewModels
                 }
             });
         }
-        private void OnGroupAvatarUpdated(string groupId, string newAvatar)
+
+        public void OnGroupAvatarUpdated(string groupId, string newAvatar)
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
@@ -135,7 +140,7 @@ namespace IMClient.ViewModels
             });
         }
 
-        private void OnGroupNameUpdated(string groupId, string newName)
+        public void OnGroupNameUpdated(string groupId, string newName)
         {
             Application.Current.Dispatcher.Invoke(() =>
             {

@@ -86,7 +86,20 @@ public class WebSocketConnection
                         }
                         else if (messageType == "SYSTEM")
                         {
-                            message = JsonSerializer.Deserialize<SystemMessage>(messageJson);
+                            var systemType = root.GetProperty("SystemType").GetString();
+                            if (systemType== "GroupAvatarUpdateNotification")
+                            {
+                                message = JsonSerializer.Deserialize<GroupAvatarUpdateNotification>(messageJson);
+                            }
+                            else if (systemType == "GroupNameUpdateNotification")
+                            {
+                                message = JsonSerializer.Deserialize<GroupNameUpdateNotification>(messageJson);
+                            }
+                            else
+                            {
+                                message = JsonSerializer.Deserialize<SystemMessage>(messageJson);
+                            }
+                            
                         }
 
                         if (message != null)

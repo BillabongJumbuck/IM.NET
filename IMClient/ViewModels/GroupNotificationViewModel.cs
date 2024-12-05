@@ -12,6 +12,7 @@ using IMClient.Config;
 using IMClient.Model;
 using IMClient.Model.DTO;
 using IMClient.WebSocketService;
+using System.Text.RegularExpressions;
 
 namespace IMClient.ViewModels
 {
@@ -21,6 +22,8 @@ namespace IMClient.ViewModels
 
         [ObservableProperty] private ObservableCollection<GroupNotification> notificationList = new();
 
+        public static event Action<string, string>? GroupAvatarUpdated;
+        public static event Action<string, string>? GroupNameUpdated;
         public GroupNotificationViewModel()
         {
             _httpClient = new HttpClient();
@@ -89,6 +92,14 @@ namespace IMClient.ViewModels
                         Avatar = initialGroupNotification.GroupAvatar
                     });
                 });
+            }
+            else if(message is GroupAvatarUpdateNotification groupAvatarUpdateNotification)
+            {
+                GroupAvatarUpdated?.Invoke(groupAvatarUpdateNotification.GroupId, groupAvatarUpdateNotification.GroupAvatar);
+            }
+            else if(message is GroupNameUpdateNotification groupNameUpdateNotification)
+            {
+                GroupNameUpdated?.Invoke(groupNameUpdateNotification.GroupId, groupNameUpdateNotification.GroupName);
             }
         }
 

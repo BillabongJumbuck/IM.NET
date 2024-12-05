@@ -70,7 +70,7 @@
         <!-- 左侧菜单栏 -->
         <StackPanel Grid.Column="0" Background="#2E2E2E" Grid.Row="0" Grid.RowSpan="2">
             <!-- 用户头像（不涉及更改）-->
-            <Button Style="{StaticResource MenuButtonStyle}" Margin="0,20,0,20">
+            <Button Style="{StaticResource MenuButtonStyle}" Margin="0,20,0,20" Command="{Binding ShowUserDetailCommand}">
                 <Border Width="40" Height="40" CornerRadius="3">
                     <Image Source="{Binding UserAvatarPath}" Width="40" Height="40" Stretch="UniformToFill" />
                 </Border>

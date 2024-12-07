@@ -43,14 +43,19 @@
 
 - 面对对象
 - Winform / Webform / WebAPI
-  - WPF， ASP.NET Core WebAPI
+  - 客户端：WPF MVVM，服务器： ASP.NET Core WebAPI
 - 异常处理
 - 数据库
   - MongoDB，OSS，SQLite
 - LINQ
+  - 使用LINQ操作构建HTTP报文的而请求体和响应体
+  - 使用LINQ操作进行群转发的成员筛选
 - 正则表达式
+  - 用户注册时，匹配用户输入的用户名和密码，用户名只能包含中文字符、英文字母和数字，
 - 文件操作
   - 设置头像读文件
 - 网络数据通信
   - HTTP，WebSocket
 - 多线程/异步编程
+  - 使用WPF UI线程与后台线程分离和Dispatcher机制，保证UI线程的安全更新
+  - 使用异步操作进行文件读写、网络通信和数据库操作，减少用户等待时间

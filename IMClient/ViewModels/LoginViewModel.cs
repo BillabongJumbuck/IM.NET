@@ -12,6 +12,7 @@ using IMClient.Model.DTO;
 using IMClient.View;
 using IMClient.WebSocketService;
 using Newtonsoft.Json.Linq;
+using System.Text.RegularExpressions;
 
 namespace IMClient.ViewModels
 {
@@ -41,18 +42,31 @@ namespace IMClient.ViewModels
             // 重置所有错误提示和边框颜色
             ResetErrors();
 
-            // 检查输入框是否为空
+            // 检查用户ID格式
             if (string.IsNullOrEmpty(LoginUserId))
             {
                 HasUserIdError = true;
                 UserIdError = "(用户ID不能为空)";
                 return;
             }
+            else if (!Regex.IsMatch(LoginUserId, @"^\d{10}$"))
+            {
+                HasUserIdError = true;
+                UserIdError = "(用户ID必须是10位数字)";
+                return;
+            }
 
+            // 检查密码格式
             if (string.IsNullOrEmpty(Password))
             {
                 HasPasswordError = true;
                 PasswordError = "(密码不能为空)";
+                return;
+            }
+            else if (!Regex.IsMatch(Password, @"^[a-zA-Z0-9]+$"))
+            {
+                HasPasswordError = true;
+                PasswordError = "(密码只能包含字母和数字)";
                 return;
             }
 

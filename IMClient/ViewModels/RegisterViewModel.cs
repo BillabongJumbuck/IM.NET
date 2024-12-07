@@ -132,13 +132,21 @@ namespace IMClient.ViewModels
         {
             bool isValid = true;
 
+            // 用户名验证：只能包含中文字符、数字、英文字母和下划线
             if (string.IsNullOrEmpty(UserName))
             {
                 UserNameError = "用户名不能为空";
                 HasUserNameError = true;
                 isValid = false;
             }
+            else if (!Regex.IsMatch(UserName, @"^[\u4e00-\u9fa5a-zA-Z0-9_]+$"))
+            {
+                UserNameError = "用户名只能包含中文、字母、数字和下划线";
+                HasUserNameError = true;
+                isValid = false;
+            }
 
+            // 密码验证：只能包含数字和英文字母
             if (string.IsNullOrEmpty(Password))
             {
                 PasswordError = "密码不能为空";
@@ -151,9 +159,9 @@ namespace IMClient.ViewModels
                 HasPasswordError = true;
                 isValid = false;
             }
-            else if (!Regex.IsMatch(Password, @"^[a-zA-Z0-9_]+$"))
+            else if (!Regex.IsMatch(Password, @"^[a-zA-Z0-9]+$"))
             {
-                PasswordError = "密码只能包含字母、数字和下划线";
+                PasswordError = "密码只能包含字母和数字";
                 HasPasswordError = true;
                 isValid = false;
             }

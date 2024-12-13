@@ -16,26 +16,18 @@ namespace IMClient.Model
 
     public class UserData
     {
-        [JsonPropertyName("id")]
-        public IdInfo Id { get; set; } = new();
+        public UserData(string userId)
+        {
+            UserId = userId;
+        }
+
         [JsonPropertyName("userId")]
         public string UserId { get; set; } = "";
         [JsonPropertyName("userName")]
         public string UserName { get; set; } = "";
-        [JsonPropertyName("password")]
-        public string Password { get; set; } = "";
+
         [JsonPropertyName("avatar")]
         public string Avatar { get; set; } = "";
-        [JsonPropertyName("friends")]
-        public List<object> Friends { get; set; } = new();
-        [JsonPropertyName("groups")]
-        public List<object> Groups { get; set; } = new();
-    }
-
-    public class IdInfo
-    {
-        public long Timestamp { get; set; }
-        public string CreationTime { get; set; } = "";
     }
 
     public class GroupApiResponse
@@ -63,11 +55,5 @@ namespace IMClient.Model
 
         [JsonPropertyName("creator")]
         public string Creator { get; set; } = "";
-
-        [JsonPropertyName("adminId")]
-        public string[] AdminId { get; set; } = Array.Empty<string>();
-
-        [JsonPropertyName("members")]
-        public string[] Members { get; set; } = Array.Empty<string>();
     }
 }

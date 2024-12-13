@@ -95,26 +95,6 @@ namespace IMClient.Cache.Repositories
             return messages;
         }
 
-        public async Task SaveChatMessagesAsync(string userId, IEnumerable<ChatMessage> chatMessages)
-        {
-            await EnsureConnectionOpenAsync();
-
-            using var transaction = await _connection.BeginTransactionAsync();
-            try
-            {
-                foreach (var chatMessage in chatMessages)
-                {
-                    await SaveChatMessageAsync(userId, chatMessage);
-                }
-                await transaction.CommitAsync();
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
-        }
-
         public async Task SaveGroupChatMessageAsync(string userId, GroupChatMessage groupChatMessage)
         {
             if (string.IsNullOrWhiteSpace(groupChatMessage.GroupId))

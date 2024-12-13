@@ -8,8 +8,7 @@ namespace IMClient.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            bool isSentByUser = (bool)value;
-            return isSentByUser ? new SolidColorBrush(Colors.Black): new SolidColorBrush(Colors.Black);
+            return new SolidColorBrush(Colors.Black);
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

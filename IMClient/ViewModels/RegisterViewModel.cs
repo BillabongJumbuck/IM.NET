@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.WebSockets;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media.Imaging;
@@ -98,6 +99,14 @@ namespace IMClient.ViewModels
                     User.FriendList = new List<FriendDto>();
                     User.GroupList = new List<GroupDto>();
                     WebSocketConnection.WebSocketUrl = webSocketUrl;
+                    
+                    if (WebSocketConnection.WS == null || WebSocketConnection.WS.State != WebSocketState.Open)
+                    {
+                        await WebSocketConnection.ConnectWebSocket();
+                    }
+
+                    // 启动消息接收任务
+                    WebSocketConnection.StartReceivingMessages();
                     
                     Application.Current.Dispatcher.Invoke(() =>
                     {

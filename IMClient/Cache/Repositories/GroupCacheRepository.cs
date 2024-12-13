@@ -18,7 +18,7 @@ namespace IMClient.Cache.Repositories
             _connection = _dbContext.GetConnection();
         }
 
-        // 公共属性，提供对单例实例的访问
+        // 单例实例
         public static GroupCacheRepository Instance => _instance;
 
         public async Task CacheGroupAsync(string userId, GroupDataBase group)

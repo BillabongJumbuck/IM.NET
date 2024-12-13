@@ -58,15 +58,16 @@ namespace IMServer.Services
             }
         }
 
+        // 使用UserId字段查询，而不是_id
         public async Task<User> GetUserByUserIdAsync(string userId)
         {
-            // 使用UserId字段查询，而不是_id
+  
             return await _usersCollection.Find(x => x.UserId == userId).FirstOrDefaultAsync();
         }
 
+        // 使用用户名查询
         public async Task<User> GetUserByUsernameAsync(string username)
         {
-            // 使用用户名查询
             return await _usersCollection.Find(x => x.UserName == username).FirstOrDefaultAsync();
         }
 
@@ -97,20 +98,7 @@ namespace IMServer.Services
             
             return result.ModifiedCount > 0;
         }
-
-        // 批量添加群组成员
-        public async Task<bool> AddUsersToGroupAsync(string groupId, string[] userIds)
-        {
-            if (_usersCollection == null)
-                throw new InvalidOperationException("Database not initialized");
-
-            var update = Builders<User>.Update.AddToSet(x => x.Groups, groupId);
-            var filter = Builders<User>.Filter.In(x => x.UserId, userIds);
-            
-            var result = await _usersCollection.UpdateManyAsync(filter, update);
-            return result.ModifiedCount > 0;
-        }
-
+        
         public async Task<IEnumerable<User>> GetUserFriendsAsync(string userId)
         {
             if (_usersCollection == null)

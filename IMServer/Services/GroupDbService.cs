@@ -65,21 +65,7 @@ namespace IMServer.Services
 
             return result.ModifiedCount > 0;
         }
-
-        // 批量添加群组成员
-        public async Task<bool> AddMembersAsync(string groupId, string[] userIds)
-        {
-            if (_groupsCollection == null)
-                throw new InvalidOperationException("Database not initialized");
-
-            var update = Builders<Group>.Update.AddToSetEach(x => x.Members, userIds);
-            var result = await _groupsCollection.UpdateOneAsync(
-                x => x.GroupId == groupId,
-                update);
-
-            return result.ModifiedCount > 0;
-        }
-
+        
         // 移除群组成员
         public async Task<bool> RemoveMemberAsync(string groupId, string userId)
         {

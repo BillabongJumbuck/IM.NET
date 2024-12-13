@@ -30,8 +30,7 @@ namespace IMClient.Cache
             _connection.Open();
             CreateTables();
         }
-
-        // 公共静态属性，提供对唯一实例的访问
+        
         public static DbContext Instance => _instance;
 
         private void CreateTables()

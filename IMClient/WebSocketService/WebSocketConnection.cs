@@ -138,16 +138,4 @@ public class WebSocketConnection
             });
         }
     }
-
-    private static BaseMessage? ParseSystemMessage(string messageJson)
-    {
-        var jsonDoc = JsonDocument.Parse(messageJson);
-        var systemType = jsonDoc.RootElement.GetProperty("SystemType").GetString();
-        
-        return systemType switch
-        {
-            "friendRequest" => JsonSerializer.Deserialize<AddFriendRequest>(messageJson),
-            _ => JsonSerializer.Deserialize<SystemMessage>(messageJson)
-        };
-    }
 }

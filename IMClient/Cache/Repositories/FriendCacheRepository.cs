@@ -9,19 +9,19 @@ namespace IMClient.Cache.Repositories
         private static readonly FriendCacheRepository _instance = new();
         private readonly SqliteConnection _connection;
 
-        // 私有构造函数，防止外部实例化
+        // 私有构造函数
         private FriendCacheRepository()
         {
             var dbContext = DbContext.Instance;
             _connection = dbContext.GetConnection();
         }
 
-        // 公共属性，提供对单例实例的访问
+        // 单例实例
         public static FriendCacheRepository Instance => _instance;
 
         public async Task CacheFriendAsync(string userId, FriendDataBase friend)
         {
-            await EnsureConnectionOpenAsync(); // 确保连接已打开
+            await EnsureConnectionOpenAsync();
 
             var command = _connection.CreateCommand();
             command.CommandText = @"
@@ -44,7 +44,7 @@ namespace IMClient.Cache.Repositories
 
         public async Task CacheFriendsAsync(string userId, IEnumerable<FriendDataBase> friends)
         {
-            await EnsureConnectionOpenAsync(); // 确保连接已打开
+            await EnsureConnectionOpenAsync(); 
 
             using var transaction = await _connection.BeginTransactionAsync();
             try
@@ -64,7 +64,7 @@ namespace IMClient.Cache.Repositories
 
         public async Task<List<FriendDataBase>> GetCachedFriendsAsync(string userId)
         {
-            await EnsureConnectionOpenAsync(); // 确保连接已打开
+            await EnsureConnectionOpenAsync();
 
             var friends = new List<FriendDataBase>();
             var command = _connection.CreateCommand();

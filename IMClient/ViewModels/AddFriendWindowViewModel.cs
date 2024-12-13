@@ -40,9 +40,6 @@ namespace IMClient.ViewModels
         {
             if (e.PropertyName == nameof(SearchText))
             {
-                // 添加调试输出
-                Debug.WriteLine($"SearchText changed: {SearchText}, Length: {SearchText.Length}");
-
                 if (SearchText?.Length == 10)
                 {
                     Debug.WriteLine("Triggering search...");

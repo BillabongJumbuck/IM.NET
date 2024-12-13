@@ -24,7 +24,7 @@ namespace IMClient.Cache.Repositories
             }
 
             using var connection = _dbContext.GetConnection();
-            await EnsureConnectionOpenAsync(connection); // 确保连接已打开
+            await EnsureConnectionOpenAsync(connection); 
             using var transaction = await connection.BeginTransactionAsync();
 
             string participantId = participant is FriendViewModel ? participant.Id : ((GroupViewModel)participant).Id;
@@ -86,7 +86,7 @@ namespace IMClient.Cache.Repositories
             var chatRecords = new List<ChatParticipantViewModel>();
 
             using var connection = _dbContext.GetConnection();
-            await EnsureConnectionOpenAsync(connection); // 确保连接已打开
+            await EnsureConnectionOpenAsync(connection); 
 
             using var command = connection.CreateCommand();
             command.CommandText = @"
@@ -135,8 +135,7 @@ namespace IMClient.Cache.Repositories
         public async Task UpdateGroupAvatarAsync(string groupId, string newAvatar, string userId)
         {
             using var connection = _dbContext.GetConnection();
-            await EnsureConnectionOpenAsync(connection); // 确保连接已打开
-
+            await EnsureConnectionOpenAsync(connection); 
             var command = connection.CreateCommand();
             command.CommandText = @"
             UPDATE chat_records
@@ -153,7 +152,7 @@ namespace IMClient.Cache.Repositories
         public async Task UpdateGroupNameAsync(string groupId, string newName, string userId)
         {
             using var connection = _dbContext.GetConnection();
-            await EnsureConnectionOpenAsync(connection); // 确保连接已打开
+            await EnsureConnectionOpenAsync(connection);
 
             var command = connection.CreateCommand();
             command.CommandText = @"

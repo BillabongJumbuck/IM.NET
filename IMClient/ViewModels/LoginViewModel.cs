@@ -29,13 +29,7 @@ namespace IMClient.ViewModels
         [ObservableProperty] private bool hasUserIdError;
 
         [ObservableProperty] private bool hasPasswordError;
-
-        // TODO: 正式版须移除，仅用于测试
-        public LoginViewModel()
-        {
-            LoginUserId = "7749440632";
-            Password = "123456";
-        }
+        
         [RelayCommand]
         private async Task Login()
         {

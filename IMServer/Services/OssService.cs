@@ -4,10 +4,10 @@ namespace IMServer.Services;
 
 public class OssService
 {
-    private readonly string _endpoint = "oss-cn-wuhan-lr.aliyuncs.com";
-    private readonly string _accessKeyId = "LTAI5tDo4CcYW1MKX7cRDwoV";
-    private readonly string _accessKeySecret = "u0CeT2JEJgmFzaIksfUCpBsjAyGEMk";
-    private readonly string _bucketName = "im-net";
+    private readonly string _endpoint = "***";
+    private readonly string _accessKeyId = "***";
+    private readonly string _accessKeySecret = "***";
+    private readonly string _bucketName = "***";
     
     private static OssService? _instance;
     public static OssService Instance => _instance ??= new OssService();

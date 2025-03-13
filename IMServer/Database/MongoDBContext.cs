@@ -8,8 +8,8 @@ namespace IMServer.Database
     public class MongoDBContext
     {
         private static readonly MongoDBContext _instance = new MongoDBContext();
-        private readonly string _connectionString = "mongodb://NetUser:im_net_1105@47.94.135.9:27017/NET";
-        private readonly string _databaseName = "NET";
+        private readonly string _connectionString = "mongodb://***:***@***";
+        private readonly string _databaseName = "***";
         private readonly IMongoDatabase _database;
 
         // 私有构造函数，防止外部实例化
